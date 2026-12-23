@@ -18,6 +18,7 @@ def verify():
         assert hashlib.sha256((HERE/name).read_bytes()).hexdigest()==h
     for group in ('original','plain','cos90'):analyse(group)
     scale.complete()
+    report.epoch_groups()
     report.audit()
     report.report()
     files=['original','plain','cos90','per_seed','cos90_epoch_ends','scale','dense_screen']

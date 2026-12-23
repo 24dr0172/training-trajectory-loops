@@ -1,4 +1,4 @@
-"""Create Table 3 and Table D.4B and audit the thresholds on the archived inputs."""
+"""Create Table 2B, Table 3 and Table D.4B and audit the thresholds on the archived inputs."""
 from windows import *
 from statistics import median
 from check_windows import leading
@@ -44,12 +44,57 @@ def audit():
         ends.append(dict(seed=s,accuracy=matched(s),weightbars=len(bars(d)),**a))
     write(OUT/'cos90_epoch_ends.csv',ends)
     print('All 205 momentum windows independently checked with anchored coordinates, SVD and Ripser.')
+def epoch_groups():
+    """Group recomputed epoch-end PC1-PC2 measurements for Table 2B."""
+    recipes = {r['run']: r for r in read(ROOT/'data/cohort/recipes.csv')}
+    resnets = {r['seed'] for r in read(ROOT/'data/resnet20/records.csv')}
+    labels = {
+        'cosine': 'Cosine decay',
+        'constant': 'Constant rate, CNN',
+        'adamw': 'AdamW, ResNet-20',
+        'm90': r'Matched CNN, momentum \(0.90\)',
+        'm99': r'Matched CNN, momentum \(0.99\)',
+        'resnet': r'SGD, ResNet-20, momentum \(0.99\)',
+    }
+    grouped = {k: [] for k in labels}
+    seen = set()
+    for r in read(OUT/'scale.csv'):
+        arm, name = r['arm'], r['name']
+        if r['plane'] != '12' or arm not in ('epoch', 'm90', 'm99', 'resnet'):
+            continue
+        if (arm, name) in seen:
+            raise ValueError(f'Duplicate epoch-end observation: {arm} {name}')
+        seen.add((arm, name))
+        key = arm
+        if arm == 'epoch':
+            if name in resnets:
+                key = 'adamw'
+            else:
+                recipe = recipes[name]
+                key = recipe['schedule']
+                if key not in ('constant', 'cosine') or (key == 'constant' and recipe['model'] != 'smallcnn'):
+                    raise ValueError(f'Unexpected training setting for {name}')
+        grouped[key].append(r)
+    if {name for arm, name in seen if arm == 'epoch'} != set(recipes) | resnets:
+        raise ValueError('Incomplete epoch-end cohort')
+    if {r['name'] for r in grouped['m90']} != {r['name'] for r in grouped['m99']}:
+        raise ValueError('Unmatched momentum runs')
+    lines = []
+    for key, label in labels.items():
+        if key == 'm90':
+            lines.append('\\midrule\n')
+        rows = grouped[key]
+        fields = [label, len(rows), *(total(rows, k) for k in ('bar', 'gap', 'direct'))]
+        lines.append(line(fields))
+    tex('common_groups', lines)
+
 def report():
     panels=[]; nulls=[]; seeds=[]; summary=[]
     labels={'original':'Plain 1','plain':'Plain 2','cos90':'Momentum'}
     kinds={'iid':'Independent','lag':'Correlated','rank':'Reduced dimension','shuffle':'Shuffled'}
     groups={g:read(OUT/(g+'.csv')) for g in labels}
     sims={g:read(OUT/(g+'_controls.csv')) for g in labels}
+    counts = ('bar','short','miss','component','cycle','reverse')
     for g,label in labels.items():
         rows=groups[g]
         assert len(rows)==205
@@ -59,11 +104,18 @@ def report():
         if g!='cos90':
             assert ids('miss')==ids('miss1')==ids('miss_peak1')
         print(label,'variance %',np.round(np.percentile(var,[0,50,100])*100,4),'missed',sorted(ids('miss')),'positive certificates',sum(float(x['prop6'])>0 for x in rows),sum(float(x['prop5'])>0 for x in rows),flush=True)
-        panels.append(line([label,f'{100*median(var):.2f}',*[total(rows,k) for k in ('bar','short','miss','component','cycle','reverse')],triple(rows,'1')]))
+        panels.append(line([label,f'{100*median(var):.2f}',*[total(rows,k) for k in counts],triple(rows,'1')]))
         for seed in sorted(set(r['seed'] for r in rows)):
             rr=[r for r in rows if r['seed']==seed]
             assert len(rr)==41
             summary.append(dict(group=g,seed=seed,windows=len(rr),**{k:total(rr,k) for k in ('bar','short','miss','bar1','short1','miss1','component','cycle','reverse')},variance=median(float(r['variance']) for r in rr)))
+    # Counts add across the two disjoint cohorts. The combined row omits variance.
+    pooled = groups['original'] + groups['plain']
+    if len({(r['seed'], r['epoch']) for r in pooled}) != len(pooled):
+        raise ValueError('Duplicate plain-SGD window')
+    panels.append('\\midrule\n')
+    panels.append(line(['Plain SGD combined', '--', *(total(pooled, k) for k in counts),
+                        triple(pooled, '1')]))
     for k,name in kinds.items():
         vals=[]
         for g in groups:

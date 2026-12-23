@@ -12,7 +12,8 @@ def cells(path):
 def main():
     out=ROOT/'work'
     expected=json.loads((ROOT/'revision/table_values.json').read_text())
-    if len(expected)!=15:
+    required = {'common': 2, 'common_groups': 6, 'window_groups': 4, 'nulls': 4}
+    if len(expected) != 16 or any(len(expected.get(k, [])) != size for k, size in required.items()):
         raise ValueError('Incomplete reference data')
     for name,rows in expected.items():
         if cells(out/'tex'/(name+'.tex'))!=rows:
@@ -25,5 +26,5 @@ def main():
             if im.format!='PNG':
                 raise ValueError(name)
             im.verify()
-    print('Verified',sum(map(len,expected.values())),'rows in 15 generated tables or panels and checked five plot pairs.')
+    print('Verified',sum(map(len,expected.values())),'rows in',len(expected),'generated table files and checked five plot pairs.')
 if __name__=='__main__':main()
