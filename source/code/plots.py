@@ -1,5 +1,5 @@
 """Render the motivation and octagon check from the newly computed measurements."""
-from metrics import rows, DATA, OUT, dist, stats
+from metrics import rows, DATA, OUT, dist
 
 from resnet20 import pca
 from scipy.spatial.distance import squareform

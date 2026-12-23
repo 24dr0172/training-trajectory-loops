@@ -1,4 +1,4 @@
-"""Transfer conditions and same-segment figures for Sections 5.2-5.4 and Appendix D.10.
+"""Check transfer bounds and compare returns on the same segments.
 Run from the release folder with python -B revision/transfer_checks.py [--check].
 With --check the output must agree with revision/transfer_checks.txt.
 """

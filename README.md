@@ -4,7 +4,7 @@ Shivam Singh, Annesha Sen and S. P. Tiwari
 
 A loop in a PCA plot can suggest a return that never happened in the network’s weights. This code compares the plot and the weights over the same training steps.
 
-**[Download the complete reproduction package (297 MB)](https://github.com/24dr0172/training-trajectory-loops/releases/download/v1.0.2/trajectory_returns_2026-12-22.zip)** · [SHA-256 checksum](trajectory_returns_2026-12-22.zip.sha256)
+**[Download the complete reproduction package (297 MB)](https://github.com/24dr0172/training-trajectory-loops/releases/download/v1.0.3/trajectory_returns_2026-12-22.zip)** · [SHA-256 checksum](trajectory_returns_2026-12-22.zip.sha256)
 
 The package includes the code, saved numerical inputs, reference results and study protocols. The [source directory](source/) is for browsing. GitHub’s automatic source archives omit the data.
 

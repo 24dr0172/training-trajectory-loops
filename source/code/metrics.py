@@ -56,18 +56,3 @@ def from_gram(g):
 def bars(d):
     assert np.array_equal(d,d.T) and np.all(np.diag(d)==0)
     return _full(np.ascontiguousarray(d,dtype=float),1,np.inf,2)[1]
-
-def stats(d):
-    d=d/d.max()
-    z=bars(d)
-    z=z[(z[:,0]>0)&(z[:,1]>z[:,0])]
-    b=np.sort(1-z[:,0]/z[:,1])[::-1]
-    n=len(d)
-    near=np.minimum.accumulate(d,axis=1)
-    stray=min(near[i:,i].max() for i in range(n//5,n-n//5,max(1,n//100)))
-    a=np.maximum.accumulate(np.triu(d),axis=1)
-    best=1-np.divide(d,a,out=np.ones_like(d),where=a>0).min()
-    assert b.max(initial=0)<=best+1e-7
-    return dict(bars=len(b),B=b.max(initial=0),B2=b[1] if len(b)>1 else 0.,
-                count2=int((b>=.5-1e-10).sum()),life=(z[:,1]-z[:,0]).max(initial=0),
-                best=best,end=1-d[0,-1]/d[0].max(),stray=stray)
