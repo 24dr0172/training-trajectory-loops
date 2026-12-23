@@ -12,8 +12,8 @@ def cells(path):
 def main():
     out=ROOT/'work'
     expected=json.loads((ROOT/'revision/table_values.json').read_text())
-    required = {'common': 2, 'common_groups': 6, 'window_groups': 4, 'nulls': 4}
-    if len(expected) != 16 or any(len(expected.get(k, [])) != size for k, size in required.items()):
+    required = {'common': 2, 'common_groups': 6, 'window_groups': 4, 'nulls': 4, 'topk': 3}
+    if len(expected) != 17 or any(len(expected.get(k, [])) != size for k, size in required.items()):
         raise ValueError('Incomplete reference data')
     for name,rows in expected.items():
         if cells(out/'tex'/(name+'.tex'))!=rows:

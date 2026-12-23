@@ -1,6 +1,6 @@
 """Numerical replay including controls, table export and full-precision checks."""
 from windows import *
-import report,scale
+import report,scale,topk
 def compare(reference,current):
     import math
     with reference.open() as a,current.open() as b:
@@ -21,7 +21,8 @@ def verify():
     report.epoch_groups()
     report.audit()
     report.report()
-    files=['original','plain','cos90','per_seed','cos90_epoch_ends','scale','dense_screen']
+    topk.run()
+    files=['original','plain','cos90','per_seed','cos90_epoch_ends','scale','dense_screen','topk']
     files += [n+'_controls' for n in files[:3]]
     for name in files:
         compare(HERE/'expected'/(name+'.csv'),OUT/(name+'.csv'))
