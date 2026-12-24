@@ -1,4 +1,4 @@
-"""Check transfer bounds and compare returns on the same segments.
+"""Check lower bounds on weight drawdown and compare returns on the same segments.
 Run from the release folder with python -B revision/transfer_checks.py [--check].
 With --check the output must agree with revision/transfer_checks.txt.
 """
@@ -23,7 +23,7 @@ def leading(D):
     g = st.persistence_intervals_in_dimension(1); g = g[g[:, 1] > g[:, 0]]
     return g[np.lexsort((g[:, 0], g[:, 0]/g[:, 1]))[0]]
 def transfer(job):
-    """Best value of each transfer bound over the qualifying pairs of the leading bar."""
+    """Largest value of each bound over the qualifying pairs of the maximally persistent bar."""
     D, axes = job; E = pc(D, axes); I = np.triu_indices(len(D), 1)
     AE = peaks(E)[I]; e, w = E[I], D[I]
     if not (e < AE).any(): return None
@@ -35,12 +35,12 @@ if __name__ == '__main__':
     rows = [r for r in csv.DictReader(open(ROOT/'followup/window_outcomes.csv')) if r['arm'] == 'plain' and r['variant'] == 'full']
     short = [r for r in rows if r['shortfall'] == '1']
     gap = sorted(100*(float(r['B']) - float(r['M'])) for r in short)
-    emit('new windows', len(rows), 'shortfalls', len(short), 'deficits pp', np.round(gap, 3), '>=1 pp', sum(x >= 1 for x in gap))
+    emit('second cohort windows', len(rows), 'shortfalls', len(short), 'deficits pp', np.round(gap, 3), '>=1 pp', sum(x >= 1 for x in gap))
     emit('component-restricted', sum(r['component_shortfall'] == '1' for r in rows))
     emit('projected maximiser: overstated on shortfalls', sum(float(r['view_best']) - float(r['w_at_view']) > 1e-6 for r in short), 'of', len(short))
     old = {(r['seed'], r['epoch']): r for r in csv.DictReader(open(ROOT/'revision/expected/direct_scans.csv'))}
     miss = {(r['seed'], r['epoch']) for r in csv.DictReader(open(ROOT/'revision/expected/panel_pairs.csv')) if r['shortfall'] == '1'}
-    emit('original: overstated at projected maximiser', sum(old[k]['p_greater'] == '1' for k in miss), 'of', len(miss))
+    emit('first cohort: overstated at projected maximiser', sum(old[k]['p_greater'] == '1' for k in miss), 'of', len(miss))
     Z = np.load(ROOT/'minmax/checkpoints.npz')
     for i in range(5):
         D = dist(Z[f'gan{i}']); E = pc(D, [0, 1]); b, d = leading(E); I = np.triu_indices(len(D), 1)
@@ -56,7 +56,7 @@ if __name__ == '__main__':
             D = np.zeros((99, 99)); D[np.triu_indices(99, 1)] = v; old.append(D + D.T)
     for f in sorted((ROOT/'followup/records').glob('plain_*/input-*.npz')): new.append(np.load(f)['D'])
     with Pool(int(os.environ.get('PH_WORKERS', 2))) as pool:
-        for name, Ds, axes in (('original PC1-PC2', old, [0, 1]), ('new PC1-PC2', new, [0, 1]), ('original PC2-PC3', old, [1, 2])):
+        for name, Ds, axes in (('first cohort PC1-PC2', old, [0, 1]), ('second cohort PC1-PC2', new, [0, 1]), ('first cohort PC2-PC3', old, [1, 2])):
             r = np.array([x for x in pool.map(transfer, [(D, axes) for D in Ds], chunksize=4) if x])
             emit(name, 'bars', len(r), 'positive: Prop5', (r[:, 0] > 0).sum(), 'Prop6 exact residual', (r[:, 1] > 0).sum(), 'observed endpoint over projected peak', (r[:, 2] > 1e-6).sum())
     if '--check' in sys.argv:
@@ -68,4 +68,4 @@ if __name__ == '__main__':
             assert re.sub(num, '#', a).split() == re.sub(num, '#', c).split(), (a, c)
             for x, y in zip(re.findall(num, a), re.findall(num, c), strict=True):
                 assert math.isclose(float(x), float(y), abs_tol=0.0101 if '.' in x else 0), (a, c)
-        print('Transfer checks agree with the reference file.')
+        print('Weight drawdown bounds agree with the reference file.')

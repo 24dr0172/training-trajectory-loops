@@ -8,7 +8,7 @@ from supervised import leading
 def extra(d, peak, bars, source):
     """Use the same distance matrix, before discarding the simulated path."""
     name = source["process"]
-    # Two and three save gaps cover the 19--30 update spans of the leading CNN pairs.
+    # Two or three checkpoint intervals cover the 19--30 updates on segments qualifying for each CNN’s maximally persistent weight bar.
     short = [100 * (1 - np.diag(d, lag) / np.diag(peak, lag)) for lag in (2, 3)]
     row = {k: source[k] for k in ("seed", "process", "replicate")}
     row.update(step_pct=100*source["median_step"]/source["diameter"],

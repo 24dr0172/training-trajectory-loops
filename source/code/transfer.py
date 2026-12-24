@@ -1,4 +1,4 @@
-"""Measure pairwise distortion and test how sensitive the selected span is to rounding."""
+"""Measure pairwise distance ratios and test how sensitive the selected span is to rounding."""
 from metrics import rows, OUT
 import numpy as np
 
@@ -9,7 +9,7 @@ def percent(val,digits=2):
     return f"{float(val)*100:.{digits}f}"
 
 def check_transfer():
-    """Recompute pairwise distortion and the selected interval from the distance data."""
+    """Recompute pairwise distance ratios and the selected interval from the distance data."""
     from check_intervals import cohort, transforms, intervals, EPS
     from metrics import bars, write
     saved={(x['name'],x['method']):x for x in records}
@@ -53,7 +53,7 @@ def check_transfer():
     assert len(measures)==44
     assert sum(x['method']=='PC23' and x['name']=='19001' for x in measures)==1
     write(OUT/'transfer.csv',measures)
-    print('Checked 44 cases above tolerance. Each transferred bound is zero.')
+    print('Checked 44 cases above tolerance. Every lower bound on weight drawdown is zero.')
 
 
 if __name__ == '__main__':

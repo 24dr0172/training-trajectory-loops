@@ -1,4 +1,4 @@
-# Persistent Homology and Loops in Neural Network Training Trajectories
+# Persistent Homology Bounds on Returns in Projected Neural Network Training Trajectories
 
 Shivam Singh, Annesha Sen and S. P. Tiwari
 

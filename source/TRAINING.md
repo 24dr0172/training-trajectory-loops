@@ -4,7 +4,7 @@ For the standard numerical replay, use the [README](../README.md). The instructi
 
 ## Evaluate saved models
 
-Set `CIFAR_ROOT` to the directory containing `cifar-10-batches-py`. CPU and GPU predictions may differ on near ties. The archive includes the 28 final models from the study in Appendix D.3, the five matched momentum models and seven checkpoint subsets for verifying distances. See the [accuracy counts](validation/accuracy.csv). The paper uses the logged GPU accuracies for the follow-up and matched studies.
+Set `CIFAR_ROOT` to the directory containing `cifar-10-batches-py`. CPU and GPU predictions may differ on near ties. The archive includes the 28 final models from the study in Appendix D.3, the five matched momentum models and seven checkpoint subsets for verifying distances. See the [accuracy counts](validation/accuracy.csv). The paper uses the logged GPU accuracies for the 28 runs in Appendix D.3 and the five matched momentum runs.
 
 ```bash
 export CIFAR_ROOT=/path/to/data
@@ -15,7 +15,7 @@ python -B extension/evaluate.py "$CIFAR_ROOT"
 python -B revision/evaluate_examples.py "$CIFAR_ROOT"
 ```
 
-The full classifier histories are separate where available. Only step Gram matrices remain for the twelve ResNet-18 runs. For the ancillary prediction analyses, the archive stores distances between probability vectors on the fixed panel. Each distance is the Euclidean norm of the difference between concatenated softmax vectors divided by the square root of 2,000. The replay computes peaks, final distances and drawdowns from those distances. Repeating forward passes at intermediate updates requires the original histories or retraining.
+The authors hold about 105 GiB of retained weights separately. To request available checkpoints, contact the corresponding author with the run and epochs of interest. For the first plain-SGD cohort, weights were saved ten times per epoch and distances at every update in selected windows. Ordered pairwise distances suffice for the geometric analyses. Only step Gram matrices remain for the twelve ResNet-18 runs. For the ancillary prediction analyses, the archive stores distances between probability vectors on the fixed panel. Each distance is the Euclidean norm of the difference between concatenated softmax vectors divided by the square root of 2,000. The replay computes peaks, final distances and drawdowns from those distances. Repeating forward passes at intermediate updates requires the original histories or retraining.
 
 ## Retrain the 28-run study
 

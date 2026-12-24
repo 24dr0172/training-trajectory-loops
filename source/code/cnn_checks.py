@@ -37,7 +37,7 @@ def weights(seed, d, log):
                 max_death_pct=100*bars[:, 1].max()/diameter,
                 deaths_at_least_one_pct=int((bars[:, 1] >= .01*diameter).sum()),
                 deaths_above_step=int((bars[:, 1] > step).sum()))
-    # One row per pair for the leading bar, not one row per occurrence of a bar.
+    # One row per qualifying pair for the maximally persistent bar.
     def update(i):
         epoch, slot = divmod(int(i), 10)
         return epoch*log['n'] + log['steps'][slot]

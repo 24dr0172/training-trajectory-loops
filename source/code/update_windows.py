@@ -98,7 +98,7 @@ def analyse():
 
 
 def epoch_end():
-    """Recompute Equation (6) with exact endpoint residuals on each leading pair."""
+    """Recompute the bound in Proposition 6 using exact endpoint residuals for each qualifying pair."""
     items = []
     for name, d in cohort():
         for plane, view in transforms(d):

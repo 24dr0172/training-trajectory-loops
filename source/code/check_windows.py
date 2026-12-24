@@ -74,7 +74,7 @@ def main():
                     both.append(key)
     assert len(present)==175 and len(short)==14 and h_negative==8
     assert both==[("171304",e) for e in (60,67,68)]
-    print("Independent Ripser and SVD check passed for 205 windows and all leading PC1-PC2 pairs.")
+    print("Independent Ripser and SVD check passed for 205 windows and all qualifying pairs for the maximally persistent PC1-PC2 bars.")
 
 
 if __name__ == "__main__":

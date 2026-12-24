@@ -1,4 +1,4 @@
-"""Compare qualifying intervals with global maxima in the per-update CNN data."""
+"""Compare qualifying segments with maxima over each window in the per-update CNN data."""
 import matplotlib as mpl
 mpl.use("Agg")
 import matplotlib.pyplot as plt

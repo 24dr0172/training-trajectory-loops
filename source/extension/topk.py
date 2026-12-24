@@ -66,7 +66,7 @@ def run():
     print('Mean difference Q minus top-k (pp):', round(100 * mean(r['delta'] for r in rows), 4))
     missed = [r for r in rows if r['missed_global']]
     print('Top-k met the bound on', sum(r['met_top'] for r in missed),
-          'of', len(missed), 'shortfalls missed by both global comparisons.')
+          'of', len(missed), 'shortfalls missed by both comparisons over the whole window.')
     for r in missed:
         print(r['seed'], r['epoch'], 'k', r['k'], 'bound, Q, top-k (%)',
               *(round(100 * r[key], 2) for key in ('bound', 'weight_Q', 'weight_top')))
