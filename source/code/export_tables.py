@@ -29,8 +29,7 @@ def line(f,values):
 learning={r["run"]:r for r in rows(TABLES/"learning.csv")}
 def perf(name):
     if name not in learning:
-        assert name.startswith("resnet18") or "__seed" not in name
-        return ["--","--"]
+        raise ValueError(f"Missing final training loss and test accuracy for {name}")
     r=learning[name]
     loss=float(r["final_loss"])
     return [f"{loss:.3f}" if loss>=.001 else "$<0.001$",f"{float(r['test_pct']):.2f}"]

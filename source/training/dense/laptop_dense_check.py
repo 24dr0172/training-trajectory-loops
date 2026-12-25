@@ -1,4 +1,4 @@
-"""Check the four pilot runs sampled ten times per epoch. No training.
+"""Step 1. Recheck the report's numbers on the four archived dense runs. No training.
 
 Run from rebuild/dense:
     python PATH/laptop_dense_check.py out
@@ -7,12 +7,12 @@ For each run it reads out/<run>/distances.npz (written by geometry.py: row 0 = i
 rows 1..2000 = the ten saves per epoch). If that file is missing it rebuilds the weight distances
 from weights.npy. Save s in the report is row s.
 
-Prints: diameter, R* at 10 saves and at epoch ends, the maximally persistent bar's death as a share of the diameter,
+Prints: diameter, R* at 10 saves and at epoch ends, the leading bar's death as a share of the diameter,
 the CNN-SGD values (saves 354-356, 351-355, 1969-1979) and the prediction-space values
 (class probabilities on the 2,000-image panel at saves 354-356 and 351-355; report: 56.87% and 57.14%).
 Writes out/scale_curve.csv: for several minimum sizes s (0 and shares of the diameter), the strongest bound
 from bars whose death is at least s, and the largest relative drawdown over segments whose peak is at least s.
-The size thresholds were exploratory.
+The sizes were chosen after seeing the data (decision D9), so label the curve that way in the paper.
 """
 import sys, csv, numpy as np
 from pathlib import Path
@@ -63,7 +63,7 @@ for run in RUNS:
     print(f'  R* at epoch ends {100*Re.max():.2f}%')
     if len(bars):
         j = np.argmax(1 - bars[:, 0] / bars[:, 1]); b, d = bars[j]
-        print(f'  maximally persistent bar [{b:.6f}, {d:.6f}): bound {100*(1-b/d):.2f}%, death = {100*d/diam:.4f}% of diameter')
+        print(f'  leading bar [{b:.6f}, {d:.6f}): bound {100*(1-b/d):.2f}%, death = {100*d/diam:.4f}% of diameter')
         Rq = np.where(A >= d, R, 0); i2, k2 = np.unravel_index(np.argmax(Rq), Rq.shape)
         print(f'  largest drawdown with peak >= that death: {100*Rq[i2,k2]:.2f}% over saves {i2+1}-{k2+1}')
     for sh in SHARES:

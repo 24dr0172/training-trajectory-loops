@@ -76,6 +76,9 @@ def main():
         with (cohort / "recipes.csv").open(newline="") as f:
             roster = {row["run"] for row in csv.DictReader(f)}
         assert len(roster) == 42
+        assert {p.name for p in (ROOT/"data/learning").glob("*__metrics.npy")} == {
+            name+"__metrics.npy" for name in roster
+        }
         assert {p.name for p in cohort.glob("*.npy")} == {s+"__stepgram.npy" for s in roster}
         dense = ROOT / "data" / "resnet20"
         assert {p.parent.name for p in dense.glob("*/distances.npy")} == {"19001","19002","19003"}

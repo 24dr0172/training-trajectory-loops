@@ -1,6 +1,6 @@
 # Optional model evaluation and training
 
-For the standard numerical replay, use the [README](../README.md). The instructions below are for readers who want to evaluate or train networks. Run each block from the extracted archive root unless directed otherwise. Use a separate scratch extraction for each experiment. The training and extraction scripts can overwrite records and invalidate the original checksums. The recorded environment used Linux, Python 3.12.3, PyTorch 2.15.0+cu132, torchvision 0.29.2+cu132 and a GeForce RTX 4050 Laptop GPU. Install compatible PyTorch and torchvision builds in addition to the numerical dependencies. The AdamW ResNet-20 trainer requires CUDA graphs and bfloat16. The dense trainers use CUDA. Allow about 2.2 GB per AdamW ResNet-20 seed and 9 GB per ResNet-18 run. Training and predictions may differ across hardware and library versions.
+For the standard numerical replay, use the [README](README.md). The instructions below are for readers who want to evaluate or train networks. Run each block from the extracted archive root unless directed otherwise. Use a separate scratch extraction for each experiment. The training and extraction scripts can overwrite records and invalidate the original checksums. The recorded environment used Linux, Python 3.12.3, PyTorch 2.15.0+cu132, torchvision 0.29.2+cu132 and a GeForce RTX 4050 Laptop GPU. Install compatible PyTorch and torchvision builds in addition to the numerical dependencies. The AdamW ResNet-20 trainer requires CUDA graphs and bfloat16. The dense trainers use CUDA. Allow about 2.2 GB per AdamW ResNet-20 seed and 9 GB per ResNet-18 run. Training and predictions may differ across hardware and library versions.
 
 ## Evaluate saved models
 
@@ -15,7 +15,7 @@ python -B extension/evaluate.py "$CIFAR_ROOT"
 python -B revision/evaluate_examples.py "$CIFAR_ROOT"
 ```
 
-The authors hold about 105 GiB of retained weights separately. To request available checkpoints, contact the corresponding author with the run and epochs of interest. For the first plain-SGD cohort, weights were saved ten times per epoch and distances at every update in selected windows. Ordered pairwise distances suffice for the geometric analyses. Only step Gram matrices remain for the twelve ResNet-18 runs. For the ancillary prediction analyses, the archive stores distances between probability vectors on the fixed panel. Each distance is the Euclidean norm of the difference between concatenated softmax vectors divided by the square root of 2,000. The replay computes peaks, final distances and drawdowns from those distances. Repeating forward passes at intermediate updates requires the original histories or retraining.
+The authors retain the weight histories separately, including the 12 ResNet-18 runs. To request available checkpoints, contact the corresponding author with the run and epochs of interest. For the first plain-SGD cohort, weights were saved ten times per epoch and distances at every update in selected windows. Ordered pairwise distances suffice for the geometric analyses. For ResNet-18, this package contains step Gram matrices and 200-epoch metric logs. Table D.1 uses the recorded final-epoch batch loss average and test accuracy. See the [metric checks](README.md#table-d1-and-the-resnet-18-records). For the ancillary prediction analyses, the archive stores distances between probability vectors on the fixed panel. Each distance is the Euclidean norm of the difference between concatenated softmax vectors divided by the square root of 2,000. The replay computes peaks, final distances and drawdowns from those distances. Repeating forward passes at intermediate updates requires the original histories or retraining.
 
 ## Retrain the 28-run study
 
@@ -57,7 +57,9 @@ python -B code/generation/train_cohort.py "$run"
 python -B code/generation/compact.py "$PH_WORK/cohort/$run.npy" "$PH_WORK/compact"
 ```
 
-Each row of the weight file gives the trainable parameters at the end of one epoch. The training program also saves metrics. The conversion uses only weights.
+Each row of the weight file gives the trainable parameters at the end of one epoch. The program saves metrics separately. For ResNet-18, the weight vectors omit batch normalisation running statistics, so they are insufficient to re-evaluate the original model exactly. Table D.1 uses the recorded test accuracies.
+
+This script implements the training recipes for new runs. A matching seed does not guarantee the same minibatch order or augmentations as the archived runs. To reproduce the published results, use the supplied step Gram matrices and metric logs with `python -B reproduce.py`.
 
 ## One of the three AdamW ResNet-20 seeds
 

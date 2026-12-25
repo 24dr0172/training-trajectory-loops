@@ -12,9 +12,11 @@ def cells(path):
 def main():
     out=ROOT/'work'
     expected=json.loads((ROOT/'revision/table_values.json').read_text())
-    required = {'common': 2, 'common_groups': 6, 'window_groups': 4, 'nulls': 4, 'topk': 3}
+    required = {'paths': 45, 'common': 2, 'common_groups': 6, 'window_groups': 4, 'nulls': 4, 'topk': 3}
     if len(expected) != 17 or any(len(expected.get(k, [])) != size for k, size in required.items()):
         raise ValueError('Incomplete reference data')
+    if any(any(v in ('', '--') for v in row[-2:]) for row in expected['paths']):
+        raise ValueError('Missing performance data in Table D.1')
     for name,rows in expected.items():
         if cells(out/'tex'/(name+'.tex'))!=rows:
             raise ValueError(f'Table cells differ for {name}')

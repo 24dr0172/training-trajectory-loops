@@ -4,7 +4,7 @@ from pathlib import Path
 from zipfile import ZipFile
 
 HERE = Path(__file__).resolve().parent
-NAME = 'trajectory_returns_2026-12-22'
+NAME = 'trajectory_returns_2026-12-25'
 
 def digest(stream):
     h = hashlib.sha256()
@@ -40,6 +40,21 @@ def main():
         for name in expected_files:
             if '/paper/' in name.lower() or name.lower().endswith(('.tex','.pdf','.bib','.zip','.sty','.cls')):
                 raise SystemExit('Unexpected document in research archive: '+name)
+        # This record predates the release manifest. Check it independently
+        # so a later documentation edit cannot silently invalidate a frozen file.
+        record = NAME + '/provenance/supervised/pre-training.sha256'
+        frozen = archive.read(record).decode().splitlines()
+        targets = set()
+        for line in frozen:
+            expected, relative = line.split()
+            if relative in targets:
+                raise SystemExit(f'Duplicate pre-training entry for {relative}')
+            targets.add(relative)
+            with archive.open(NAME + '/' + relative) as stream:
+                verify(stream, expected, f'{relative} (pre-training record)')
+        if len(targets) != 4:
+            raise SystemExit('Expected four pre-training checksums.')
+        print('All four files match the pre-training record.')
         print(f'All {len(lines)} research files verified. No manuscript or source archive included.')
 
 if __name__ == '__main__':
