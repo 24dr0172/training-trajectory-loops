@@ -1,4 +1,4 @@
-"""Expose the archived weight distance calculation under its original laptop name."""
+"""Compute weight distances from the Gram matrix of parameter changes."""
 from legacy_geometry import anchored, step_gram
 
 def distance(weights):

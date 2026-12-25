@@ -1,0 +1,15 @@
+second cohort windows 205 shortfalls 10 deficits pp [ 0.098  0.823  1.24   1.86   5.994  8.928 13.003 14.634 14.781 17.167] >=1 pp 8
+component-restricted 43
+projected maximiser: overstated on shortfalls 10 of 10
+first cohort: overstated at projected maximiser 14 of 14
+game 0: Prop5 81.70  Prop6 exact residual min/max over pairs 95.44 95.44  measured min 96.25
+game 1: Prop5 2.41  Prop6 exact residual min/max over pairs 63.29 88.21  measured min 69.53
+game 2: Prop5 81.14  Prop6 exact residual min/max over pairs 89.33 89.33  measured min 91.23
+game 3: Prop5 30.69  Prop6 exact residual min/max over pairs 69.28 79.85  measured min 73.94
+game 4: Prop5 61.69  Prop6 exact residual min/max over pairs 61.77 61.77  measured min 74.67
+19001 weight drawdown on qualifying segment 0.000% maximum 0.149%
+19002 weight drawdown on qualifying segment 0.000% maximum 0.213%
+19003 weight drawdown on qualifying segment 0.000% maximum 0.246%
+first cohort PC1-PC2 bars 175 positive: Prop5 0 Prop6 exact residual 0 observed endpoint over projected peak 0
+second cohort PC1-PC2 bars 166 positive: Prop5 0 Prop6 exact residual 0 observed endpoint over projected peak 0
+first cohort PC2-PC3 bars 205 positive: Prop5 0 Prop6 exact residual 0 observed endpoint over projected peak 68

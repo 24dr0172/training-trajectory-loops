@@ -1,4 +1,4 @@
-"""Regenerate article plots and TeX tables quickly from reference data after checking SHA256SUMS."""
+"""Render figures and tables after reproduce.py verifies the inputs. Recompute performance from training records and use reference values for the other rows."""
 from pathlib import Path
 import os,shutil,subprocess,sys,tempfile
 base=Path(__file__).resolve().parents[1]

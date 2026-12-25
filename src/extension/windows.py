@@ -1,4 +1,4 @@
-"""Replay matched windows, paired sensitivity checks and conditional random paths on CPU."""
+"""Compare matched windows and simulate controls using the step lengths and other observed characteristics of each window."""
 import os
 for k in ['OPENBLAS_NUM_THREADS','MKL_NUM_THREADS','OMP_NUM_THREADS']: os.environ[k]='1'
 import csv,sys,json,hashlib

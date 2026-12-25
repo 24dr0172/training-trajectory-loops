@@ -37,7 +37,7 @@ for seed in range(171301,171306):
 save('boundary_audit.csv',records)
 for name in dict.fromkeys(r['window'] for r in records):
     rows=[r for r in records if r['window']==name]
-    print(name,'bars',sum(r['with_bar'] for r in rows),'fail',sum(r['shortfall'] or 0 for r in rows),
-          'retained',sum(r['original_shortfall'] and r['shortfall']==1 for r in rows),
-          'original 14 with bar',sum(r['original_shortfall']*r['with_bar'] for r in rows),
-          'missed both',[(r['seed'],int(r['epoch'])) for r in rows if r['missed_by_both']])
+    print(name,'windows with a bar',sum(r['with_bar'] for r in rows),'shortfalls',sum(r['shortfall'] or 0 for r in rows),
+          'full-window shortfalls still present',sum(r['original_shortfall'] and r['shortfall']==1 for r in rows),
+          'full-window shortfalls that still have a bar',sum(r['original_shortfall']*r['with_bar'] for r in rows),
+          'shortfalls missed when comparing maxima',[(r['seed'],int(r['epoch'])) for r in rows if r['missed_by_both']])

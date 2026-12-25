@@ -15,7 +15,7 @@ def compare(path):
         return max(0,1-np.hypot(b,r)/d) if d else 0
     i,k = row['start'],row['end']
     distances = np.linalg.norm(path[i:k+1]-path[i],axis=1)
-    # A maximising pair need not witness the selected bar. Check all witnesses.
+    # The pair with largest drawdown may not qualify for the selected bar. Check every qualifying pair.
     projected = dist(plane)
     peak = np.maximum.accumulate(np.triu(projected),axis=1)
     eligible = np.triu((projected<=b)&(peak>=d),1)

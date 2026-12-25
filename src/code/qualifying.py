@@ -1,4 +1,4 @@
-"""Enumerate witnesses without attributing a lifetime or unique dates to a class."""
+"""List qualifying endpoint pairs without assigning a unique start or end to a persistence bar."""
 import numpy as np
 from metrics import DATA,OUT,rows,write
 from scipy.spatial.distance import squareform

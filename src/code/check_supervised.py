@@ -3,7 +3,7 @@ import argparse
 from scipy.spatial.distance import squareform
 import numpy as np
 from metrics import DATA, TABLES, bars, rows
-from supervised import OLD, FRESH
+from supervised import PILOTS, COHORT1
 
 def check(names):
     reference=rows(TABLES/'supervised_grid.csv')
@@ -30,4 +30,4 @@ def check(names):
 if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--archive-only',action='store_true')
-    check(OLD if parser.parse_args().archive_only else OLD+FRESH)
+    check(PILOTS if parser.parse_args().archive_only else PILOTS+COHORT1)

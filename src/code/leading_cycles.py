@@ -1,11 +1,11 @@
-"""Verify a connected representative and distinguish it from the threshold screen."""
+"""Construct a representative cycle and check which qualifying edges it contains."""
 from collections import deque
 from itertools import combinations
 import numpy as np
 from scipy.sparse.csgraph import connected_components
 from metrics import OUT, rows, write
 from scheduled_checks import distances
-from supervised import FRESH
+from supervised import COHORT1
 
 
 def edges(triple):
@@ -13,7 +13,7 @@ def edges(triple):
 
 
 def shortest_path(g, start, end):
-    """BFS before the last birth edge, ascending save indices for ties."""
+    """BFS before the last birth edge, break ties by increasing checkpoint index."""
     pred, queue = {start: None}, deque([start])
     while queue and end not in pred:
         u = queue.popleft()
@@ -38,7 +38,7 @@ def parity(d, path, death):
             take = group == label[min(left,right)]
             assert np.all(d[np.ix_(near[take],near[~take])] >= death)
             return u, near[take]
-    raise ValueError("No link parity witness")
+    raise ValueError("The parity test could not verify that the cycle survives to the chosen scale.")
 
 
 def filling(d, path, death, cycle):
@@ -76,7 +76,7 @@ def indices(values):
 
 def main():
     details, witnesses = [], []
-    for name in FRESH:
+    for name in COHORT1:
         seed = name[-6:]
         d = distances(name)
         bar, = [w for w in rows(OUT/"weight_bars.csv") if w["seed"] == seed and w["bar"] == "1"]

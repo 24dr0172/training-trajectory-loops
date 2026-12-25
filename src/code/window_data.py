@@ -4,14 +4,14 @@ from pathlib import Path
 import numpy as np
 from scipy.spatial.distance import squareform
 from metrics import DATA, PROJECT
-from supervised import FRESH, validate_log
+from supervised import COHORT1, validate_log
 
 EPOCHS = list(range(55, 76)) + list(range(91, 111))
 
 
 def pack(root, dest):
     dest.mkdir(exist_ok=True, parents=True)
-    for name in FRESH:
+    for name in COHORT1:
         folder = root / "new_cnn" / name
         meta = validate_log(name)
         assert meta["targets"] == EPOCHS

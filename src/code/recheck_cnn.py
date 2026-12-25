@@ -1,4 +1,4 @@
-"""Optional CPU check of all 18 historical CNN test sets at the final checkpoint."""
+"""Optional CPU check of final test accuracy for the 18 exploratory CNN runs."""
 from pathlib import Path
 import sys
 import numpy as np

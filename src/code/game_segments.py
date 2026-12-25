@@ -1,4 +1,4 @@
-"""Separate the strongest joint bar's endpoint tests from the optimal ratio."""
+"""For the selected bar of the combined parameter vectors, list the first qualifying pair and check whether the segment with maximum drawdown qualifies."""
 import numpy as np
 from metrics import dist, rows, write, OUT
 

@@ -3,7 +3,7 @@ from collections import Counter
 import numpy as np
 from scipy.spatial.distance import squareform
 from metrics import DATA, OUT, rows, write
-from supervised import FRESH
+from supervised import COHORT1
 
 TIMES = np.array([98*e+round(98*j/10) for e in range(200) for j in range(1,11)])
 
@@ -37,7 +37,7 @@ def distances(name):
 def main():
     scans = []
     controls = []
-    for name in FRESH:
+    for name in COHORT1:
         seed = int(name[-6:])
         d = distances(name)
         controls.extend(select(seed, d, OUT))

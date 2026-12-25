@@ -1,4 +1,4 @@
-"""The two training figures use the five follow-up histories, omitting initialization."""
+"""Create Figures 2 and D.1 from the five plain-SGD runs in cohort 1. Omit initialisation."""
 from metrics import DATA,OUT,rows
 from resnet20 import pca
 import numpy as np
@@ -25,8 +25,8 @@ def bars(ax):
 
 runs=[r for r in rows(OUT/'cnn_planes.csv') if r['rate']=='10' and r['plane']=='PC23']
 assert len(runs)==5
-fig,ax=plt.subplots(figsize=(5.6,1.65))
-fig.subplots_adjust(.108,.27,.974,.82)
+fig,ax=plt.subplots(figsize=(5.6,1.85))
+fig.subplots_adjust(.108,.27,.955,.82)
 r=next(r for r in runs if r['seed']=='171301')
 d=squareform(np.load(DATA/'dense'/('smallcnn_cifar10__sgd__seed'+r['seed']+'.npy')))[1:,1:]
 i=int(r['best_eligible_start'])-1
@@ -41,11 +41,12 @@ bars(ax)
 for v,c,style in [(proj,rust,'-'),(full,teal,'--')]:
     ax.plot(np.arange(i+1,2001),v/v.max(),color=c,lw=1.3,ls=style)
     ax.plot(2000,v[-1]/v.max(),'o',color=c,ms=3.5,clip_on=False)
-ax.set(xlabel='Checkpoint',ylabel='Distance / peak',xticks=[i+1,500,1000,1500,2000],
+ax.set(xlabel='Checkpoint',ylabel='Distance / own peak',xticks=[i+1,500,1000,1500,2000],
        yticks=[0,.5,1],ylim=(-.035,1.055),xlim=(i+1,2000))
 ax.set_xlabel('Checkpoint',labelpad=1)
+ax.yaxis.label.set_fontsize(8.4)
 fig.legend([Line2D([],[],color=rust),Line2D([],[],color=teal,ls='--')],
-           ['PC2–PC3','Full weights'],ncol=2,loc='upper center',frameon=False,bbox_to_anchor=(.54,1.048))
+           ['PC2–PC3','Weight space'],ncol=2,loc='upper center',frameon=False,bbox_to_anchor=(.54,1.032))
 fig.savefig(target/'intervals.png')
 vector(fig,"intervals")
 plt.close(fig)
@@ -68,7 +69,7 @@ for ax,k,t,c in zip(axs,('bound_pct','direct_max_pct'),('A    Bound by death cut
     ax.plot(range(7),np.median(a,0),'o-',lw=1.8,ms=4,color=c)
     ax.set(xticks=range(7),xticklabels=['0','0.01','0.03','0.1','0.3','1','3'],ylim=(-1.1,34),
            yticks=[0,10,20,30],yticklabels=['0%','10%','20%','30%'])
-fig.text(.53,.035,'Minimum death in A or peak in B (% of weight diameter)',ha='center')
+fig.text(.53,.035,'Minimum death scale (A) or peak distance (B) as % of diameter in weight space',ha='center')
 fig.savefig(target/'scale.png')
 vector(fig,"scale")
 plt.close(fig)

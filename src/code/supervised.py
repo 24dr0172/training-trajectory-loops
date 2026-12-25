@@ -1,4 +1,4 @@
-"""Spacing and excursion checks for the fixed-label dense classifier histories."""
+"""Sampling and drawdown checks for the four pilot runs and five plain-SGD CNNs in cohort 1."""
 import argparse
 import hashlib
 import json
@@ -13,8 +13,8 @@ from resnet20 import indices, best, collapsed_h1
 from check_intervals import intervals
 
 CNN = "smallcnn_cifar10__sgd"
-OLD = ["mlp2_mnist__adamw", "mlp2_mnist__sgd", "smallcnn_cifar10__adamw", CNN]
-FRESH = [CNN+"__seed"+str(k) for k in range(171301,171306)]
+PILOTS = ["mlp2_mnist__adamw", "mlp2_mnist__sgd", "smallcnn_cifar10__adamw", CNN]
+COHORT1 = [CNN+"__seed"+str(k) for k in range(171301,171306)]
 RATES = (1,2,5,10)
 SCALES = (0,1e-4,3e-4,1e-3,3e-3,1e-2,3e-2)
 
@@ -57,7 +57,7 @@ def grid(name,all_dist,rate):
     assert (u,v)==np.unravel_index(draw.argmax(),draw.shape)
     assert 0<=B<=R+1e-12
     j=u+d[u,u:v+1].argmax()
-    rec=dict(run=name,study="followup" if name in FRESH else "archive",
+    rec=dict(run=name,study="followup" if name in COHORT1 else "archive",
              rate=rate, samples=len(d), bars=len(z), B=B, R=R,
              diameter=d.max(), birth=b, death=t, death_share=t/d.max(),
              largest_step=np.diagonal(d,1).max(), start=idx[u]+1, peak=idx[j]+1,
@@ -124,8 +124,8 @@ def compute(archive_only=False):
         assert hashlib.sha256((PROJECT/path).read_bytes()).hexdigest()==digest
     OUT.mkdir(exist_ok=True)
     grids,scales,replication=[],[],[]
-    for name in OLD + ([] if archive_only else FRESH):
-        if name in FRESH:
+    for name in PILOTS + ([] if archive_only else COHORT1):
+        if name in COHORT1:
             validate_log(name)
         original=squareform(np.load(DATA/'dense'/(name+'.npy')))
         assert original.shape==(2001,2001) and np.isfinite(original).all()
@@ -134,7 +134,7 @@ def compute(archive_only=False):
         for rate in RATES:
             r,z,peak,draw=grid(name,d,rate)
             grids.append(r)
-        # The historical thresholds also define a post hoc check on the five new runs.
+        # Exploratory check in cohort 1 using cutoffs chosen after examining the pilot data.
         for share in SCALES:
             cutoff=share*d.max()
             keep=[x for x in z if x[1]>=cutoff]
@@ -145,7 +145,7 @@ def compute(archive_only=False):
                                bars_kept=len(keep),bound_pct=B*100,direct_max_pct=R*100))
         if name==CNN:
             write(OUT/'supervised_segments.csv', list(segments(d,peak,draw,z,r)))
-        if name==CNN or name in FRESH:
+        if name==CNN or name in COHORT1:
             replication.append(outcome(name,grids[-4:]))
         print(name,'verified at all four rates',flush=True)
     write(OUT/'supervised_grid.csv',grids)
@@ -154,12 +154,12 @@ def compute(archive_only=False):
         assert len(replication)==6
         write(OUT/'seed_outcomes.csv',replication)
         fresh=replication[1:]
-        print('New seeds only. Median B(10) minus B(1) in percentage points',
+        print('Cohort 1. Median within-run difference B(10) minus B(1) in percentage points',
               median(x['primary_B10_minus_B1'] for x in fresh))
-        print('Positive diagrams at ten saves',sum(x['bars10']>0 for x in fresh),'of 5')
+        print('Runs with a nonempty diagram at ten checkpoints per epoch',sum(x['bars10']>0 for x in fresh),'of 5')
 
 
 if __name__=='__main__':
     args=argparse.ArgumentParser()
-    args.add_argument('--archive-only',action='store_true',help='four historical runs only')
+    args.add_argument('--archive-only',action='store_true',help='the four pilot runs only')
     compute(args.parse_args().archive_only)

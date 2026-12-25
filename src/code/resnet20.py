@@ -51,7 +51,7 @@ def best(d):
 
 
 def collapsed_h1(d):
-    """Exact edge collapse for a flag filtration. Use the proven death ceiling for large samples."""
+    """Exact edge collapse for a flag filtration. For large samples use the upper bound on the death scale from Lemma 3."""
     # Lemma 3. Any bar must die by the largest peak followed by a
     # strict drop. In the absence of a drop the diagram is empty.
     if len(d)>=350:
@@ -86,7 +86,7 @@ def describe(d):
 
 
 def evaluate(original, projected):
-    """The primary indicator and the separate empty-original-diagram observation."""
+    """Record whether the projected bound exceeds the maximum drawdown in weight space and whether only the projection has a bar."""
     gap = projected['bound'] - original['best']
     direct = projected['best'] - original['best']
     assert gap <= direct + 1e-8

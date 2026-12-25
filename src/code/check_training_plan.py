@@ -1,7 +1,4 @@
-"""Optional GPU verification with the original CIFAR-10 training files and new run directories.
-
-No training, downloads, evaluation or changes to model files.
-"""
+"""Verify the recorded CIFAR-10 training plans against the supplied dataset and run directories on a GPU. This check does not train or evaluate models, download data or change model files."""
 import argparse
 import hashlib
 import json

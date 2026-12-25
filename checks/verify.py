@@ -17,11 +17,12 @@ def verify(stream, expected, label):
         raise SystemExit(f'Checksum mismatch for {label}')
 
 def main():
-    for filename in (NAME + '.zip.sha256',):
-        for line in (HERE / filename).read_text().splitlines():
-            expected, relative = line.split('  ', 1)
-            with (HERE / relative).open('rb') as stream:
-                verify(stream, expected, relative)
+    filename = NAME + '.zip'
+    expected, relative = (HERE / (filename + '.sha256')).read_text().rstrip().split('  ', 1)
+    if relative != filename:
+        raise SystemExit('The checksum must name the research ZIP.')
+    with (HERE / filename).open('rb') as stream:
+        verify(stream, expected, relative)
     print('Research ZIP matches its SHA-256 checksum.')
     with ZipFile(HERE / (NAME + '.zip')) as archive:
         manifest = NAME + '/SHA256SUMS'
@@ -40,22 +41,28 @@ def main():
         for name in expected_files:
             if '/paper/' in name.lower() or name.lower().endswith(('.tex','.pdf','.bib','.zip','.sty','.cls')):
                 raise SystemExit('Unexpected document in research archive: '+name)
-        # This record predates the release manifest. Check it independently
-        # so a later documentation edit cannot silently invalidate a frozen file.
-        record = NAME + '/provenance/supervised/pre-training.sha256'
-        frozen = archive.read(record).decode().splitlines()
-        targets = set()
-        for line in frozen:
-            expected, relative = line.split()
-            if relative in targets:
-                raise SystemExit(f'Duplicate pre-training entry for {relative}')
-            targets.add(relative)
-            with archive.open(NAME + '/' + relative) as stream:
-                verify(stream, expected, f'{relative} (pre-training record)')
-        if len(targets) != 4:
-            raise SystemExit('Expected four pre-training checksums.')
-        print('All four files match the pre-training record.')
-        print(f'All {len(lines)} research files verified. No manuscript or source archive included.')
+        # Check the pre-training record independently of the archive manifest.
+        records = [
+            ('provenance/supervised/pre-training.sha256', '', 4),
+            ('provenance/LOCK.sha256', 'provenance/', 3),
+            ('provenance/noise/SHA256SUMS', 'provenance/noise/', 2),
+            ('extension/frozen.sha256', 'extension/', 7),
+            ('followup/frozen.sha256', 'followup/', 11),
+            ('followup/SHA256SUMS', 'followup/', 417),
+        ]
+        for record, base, count in records:
+            targets = set()
+            for row in archive.read(NAME + '/' + record).decode().splitlines():
+                expected, relative = row.split('  ', 1)
+                if relative in targets:
+                    raise SystemExit(f'Duplicate entry in {record} for {relative}')
+                targets.add(relative)
+                with archive.open(NAME + '/' + base + relative) as stream:
+                    verify(stream, expected, f'{base}{relative} ({record})')
+            if len(targets) != count:
+                raise SystemExit(f'Expected {count} entries in {record}.')
+            print(f'{record} verified ({count} entries).')
+        print(f'Verified all {len(lines)} research files. No manuscript files or nested ZIPs found.')
 
 if __name__ == '__main__':
     main()

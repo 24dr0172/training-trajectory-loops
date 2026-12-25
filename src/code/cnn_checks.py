@@ -1,4 +1,4 @@
-"""Post hoc analyses of the five additional SGD histories. All save indices start at 1."""
+"""Exploratory checks for the five plain-SGD runs in cohort 1. Checkpoint indices start at 1."""
 import os
 from concurrent.futures import ProcessPoolExecutor
 
@@ -7,7 +7,7 @@ from scipy.spatial.distance import pdist, squareform
 
 from metrics import DATA, OUT, write
 from resnet20 import best, collapsed_h1, pca
-from supervised import FRESH, RATES, leading, validate_log
+from supervised import COHORT1, RATES, leading, validate_log
 from check_intervals import intervals
 
 
@@ -126,8 +126,8 @@ def analyse(name):
 
 if __name__ == '__main__':
     OUT.mkdir(exist_ok=True)
-    workers = min(len(FRESH), int(os.environ.get('PH_WORKERS', '3')))
+    workers = min(len(COHORT1), int(os.environ.get('PH_WORKERS', '3')))
     with ProcessPoolExecutor(max_workers=workers) as pool:
-        results = list(pool.map(analyse, FRESH))
+        results = list(pool.map(analyse, COHORT1))
     for j, name in enumerate(('cnn_scales', 'cnn_pairs', 'cnn_grids', 'cnn_planes')):
         write(OUT/(name+'.csv'), [r for run in results for r in run[j]])

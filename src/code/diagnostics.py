@@ -1,4 +1,4 @@
-"""Post hoc learning diagnostics and residual margins, no model-training dependencies."""
+"""Check training loss, test accuracy, distances in omitted directions and GAN fit from saved data."""
 import json
 import numpy as np
 from scipy.special import logsumexp
@@ -8,7 +8,7 @@ from minmax import network, measure
 from update_windows import same_pairs
 
 def check_resnet18_logs(folder):
-    """Match the original training logs to the archived geometry and final scores."""
+    """Check the training logs against saved path lengths, net displacements and final scores."""
     runs = {r['run'] for r in rows(DATA/'cohort/recipes.csv') if r['model']=='resnet18'}
     found = {p.name.removesuffix('__metrics.npy') for p in folder.glob('resnet18*__metrics.npy')}
     refs = rows(DATA.parent/'provenance/resnet18_metrics.csv')

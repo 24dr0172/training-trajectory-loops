@@ -6,7 +6,7 @@ import sys
 import numpy as np
 from scipy.spatial.distance import squareform
 from metrics import DATA, PROJECT, OUT
-from supervised import FRESH
+from supervised import COHORT1
 
 def alternate_matrix(w):
     # Accumulate contributions to each new endpoint along columns of the
@@ -26,7 +26,7 @@ def alternate_matrix(w):
 
 def check(folder,cache):
     name=folder.name
-    assert name in FRESH
+    assert name in COHORT1
     meta = json.loads((folder/'dense.json').read_text())
     assert meta['seed']==int(name[-6:]) and len(meta['epochs'])==200
     with np.load(folder/'panel.npz') as p:
@@ -72,8 +72,8 @@ if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('out',type=Path)
     p.add_argument('--seed',type=int,action='append')
-    p.add_argument('--cache',type=Path,help='save independent results for comparison later')
+    p.add_argument('--cache',type=Path,help='save independently computed distances for comparison with the reference')
     args=p.parse_args()
-    for name in FRESH:
+    for name in COHORT1:
         if not args.seed or int(name[-6:]) in args.seed:
             check(args.out/name,args.cache)

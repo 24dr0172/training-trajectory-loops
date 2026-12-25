@@ -1,4 +1,4 @@
-"""Checks for same-pair claims, selection in either direction and boundary perturbations."""
+"""Compare the same segment in both spaces, select the maximum in each space and repeat after removing window endpoints."""
 import csv, sys
 from pathlib import Path
 from collections import Counter

@@ -1,4 +1,4 @@
-"""Independently verify all PC1-PC2 windows via anchored coordinates, SVD and Ripser."""
+"""Check the 205 PC1–PC2 windows in cohort 1 using coordinates relative to state 0, SVD and Ripser."""
 from collections import defaultdict
 import numpy as np
 from scipy.spatial.distance import squareform, pdist

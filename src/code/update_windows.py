@@ -3,7 +3,7 @@ import numpy as np
 from scipy.linalg import eigh
 from metrics import OUT, bars, gram, dist, write
 from check_intervals import EPS, cohort, transforms, intervals
-from supervised import FRESH, leading
+from supervised import COHORT1, leading
 from resnet20 import collapsed_h1
 from window_data import windows
 
@@ -40,7 +40,7 @@ def same_pairs(d, projected, b, death):
 
 def analyse():
     records, details = [], []
-    for name in FRESH:
+    for name in COHORT1:
         for seed, epoch, d in windows(name):
             w = diagram(d)
             _, _, full_B = leading(w)
@@ -59,7 +59,7 @@ def analyse():
                 direct = intervals(p)[1].max()
                 G, H = B-full_best, direct-full_best
                 assert G <= H+1e-10
-                assert not len(z) or B > EPS  # No positive but sub-tolerance leaders here.
+                assert not len(z) or B > EPS  # Whenever a bar exists, the largest bound exceeds the tolerance in these data.
                 row = dict(**tags, coarse_bars=len(coarse), weight_bars=len(w),
                            full_B_pct=100*full_B, full_best_pct=100*full_best,
                            variance_pct=100*eig[-3:][cols].sum()/np.trace(m),

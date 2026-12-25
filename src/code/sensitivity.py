@@ -24,7 +24,7 @@ def crosscheck(matrix, bound):
 
 
 def match_segments(matrix, seed):
-    """Exhibit one injection for the five archived examples, without slack."""
+    """Assign each bar in each GAN run a distinct qualifying pair using unadjusted birth and death values."""
     from scipy.sparse import csr_matrix
     from scipy.sparse.csgraph import maximum_bipartite_matching
     diagram = sorted(map(tuple,bars(matrix)))

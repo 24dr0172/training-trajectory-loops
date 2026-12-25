@@ -1,4 +1,4 @@
-"""Authors' export from the separate raw directory. CPU users already have the outputs."""
+"""Optional export from raw checkpoints. The numerical reproduction uses the supplied outputs."""
 import csv, sys
 from pathlib import Path
 import numpy as np

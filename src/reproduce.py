@@ -41,24 +41,24 @@ def compare_games(out, games_only):
             assert actual[name].shape == expected[name].shape == shape
             assert np.isfinite(actual[name]).all()
             np.testing.assert_allclose(actual[name], expected[name], atol=1e-11, rtol=1e-10)
-    print('Verified every joint parameter in all six game histories.', flush=True)
+    print('Verified every joint parameter in five GAN runs and the bilinear check.', flush=True)
 
 
 def main():
     import argparse
     parser = argparse.ArgumentParser(description=__doc__)
     mode = parser.add_mutually_exclusive_group()
-    mode.add_argument("--games-only", action="store_true", help="only regenerate and check the six games")
+    mode.add_argument("--games-only", action="store_true", help="check five GAN runs and one bilinear example")
     mode.add_argument("--dense", action="store_true",
-                        help="include full filtrations for ResNet-20 and the nine densely sampled runs")
+                        help="include full filtrations at each sampling rate for ResNet-20 and the nine densely sampled runs")
     mode.add_argument("--diagnostics-only",action="store_true",
                       help="recompute classifier metrics, endpoint ratios and five GAN fit checks")
     mode.add_argument("--windows-only", action="store_true",
-                      help="recompute both planes of the 205 CNN windows, Figure 3 and endpoint checks")
+                      help="recompute both planes of the 205 windows in plain-SGD cohort 1, Figure 3 and endpoint checks")
     mode.add_argument("--followup-only",action="store_true",
                       help="verify the 28 runs, matched contrasts and Table D.3")
     mode.add_argument("--revision-only", action="store_true",
-                      help="check window and transfer results, then render figures and tables from verified data")
+                      help="recompute window, prediction, performance and selected weight-space checks, and render other results from reference values")
     mode.add_argument("--verify-work", action="store_true",
                       help="check existing work/ outputs and regenerate LaTeX rows without refitting")
     parser.add_argument("--parallel",action="store_true",help="overlap independent studies on a multi-core workstation")

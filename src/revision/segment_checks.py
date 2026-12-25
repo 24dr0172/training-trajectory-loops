@@ -88,8 +88,13 @@ def windows():
         totals=(len(ref),*(sum(r[k] for r in ref) for k in ['shortfall','missed','over','maximiser_in_Q']),
                 sum(r['maximiser_in_Q'] for r in ref if r['missed']))
         retained=tuple(len(shortfalls(ref)&shortfalls(select(i,m))) for i in ['0','98'] for m in ['fixed','refit'])
-        print(group,'bars, shortfalls, missed, over, in Q, in Q among missed',totals)
-        print(group,'retained after dropping state 0 then 98, fixed then refitted',retained)
+        print('Plain SGD, cohort', 1 if group=='original' else 2)
+        for label, count in zip(('Windows with a bar', 'Shortfalls', 'Shortfalls missed when comparing maxima',
+                                 'Projected drawdown larger on the selected segment',
+                                 'Projected maximiser in Q', 'Projected maximiser in Q among missed shortfalls'), totals):
+            print(' ',label,count)
+        for (state,axes),count in zip([(i,m) for i in (0,98) for m in ('fixed','refitted')],retained):
+            print('  Shortfalls retained after omitting state',state,'with',axes,'axes',count)
         assert totals==expected and retained==overlap
 
 def momentum():

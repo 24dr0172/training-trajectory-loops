@@ -1,10 +1,8 @@
 # Persistent Homology Bounds on Returns in Projected Neural Network Training Trajectories
 
-This ZIP contains everything needed to reproduce the numerical analyses on a CPU. It uses saved distances, step Gram matrices, training records and selected model outputs. You do not need raw trajectories, image datasets, a GPU or LaTeX.
+Extract `trajectory_returns_2026-12-25.zip` into an empty directory. Open a terminal in the extracted folder beside `reproduce.py`. The CPU analysis uses saved distances, training records, selected outputs and step Gram matrices. Each entry of a step Gram matrix is the inner product of two changes in the network parameters. No raw trajectories, image datasets, GPU or LaTeX are needed.
 
-## 1. Set up once
-
-Extract the ZIP into a fresh directory. Open a terminal in the folder containing this README and `reproduce.py`. On Linux x86-64 with Python 3.12, run
+## Set up on Linux x86-64
 
 ```bash
 python3.12 -m venv .venv
@@ -12,46 +10,48 @@ source .venv/bin/activate
 python -m pip install --only-binary=:all: -r requirements.txt
 ```
 
-## 2. Verify the results
+## Verify the results
 
-```bash
-python -B reproduce.py
-```
+Both commands check the input checksums and create the paper’s figures and table rows. Choose one.
 
-The program verifies the input checksums, recomputes the analyses and compares them with the archived results. **A successful run ends with “All comparisons passed.”** The full check can take time. To use multiple CPU cores, add `--parallel` to the command.
+| Check | Command | What it computes |
+|---|---|---|
+| Full numerical reproduction | `python -B reproduce.py` | Recomputes the numerical analyses from the packaged inputs and compares them with the reference results. Add `--parallel` to overlap independent studies. |
+| Quick check | `python -B reproduce.py --revision-only` | Recomputes the single-epoch window analyses, matched controls, Table D.3 and classifier performance from logs and saved outputs. It renders other results from saved CSVs, including the drawdowns and bounds in Table D.1. |
 
-## 3. Find the outputs
+A successful full run ends with **All comparisons passed.** The quick check verifies the presentation of values read from CSVs. Use the full run to recompute those values. For either mode, `python -B revision/check_outputs.py` checks the numerical rows and figure files.
+
+## Find the outputs
 
 | Folder | Contents |
 |---|---|
-| `work/plots/` | Five figures in PDF and PNG format |
-| `work/tex/` | Numerical rows for Tables 2–4 and D.1–D.8, including all panels. Table 1 describes the study design. |
-| `work/followup/` | Per-run results and a generated summary in `RESULTS.md` |
-| `work/extension/` | All 615 single-epoch windows and 49,200 controls in Table 3 |
-| `work/minmax/` | Adversarial games and a bilinear check |
+| `work/plots/` | Figures 1, 2, 3, A.1 and D.1 in PDF and PNG formats |
+| `work/tex/` | The 17 files for Tables 2–4 and D.1–D.8. Table 1 describes the design and is part of the manuscript source. |
+| `work/followup/` | Per-run results and a summary in `RESULTS.md` for the 28-run study |
+| `work/extension/` | 410 plain-SGD windows, 205 matched momentum windows and 49,200 simulated control paths |
+| `work/revision/` | Checks of window boundaries, segment selection and predictions |
+| `work/minmax/` | Five GAN runs and one bilinear check in the full run |
 
-In `work/tex/`, Table 2 uses `common.tex` and `common_groups.tex`. Table 3 uses `window_groups.tex` (including the combined plain-SGD row) and `nulls.tex`. For the full numerical replay, use the command in Section 2.
+Table 2 uses `common.tex` and `common_groups.tex`. Table 3A uses `window_groups.tex` and Table 3B uses `nulls.tex`. The 341 plain-SGD windows with a PC1–PC2 bar form the sample for the comparison of qualifying segments. The 410 windows include those without a bar.
 
-### What the short replay checks
+## Reading the comparisons
 
-`python -B reproduce.py --revision-only` checks the input hashes and rebuilds the figures and table files. It recomputes the single-epoch window analyses, the matched controls and Table D.3. It also rebuilds classifier performance from logs and saved outputs. For other results, including the geometry in Table D.1, it reads archived CSV files. Matching the typeset rows in this mode checks their rendering and consistency. Use `python -B reproduce.py` to recompute the underlying analyses from the packaged inputs.
+A segment qualifies when its projected endpoint distance is at most the selected bar’s birth scale and its projected peak is at least the death scale. The set of qualifying segments is Q. A shortfall means that even the largest drawdown in weight space over Q falls below the projected lower bound by more than the tolerance.
 
-### Table D.1 and the ResNet-18 records
+In Figure 3B, **Window maxima** uses a separate maximum in each space over the entire window. The other rows compare the same training steps in both spaces. In Table 3, **Plain 1** and **Plain 2** denote plain-SGD cohorts 1 and 2. **Momentum** denotes the runs at momentum 0.90 matched to cohort 2.
 
-The package contains training logs for all 42 exploratory runs. For each of the 12 ResNet-18 runs, Table D.1 reports the training loss and test accuracy at epoch 200.
+For each window with a bar, Table D.4C compares Q with the same number of segments ranked by projected drawdown. Run `python -B extension/topk.py` for this exploratory comparison alone. It writes `work/extension/topk.csv` and `work/tex/topk.tex`. Both reproduction modes check these outputs.
 
-* Each `data/learning/resnet18_cifar10__*__metrics.npy` array has 200 rows in epoch order. Column 0 gives the unweighted mean of batch cross-entropies during the epoch. Column 1 gives accuracy in percent on the full CIFAR-10 test set after that epoch. Table D.1 uses row 199. Training losses below 0.001 are printed as <0.001.
-* `provenance/resnet18_metrics.csv` records the run identifier, epoch count, final loss, test accuracy, path length and net displacement from the full-space result CSVs. The field `val_acc` uses the CIFAR-10 test split. The replay checks final scores against these records and verifies both geometric summaries from the step Gram matrices.
-* `data/cohort/recipes.csv` lists checkpoint availability for the separate folder of 30 raw runs. The ResNet-18 weights are held separately. They omit the running means and variances used by batch normalisation. The logged accuracies can be checked against the run summaries, but the weights alone cannot reproduce the original test predictions.
+See the [guide to fields, study designs and recorded terminology](GUIDE.md) for cohort names, cutoffs, controls and the five design records.
 
-To regenerate the performance summaries in `work/learning.csv` and check them against `tables/learning.csv`, run `python -B reproduce.py --diagnostics-only`. Run `python -B reproduce.py --revision-only` to rebuild and check `work/tex/paths.tex` and the other article tables and figures. Both replay modes read the metric arrays.
+## Table D.1 and the ResNet-18 records
 
-In the Table 3 data, `original` and `plain` refer to the first and second plain-SGD cohorts. `cos90` uses the second cohort’s seeds with momentum 0.90 and cosine decay.
+The archive contains training logs for all 42 exploratory runs. Table D.1 uses the epoch-200 loss and test accuracy for each of the 12 ResNet-18 runs.
 
-In Figure 3B, “Global” means the largest drawdown anywhere in the window. A shortfall occurs when no segment qualifying for the bar meets its projected bound in weight space. The maximally persistent bar has the largest death-to-birth ratio for positive births.
+* Each `data/learning/resnet18_cifar10__*__metrics.npy` array has 200 rows. Row 199 is the final epoch. Column 0 gives the mean of the batch cross-entropy losses with equal weight for each batch. Column 1 gives accuracy on the full CIFAR-10 test set after that epoch, in percent. The table displays losses below 0.001 as &lt;0.001.
+* [Run summaries](provenance/resnet18_metrics.csv) give the identifier, epoch count, final loss, test accuracy, path length and net displacement. The field `val_acc` refers to the CIFAR-10 test split. The code checks the final scores against these records and verifies both distance summaries from the step Gram matrices.
+* [Run recipes](data/cohort/recipes.csv) index the 30 raw histories kept together. The ResNet-18 weights are held separately. The parameter vectors omit batch-normalisation running means and variances, so those vectors alone cannot reproduce the exact test predictions.
 
-Table D.4C compares the qualifying segments with an equal number ranked by projected drawdown. Run `python -B extension/topk.py` for this exploratory comparison alone. It writes `work/extension/topk.csv` (one row per window with a bar) and `work/tex/topk.tex`. The full and `--revision-only` runs verify both outputs.
+Run `python -B reproduce.py --diagnostics-only` to regenerate `work/learning.csv` and compare it with `tables/learning.csv`. The two reproduction modes above also build `work/tex/paths.tex`.
 
-The `expected/` folders contain reference values. The five dated protocols document the experimental design. The program checks the reference files automatically. The ancillary prediction analyses use saved distances between probability vectors.
-
-For model evaluation and retraining, see [Training details](TRAINING.md).
+For model evaluation, access to weights or retraining, see [Training details](TRAINING.md).

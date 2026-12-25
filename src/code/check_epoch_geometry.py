@@ -1,4 +1,4 @@
-"""Recover epoch-end paths via Cholesky and verify all 45 full diagrams with Ripser."""
+"""Reconstruct coordinates by Cholesky factorisation and check degree-one diagrams in weight space for all 45 epoch-end paths."""
 from metrics import DATA, TABLES, rows
 if not __debug__:
     raise SystemExit("Run without optimization.")

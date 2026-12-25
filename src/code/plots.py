@@ -1,4 +1,4 @@
-"""Render the motivation and octagon check from the newly computed measurements."""
+"""Render Figure 1 and the eight-point construction in Figure A.1."""
 from metrics import rows, DATA, OUT, dist
 
 from resnet20 import pca
@@ -78,7 +78,7 @@ def pca_figure():
         assert np.isclose(var[j:j+2].sum(),float(a['variance']))
         col=(teal,rust)[j]
         left=.367+.348*j
-        ax=fig.add_axes([left,.334,.274,.419])
+        ax=fig.add_axes([left,.36,.274,.393])
         ax.set_aspect('equal',adjustable='box')
         ax.plot(*x.T,color=col,lw=1.05)
         endpoints(ax,x)
@@ -91,8 +91,8 @@ def pca_figure():
         fig.text(center,.929,('B   PC1–PC2 plane','C   PC2–PC3 plane')[j],
                  weight='bold',color=col,fontsize=10,ha='center')
         fig.text(center,.842,percent(a['variance'])+'% of variance  /  '+('no bar','one bar')[j],ha='center',fontsize=8.7)
-        details=('Plot bound  '+percent(a['plot_bound'])+'%\nPlot maximum  '+percent(a['plot_best'],3 if j==0 else 2)+'%\nWeight maximum  '+percent(a['full_best'],3)+'%')
-        fig.text(center,.014,details,ha='center',fontsize=8.7,weight='bold',color=col)
+        details=('Projected lower bound  '+percent(a['plot_bound'])+'%\nProjected maximum  '+percent(a['plot_best'],3 if j==0 else 2)+'%\nMaximum in weight space  '+percent(a['full_best'],3)+'%')
+        fig.text(center,.012,'Relative drawdown\n'+details,ha='center',fontsize=8.1,weight='bold',color=col)
     fig.savefig(target/'projections.png')
     vector(fig,"projections")
     plt.close(fig)

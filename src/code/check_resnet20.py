@@ -1,8 +1,4 @@
-"""Independent check without edge collapse, using dense Rips and classical scaling.
-
-This optional, slower check uses only the compact data and compares the two
-planes, original diagrams, interval searches and flags against the CSV.
-"""
+"""Recompute Vietoris–Rips persistence without edge collapse. Recover PCA coordinates from distances and compare both planes, diagrams, qualifying pairs and gap indicators with saved results."""
 import argparse
 
 import numpy as np

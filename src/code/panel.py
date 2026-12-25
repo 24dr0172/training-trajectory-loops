@@ -26,9 +26,9 @@ def extract(raw):
     from panel_distances import distances
     dest=DATA/'panels'
     dest.mkdir(exist_ok=True)
-    old=raw/'historical_dense'/'smallcnn_cifar10__sgd'
-    with np.load(old/'panel.npz') as u: panel={k:u[k] for k in u.files}
-    np.testing.assert_array_equal(np.load(old/'logits.npy',mmap_mode='r')[350:356],
+    pilot=raw/'historical_dense'/'smallcnn_cifar10__sgd'
+    with np.load(pilot/'panel.npz') as u: panel={k:u[k] for k in u.files}
+    np.testing.assert_array_equal(np.load(pilot/'logits.npy',mmap_mode='r')[350:356],
                                   np.load(DATA/'dense'/'cnn_sgd_logits_351_356.npy'))
     np.savez_compressed(dest/'panel.npz',**panel)
     for s in range(171301,171306):

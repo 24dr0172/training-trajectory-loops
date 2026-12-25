@@ -1,4 +1,4 @@
-"""Exploratory short returns and control projections, separate from the frozen outcomes."""
+"""Exploratory short-segment and projection analyses of the simulated controls. The protocol specifies the primary comparisons."""
 import numpy as np
 from scipy.spatial.distance import pdist, squareform
 from resnet20 import collapsed_h1, pca

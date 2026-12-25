@@ -103,13 +103,13 @@ def report():
         ids=lambda k:{(r['seed'],r['epoch']) for r in rows if int(r[k])}
         if g!='cos90':
             assert ids('miss')==ids('miss1')==ids('miss_peak1')
-        print(label,'variance %',np.round(np.percentile(var,[0,50,100])*100,4),'missed',sorted(ids('miss')),'positive certificates',sum(float(x['prop6'])>0 for x in rows),sum(float(x['prop5'])>0 for x in rows),flush=True)
+        print(label,'variance %',np.round(np.percentile(var,[0,50,100])*100,4),'missed',sorted(ids('miss')),'windows with a positive lower bound from Proposition 6',sum(float(x['prop6'])>0 for x in rows),'from Proposition 5',sum(float(x['prop5'])>0 for x in rows),flush=True)
         panels.append(line([label,f'{100*median(var):.2f}',*[total(rows,k) for k in counts],triple(rows,'1')]))
         for seed in sorted(set(r['seed'] for r in rows)):
             rr=[r for r in rows if r['seed']==seed]
             assert len(rr)==41
             summary.append(dict(group=g,seed=seed,windows=len(rr),**{k:total(rr,k) for k in ('bar','short','miss','bar1','short1','miss1','component','cycle','reverse')},variance=median(float(r['variance']) for r in rr)))
-    # Counts add across the two disjoint cohorts. The combined row omits variance.
+    print('Combined plain-SGD counts are descriptive. Windows within a run are dependent.')
     pooled = groups['original'] + groups['plain']
     if len({(r['seed'], r['epoch']) for r in pooled}) != len(pooled):
         raise ValueError('Duplicate plain-SGD window')
