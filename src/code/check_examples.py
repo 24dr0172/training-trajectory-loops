@@ -53,7 +53,7 @@ def checks():
 
 
 def pca_example(n=2000,m=8):
-    # Theorem 7, with n points on the flat semicircle and m on the rising arc.
+    # Theorem 3, with n points on the flat semicircle and m on the rising arc.
     t=np.r_[np.linspace(0,np.pi,n), np.pi+np.pi*np.arange(1,m+1)/(m+1)]
     x=np.c_[np.cos(t),np.sin(t),np.maximum(0,t-np.pi)]
     original=dist(x)

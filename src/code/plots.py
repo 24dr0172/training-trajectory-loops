@@ -1,4 +1,4 @@
-"""Render Figure 1 and the eight-point construction in Figure A.1."""
+"""Render projection and eight-point diagnostics."""
 from metrics import rows, DATA, OUT, dist
 
 from resnet20 import pca

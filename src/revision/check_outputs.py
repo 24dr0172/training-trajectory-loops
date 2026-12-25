@@ -9,7 +9,7 @@ def cells(path):
                 .replace(r'\,','').replace('$','').replace(r'\%','%'))
     return [[clean(v) for v in line.rstrip(' \\').split('&')]
             for line in path.read_text().splitlines() if '&' in line]
-def main():
+def diagnostics():
     out=ROOT/'work'
     expected=json.loads((ROOT/'revision/table_values.json').read_text())
     required = {'paths': 45, 'common': 2, 'common_groups': 6, 'window_groups': 4, 'nulls': 4, 'topk': 3}
@@ -28,5 +28,27 @@ def main():
             if im.format!='PNG':
                 raise ValueError(name)
             im.verify()
-    print('Verified',sum(map(len,expected.values())),'rows in',len(expected),'generated table files and checked five plot pairs.')
-if __name__=='__main__':main()
+    print('Verified',sum(map(len,expected.values())),'rows in',len(expected),'diagnostic exports and checked five diagnostic plot pairs.')
+def paper():
+    out=ROOT/'work/paper'
+    expected=json.loads((ROOT/'analysis/table_rows.json').read_text())
+    required={'settings':6,'paths':45,'rates':12,'followup':3,'cnn':5,'pairs':5,'games':5,'dense':5,'gauss':3}
+    assert set(expected)==set(required)
+    for name, count in required.items():
+        actual=cells(out/'tables'/(name+'.tex'))
+        if len(actual)!=count or actual!=expected[name]:
+            raise ValueError('Table row mismatch in '+name)
+    for name in ('projections','threshold','intervals','octagon'):
+        doc=(out/'figures'/(name+'.pdf')).read_bytes()
+        if not (doc.startswith(b'%PDF-') and doc.rstrip().endswith(b'%%EOF')):
+            raise ValueError('Invalid figure '+name)
+        with Image.open(out/'figures'/(name+'.png')) as im:
+            assert im.format=='PNG' and im.width>1000
+            im.verify()
+    print('Verified',sum(required.values()),'rows in nine manuscript table files and four PDF/PNG figure pairs.')
+if __name__=='__main__':
+    import sys
+    if sys.argv[1:]==['--diagnostics']:
+        diagnostics()
+    else:
+        paper()

@@ -1,4 +1,4 @@
-"""Rebuild the article tables from the CPU run. See README.md."""
+"""Export classifier, sampling and study diagnostics from the CPU run. See README.md."""
 import argparse
 import csv
 from pathlib import Path
@@ -11,6 +11,7 @@ def rows(path):
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("results", type=Path)
 parser.add_argument("destination", type=Path)
+parser.add_argument("--classifiers-only",action="store_true",help="write the classifier rows without reading game diagnostics")
 args = parser.parse_args()
 TABLES = args.results
 target = args.destination
@@ -85,6 +86,8 @@ def tables():
                         percent(b['plot_best']),
                         f"{float(b['gap_pp']):.2f}",f"{float(b['direct_pp']):.2f}"])
 tables()
+if args.classifiers_only:
+    raise SystemExit(0)
 def select(name):return rows(TABLES/(name+'.csv'))
 def pct(x):return f'{float(x):.2f}'
 def summary(row,key,precision=2):

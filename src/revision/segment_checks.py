@@ -1,4 +1,4 @@
-"""Post hoc comparisons for Sections 5.2 and 5.3 and Appendix D.5.
+"""Post hoc comparisons for Sections 5.2 and 5.3 and Appendix F.
 Uses the same PCA plane and ordering conventions as check_windows.py.
 Run from the release folder with python -B revision/segment_checks.py.
 """

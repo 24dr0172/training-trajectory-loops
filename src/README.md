@@ -10,39 +10,43 @@ source .venv/bin/activate
 python -m pip install --only-binary=:all: -r requirements.txt
 ```
 
-## Verify the results
+## Reproduce the paper
 
-Both commands check the input checksums and create the paper’s figures and table rows. Choose one.
+Run a command below from the extracted folder. Each command checks the input manifest first. Use Python without optimisation so that the numerical checks execute.
 
-| Check | Command | What it computes |
-|---|---|---|
-| Full numerical reproduction | `python -B reproduce.py` | Recomputes the numerical analyses from the packaged inputs and compares them with the reference results. Add `--parallel` to overlap independent studies. |
-| Quick check | `python -B reproduce.py --revision-only` | Recomputes the single-epoch window analyses, matched controls, Table D.3 and classifier performance from logs and saved outputs. It renders other results from saved CSVs, including the drawdowns and bounds in Table D.1. |
-
-A successful full run ends with **All comparisons passed.** The quick check verifies the presentation of values read from CSVs. Use the full run to recompute those values. For either mode, `python -B revision/check_outputs.py` checks the numerical rows and figure files.
-
-## Find the outputs
-
-| Folder | Contents |
+| Command | Scope |
 |---|---|
-| `work/plots/` | Figures 1, 2, 3, A.1 and D.1 in PDF and PNG formats |
-| `work/tex/` | The 17 files for Tables 2–4 and D.1–D.8. Table 1 describes the design and is part of the manuscript source. |
-| `work/followup/` | Per-run results and a summary in `RESULTS.md` for the 28-run study |
-| `work/extension/` | 410 plain-SGD windows, 205 matched momentum windows and 49,200 simulated control paths |
-| `work/revision/` | Checks of window boundaries, segment selection and predictions |
-| `work/minmax/` | Five GAN runs and one bilinear check in the full run |
+| `python -B reproduce.py --paper-only` | Recompute the residual threshold and plotted-peak tests from the packaged arrays and game paths. Compare all 989 plot records against the reference CSV. Check direct scans and game sampling from saved records, then build the paper’s figures and numerical rows. Supporting comparisons use verified reference data. |
+| `python -B reproduce.py --revision-only` | Recompute the window comparisons, matched controls, follow-up study and classifier performance summaries. Build the paper’s figures and rows using the saved residual CSV and supporting results. |
+| `python -B reproduce.py` | Replay the numerical analyses, including the game and Gaussian controls. Recompute the residuals and check supporting outputs against reference values. Add `--parallel` to overlap independent studies. A complete successful run ends with **All comparisons passed.** |
 
-Table 2 uses `common.tex` and `common_groups.tex`. Table 3A uses `window_groups.tex` and Table 3B uses `nulls.tex`. The 341 plain-SGD windows with a PC1–PC2 bar form the sample for the comparison of qualifying segments. The 410 windows include those without a bar.
+The residual calculation uses three worker processes. Set `WORKERS=1` for a lower memory footprint. The table exporter reads the verified reference CSVs for supporting comparisons in all modes. The complete run separately recomputes and checks those inputs.
 
-## Reading the comparisons
+## Manuscript outputs
 
-A segment qualifies when its projected endpoint distance is at most the selected bar’s birth scale and its projected peak is at least the death scale. The set of qualifying segments is Q. A shortfall means that even the largest drawdown in weight space over Q falls below the projected lower bound by more than the tolerance.
+The output directory is `work/paper/`. Run `python -B revision/check_outputs.py` to check the 89 generated rows and the four PDF and PNG figure pairs there. Files in `work/plots/` and `work/tex/` are intermediate diagnostics for individual studies.
 
-In Figure 3B, **Window maxima** uses a separate maximum in each space over the entire window. The other rows compare the same training steps in both spaces. In Table 3, **Plain 1** and **Plain 2** denote plain-SGD cohorts 1 and 2. **Momentum** denotes the runs at momentum 0.90 matched to cohort 2.
+| Paper | File in work/paper | Source |
+|---|---|---|
+| Figure 1 | figures/projections.pdf | ResNet-20 seed 19001 and the helix |
+| Figure 2 | figures/threshold.pdf | Selected settings in residual_threshold.csv |
+| Figure 3 | figures/intervals.pdf | CNN seed 171301, checkpoints 170–2000 |
+| Figure A.1 | figures/octagon.pdf | Eight-point construction |
+| Table 2 | tables/settings.tex | Threshold, observed returns and attainment of the plotted bound |
+| Tables D.1–D.5 | tables/paths.tex, rates.tex, followup.tex, cnn.tex, pairs.tex | Classifier summaries |
+| Table E.1 | tables/games.tex | Guarantees, observed returns and fit |
+| Tables F.4–F.5 | tables/dense.tex, gauss.tex | Sampling rates and Gaussian controls |
 
-For each window with a bar, Table D.4C compares Q with the same number of segments ranked by projected drawdown. Run `python -B extension/topk.py` for this exploratory comparison alone. It writes `work/extension/topk.csv` and `work/tex/topk.tex`. Both reproduction modes check these outputs.
+Table 1 gives the distances in Section 4.1. The training settings in Table C.1 and planned comparisons in Tables F.1–F.3 are set in the manuscript. See the [study guide](GUIDE.md), [recorded window results](followup/window_outcomes.csv), [endpoint checks](revision/expected/boundary_summary.csv), [window sensitivity](followup/window_sensitivity.csv) and [segment restrictions](extension/expected/per_seed.csv). The [sampling records](minmax/gan_sampling.csv) give the every-tenth-update comparison in Appendix E.1.
 
-See the [guide to fields, study designs and recorded terminology](GUIDE.md) for cohort names, cutoffs, controls and the five design records.
+## Read the threshold analysis
+
+[analysis/residual_threshold.py](analysis/residual_threshold.py) fits the PCA axes for each path and inspects the bar with largest death-to-birth ratio, breaking ties by smaller birth. A qualifying segment ends within the birth distance after reaching at least the death distance. In [the reference CSV](analysis/residual_threshold.csv), each record represents a plot. A plot with no bar has no qualifying segments and blank residual and drawdown fields for those segments.
+
+* `ratio` divides the smallest endpoint residual among qualifying segments by the square root of the difference between squared death and squared birth. A ratio below one guarantees a return on a qualifying segment. `below` and `peak_test` count segments with a positive guarantee above tolerance under Theorem 2 and Remark 2 respectively.
+* `q_max` is the largest measured weight drawdown on a qualifying segment. Its segment can differ from the one attaining the minimum residual. `weight_max` covers the entire path. A positive drawdown exceeds 0.000001 in fractional units. Attainment of the plotted bound requires `q_max >= bound - 0.000001`.
+* Figure 2 and Table 2 use the same six groups. The last row of the table concerns ten additional constant-rate CNNs at momentum 0.99. Figure 2 combines the two PC1–PC2 epoch-end rows.
+* `python -B analysis/checks.py` checks the counts against archived segment records. `python -B analysis/theorem_checks.py equality lower_bound` runs the numerical checks of the constructions and bounds. The proof of sharpness allows unrestricted projection dimension. The guarantee applies to PCA planes.
 
 ## Table D.1 and the ResNet-18 records
 
@@ -52,6 +56,6 @@ The archive contains training logs for all 42 exploratory runs. Table D.1 uses t
 * [Run summaries](provenance/resnet18_metrics.csv) give the identifier, epoch count, final loss, test accuracy, path length and net displacement. The field `val_acc` refers to the CIFAR-10 test split. The code checks the final scores against these records and verifies both distance summaries from the step Gram matrices.
 * [Run recipes](data/cohort/recipes.csv) index the 30 raw histories kept together. The ResNet-18 weights are held separately. The parameter vectors omit batch-normalisation running means and variances, so those vectors alone cannot reproduce the exact test predictions.
 
-Run `python -B reproduce.py --diagnostics-only` to regenerate `work/learning.csv` and compare it with `tables/learning.csv`. The two reproduction modes above also build `work/tex/paths.tex`.
+Run `python -B reproduce.py --diagnostics-only` to regenerate `work/learning.csv` and compare it with `tables/learning.csv`. The commands above also build `work/paper/tables/paths.tex`.
 
 For model evaluation, access to weights or retraining, see [Training details](TRAINING.md).

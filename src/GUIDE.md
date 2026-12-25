@@ -43,7 +43,7 @@ The [protocol](provenance/docs/resnet20_protocol.md) covers seeds 19001–19003.
 
 ### Gaussian controls
 
-The [protocol](provenance/noise/protocol.md) records that the CNN results, preliminary simulations and shuffles were known when the Gaussian controls were planned. Appendix D.8 describes the comparisons. The walk and contracting process share a Gaussian draw at each update. Different updates have independent draws. The walk matches the observed squared displacement in expectation for each block. Contraction changes that displacement.
+The [protocol](provenance/noise/protocol.md) records that the CNN results, preliminary simulations and shuffles were known when the Gaussian controls were planned. Appendix E.2 describes the comparisons. The walk and contracting process share a Gaussian draw at each update. Different updates have independent draws. The walk matches the observed squared displacement in expectation for each block. Contraction changes that displacement.
 
 “Direct maximum” covers all segments. For the selected bar, use the earliest qualifying start and then the earliest end. Compare medians and ranges within each family. The within-epoch shuffle is exploratory. It permutes increments within groups of equal update count and fixes the last block with the partial batch. The short-segment and projection checks are also exploratory.
 
@@ -64,6 +64,6 @@ The [matched plan](extension/protocol.md) was recorded after analysing the plain
 ## Read the verification files
 
 * [Transfer checks](revision/transfer_checks.txt) start with cohort 2 deficits in percentage points and the component restriction. The projected maximiser has larger drawdown in the plot than in weight space in all 10 cohort 2 shortfalls and all 14 cohort 1 shortfalls.
-* Each game row reports the Proposition 5 bound, the range of Proposition 6 bounds using the exact residual distance for each qualifying pair, and the minimum observed drawdown in weight space, all in percent. The ResNet-20 lines compare the qualifying segment with the whole run.
-* In the final three lines, “bars” counts windows with a bar. The next counts are positive bounds from Propositions 5 and 6. The last count uses the separate check of one minus the endpoint distance in weight space divided by the projected peak, compared with the tolerance.
+* Each game row reports the distance ratio bound (Remark 3, field Prop5), the range of residual bounds (Theorem 2, field Prop6) using the exact residual distance for each qualifying pair, and the minimum observed drawdown in weight space, all in percent. The ResNet-20 lines compare the qualifying segment with the whole run.
+* In the final three lines, “bars” counts windows with a bar. The next counts are positive bounds from the distance ratio and residual tests. The last count uses the separate check of one minus the endpoint distance in weight space divided by the projected peak, compared with the tolerance.
 * [CPU checks](extension/cpu-all.log) compare counts of correct predictions out of 10,000 with the GPU records. The [extraction log](extension/extract.log) gives the seed, final logged test accuracy in percent and largest absolute difference between recorded and independently computed window distances.

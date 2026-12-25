@@ -1,4 +1,4 @@
-"""Create Table 2B, Table 3 and Table D.4B and audit the thresholds on the archived inputs."""
+"""Summarise epoch ends and single epochs and audit the thresholds on the archived inputs."""
 from windows import *
 from statistics import median
 from check_windows import leading
@@ -45,7 +45,7 @@ def audit():
     write(OUT/'cos90_epoch_ends.csv',ends)
     print('All 205 momentum windows independently checked with anchored coordinates, SVD and Ripser.')
 def epoch_groups():
-    """Group recomputed epoch-end PC1-PC2 measurements for Table 2B."""
+    """Group recomputed epoch-end PC1-PC2 measurements."""
     recipes = {r['run']: r for r in read(ROOT/'data/cohort/recipes.csv')}
     resnets = {r['seed'] for r in read(ROOT/'data/resnet20/records.csv')}
     labels = {
@@ -103,7 +103,7 @@ def report():
         ids=lambda k:{(r['seed'],r['epoch']) for r in rows if int(r[k])}
         if g!='cos90':
             assert ids('miss')==ids('miss1')==ids('miss_peak1')
-        print(label,'variance %',np.round(np.percentile(var,[0,50,100])*100,4),'missed',sorted(ids('miss')),'windows with a positive lower bound from Proposition 6',sum(float(x['prop6'])>0 for x in rows),'from Proposition 5',sum(float(x['prop5'])>0 for x in rows),flush=True)
+        print(label,'variance %',np.round(np.percentile(var,[0,50,100])*100,4),'missed',sorted(ids('miss')),'windows with a positive lower bound from Theorem 2',sum(float(x['prop6'])>0 for x in rows),'from Remark 3',sum(float(x['prop5'])>0 for x in rows),flush=True)
         panels.append(line([label,f'{100*median(var):.2f}',*[total(rows,k) for k in counts],triple(rows,'1')]))
         for seed in sorted(set(r['seed'] for r in rows)):
             rr=[r for r in rows if r['seed']==seed]

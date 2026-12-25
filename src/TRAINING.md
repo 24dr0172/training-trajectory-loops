@@ -10,7 +10,7 @@ Use these instructions only for model evaluation or retraining. For the numerica
 
 ## Evaluate saved models
 
-Set `CIFAR_ROOT` to the directory containing `cifar-10-batches-py`. The paper uses the logged GPU accuracies for the 28 runs in Appendix D.3 and the five matched momentum runs. Appendix D.4 reports differences from CPU evaluation.
+Set `CIFAR_ROOT` to the directory containing `cifar-10-batches-py`. The paper uses the logged GPU accuracies for the 28 runs in Table C.1 and the five matched momentum runs. Appendix C.2 reports differences from CPU evaluation.
 
 The first Python command evaluates the 28 final models on the CPU. The `diff` command compares its counts with the [recorded counts](validation/accuracy.csv). The next command checks the five matched momentum models. The last evaluates seven checkpoint subsets used to check prediction distances.
 
@@ -122,7 +122,7 @@ python code/check_training_plan.py training/data training/dense/out
 * **Check distances against the reference.** The raw check compares all 2,001,000 distances per run with the supplied reference. It also checks losses, panel accuracy and the 41 windows.
 * **Verify initialisation and minibatch order.** The last command regenerates initial weights and all 1,000 minibatch and augmentation plans on the GPU and checks the recorded hashes. Hardware differences may change the training path even with deterministic settings.
 
-To compute outcomes on your own new weights, run `python training/dense/seed_outcome.py training/dense/out/smallcnn_cifar10__sgd__seed17130{1,2,3,4,5}` in Bash. This reads the stored weights on first use and caches the matrices as weight_distances.npy. Keep separate directories for distinct training attempts so caches never refer to another set of weights. Table 4 uses these five runs. The [six-row reference file](tables/seed_outcomes.csv) also includes the plain-SGD pilot, which is excluded from the reported five-run median.
+To compute outcomes on your own new weights, run `python training/dense/seed_outcome.py training/dense/out/smallcnn_cifar10__sgd__seed17130{1,2,3,4,5}` in Bash. This reads the stored weights on first use and caches the matrices as weight_distances.npy. Keep separate directories for distinct training attempts so caches never refer to another set of weights. Table F.4 uses these five runs. The [six-row reference file](tables/seed_outcomes.csv) also includes the plain-SGD pilot, which is excluded from the reported five-run median.
 
 ## Check separately held raw records
 

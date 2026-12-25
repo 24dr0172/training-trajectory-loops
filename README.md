@@ -14,26 +14,22 @@ For a complete file check, place [verify.py](checks/verify.py) beside the ZIP an
 
 The package includes code, saved numerical inputs, reference results and study protocols. Browse the [source directory](src/) or the [guide to study records](src/GUIDE.md). Use the complete package for reproduction. GitHub’s automatic source archives omit the numerical inputs.
 
-## Reproduce the results
+## Reproduce the manuscript
 
-Extract the package into a fresh directory and open a terminal beside `reproduce.py`. On Linux x86-64 with Python 3.12, run
+Extract the research ZIP and open a terminal beside `reproduce.py`. On Linux x86-64 with Python 3.12, run
 
 ```bash
 python3.12 -m venv .venv
 source .venv/bin/activate
 python -m pip install --only-binary=:all: -r requirements.txt
-python -B reproduce.py
+python -B reproduce.py --paper-only
 ```
 
-The program verifies the inputs and compares the recomputed results with the references. A successful run ends with **All comparisons passed.** It requires no GPU, image datasets, raw trajectories or LaTeX.
+This checks the archive manifest, computes residuals and projected peaks from the packaged arrays, checks all 989 plot records and uses saved results for the supporting comparisons. It requires no retraining, GPU, image datasets or LaTeX.
 
-### Quick check using selected recomputations and saved results
+The four figures are in `work/paper/figures/`. The nine generated table files are in `work/paper/tables/`. Table 2 distinguishes a guaranteed return from an observed return and from a return that reaches the plotted bound. Figure 2 uses the same plots. The minimum residual distance and the maximum weight drawdown can belong to different segments.
 
-Run `python -B reproduce.py --revision-only`. This recomputes the single-epoch comparisons, matched controls, Table D.3 and the classifier performance summaries. It renders other results, including the drawdowns and bounds in Table D.1, from archived CSVs. Use the full command above to recompute those analyses.
-
-For the exploratory comparison in Table D.4C alone, run `python -B extension/topk.py`.
-
-Find the five figures in `work/plots/`, numerical table rows in `work/tex/` and the single-epoch comparisons in `work/extension/`.
+For a complete numerical replay including the Gaussian paths and the game, run `python -B reproduce.py`. Use `python -B reproduce.py --revision-only` to recompute the window comparisons, matched controls and follow-up analyses with saved threshold results. See the [reproduction guide](src/README.md) for the figure and table mapping.
 
 ## Model evaluation and training
 

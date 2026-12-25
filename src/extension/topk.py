@@ -1,4 +1,4 @@
-"""Exploratory comparison for Table D.4C. Use equally many segments and the same bound."""
+"""Exploratory comparison of segment rankings. Use equally many segments and the same bound."""
 from windows import EPS, OUT, bars, data, project, scan, write
 from report import line, tex
 from statistics import mean, median

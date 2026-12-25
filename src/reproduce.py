@@ -48,15 +48,17 @@ def main():
     import argparse
     parser = argparse.ArgumentParser(description=__doc__)
     mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--paper-only", action="store_true",
+                      help="recompute the residual and peak tests, check saved comparisons, and build the manuscript figures and rows")
     mode.add_argument("--games-only", action="store_true", help="check five GAN runs and one bilinear example")
     mode.add_argument("--dense", action="store_true",
                         help="include full filtrations at each sampling rate for ResNet-20 and the nine densely sampled runs")
     mode.add_argument("--diagnostics-only",action="store_true",
                       help="recompute classifier metrics, endpoint ratios and five GAN fit checks")
     mode.add_argument("--windows-only", action="store_true",
-                      help="recompute both planes of the 205 windows in plain-SGD cohort 1, Figure 3 and endpoint checks")
+                      help="recompute both planes of the 205 windows in plain-SGD cohort 1, segment plots and endpoint checks")
     mode.add_argument("--followup-only",action="store_true",
-                      help="verify the 28 runs, matched contrasts and Table D.3")
+                      help="verify the 28 runs and matched contrasts")
     mode.add_argument("--revision-only", action="store_true",
                       help="recompute window, prediction, performance and selected weight-space checks, and render other results from reference values")
     mode.add_argument("--verify-work", action="store_true",
@@ -94,6 +96,30 @@ def main():
                 if script=="sensitivity" and args.games_only:
                     cmd.append("--games-only")
                 subprocess.run(cmd,env=env,check=True,cwd=ROOT)
+        def paper(saved=False):
+            import shutil
+            folder = out/'paper'
+            for name in ('figures','tables'):
+                (folder/name).mkdir(parents=True,exist_ok=True)
+            def analysis(name,*args):
+                subprocess.run([sys.executable,'-B',str(ROOT/'analysis'/(name+'.py')),*map(str,args)],
+                               env=env,check=True,cwd=ROOT)
+            data = folder/'residual_threshold.csv'
+            reference = ROOT/'analysis/residual_threshold.csv'
+            if saved:
+                print('Using saved residual measurements for this quick check.',flush=True)
+                shutil.copyfile(reference,data)
+            else:
+                print('Computing residuals from the archived distances and game paths.',flush=True)
+                analysis('residual_threshold',ROOT,data)
+            compare(reference,data)
+            analysis('checks',data)
+            analysis('tables',ROOT,data,folder/'tables')
+            analysis('figures',ROOT,data,folder/'figures')
+            subprocess.run([sys.executable,'-B',str(ROOT/'revision/check_outputs.py')],env=env,check=True,cwd=ROOT)
+        if args.paper_only:
+            paper()
+            return
         def followup():
             import shutil
             subprocess.run([sys.executable,"-B",str(ROOT/"followup/verify_study.py"),
@@ -118,7 +144,7 @@ def main():
                            env=env,check=True,cwd=ROOT)
             if not render_reference:
                 compare(ROOT/'extension/expected/noise_screen.csv',out/'noise_screen.csv')
-            subprocess.run([sys.executable,"-B",str(ROOT/"revision/check_outputs.py")],
+            subprocess.run([sys.executable,"-B",str(ROOT/"revision/check_outputs.py"),"--diagnostics"],
                            env=env,check=True,cwd=ROOT)
         if args.followup_only:
             followup()
@@ -126,6 +152,7 @@ def main():
             return
         if args.revision_only:
             revision(True)
+            paper(saved=True)
             return
         games=["minmax","game_segments","minmax_projection","game_horizons"]
         window_steps = ["update_windows","check_windows","update_plot"]
@@ -170,6 +197,7 @@ def main():
             subprocess.run([sys.executable,"-B",str(ROOT/"code/export_tables.py"),str(out),str(out/"tex")],
                             env=env,check=True,cwd=ROOT)
             revision()
+            paper()
             if args.dense:
                 run(["check_resnet20","check_supervised"])
     compare_games(out, args.games_only)
