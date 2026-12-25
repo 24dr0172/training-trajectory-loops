@@ -51,9 +51,9 @@ def best(d):
 
 
 def collapsed_h1(d):
-    """Exact edge collapse for a flag filtration. For large samples use the upper bound on the death scale from Lemma 3."""
-    # Lemma 3. Any bar must die by the largest peak followed by a
-    # strict drop. In the absence of a drop the diagram is empty.
+    """Compute degree-one persistence by exact edge collapse of a flag filtration."""
+    # By Lemma 2, no bar dies above the largest peak followed by a strict drop.
+    # If there is no drop, the degree-one diagram is empty.
     if len(d)>=350:
         peak=np.maximum.accumulate(np.triu(d),axis=1)
         ceiling=peak[peak>d].max(initial=0.)

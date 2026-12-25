@@ -14,7 +14,7 @@ def original(seed):
     return squareform(np.load(DATA/'dense'/f'smallcnn_cifar10__sgd__seed{seed}.npy'))
 
 def geometry(d):
-    """Lemma 3 rules out death above the largest peak followed by a positive drop."""
+    """By Lemma 2, no bar dies above the largest peak followed by a strict drop."""
     peak=np.maximum.accumulate(np.triu(d),axis=1)
     falling=(d<peak)
     cutoff=peak[falling].max(initial=0.)

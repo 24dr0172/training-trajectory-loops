@@ -1,4 +1,4 @@
-"""Draw Figures 1, 2, 3 and A.1 (projections, intervals, threshold, octagon).
+"""Draw Figures 1, 2, 3 and A.1 (projections, threshold, intervals, octagon).
 
 usage: python -B figures.py ARCHIVE residual_threshold.csv OUTDIR
 """
