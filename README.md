@@ -6,7 +6,7 @@ A loop in a PCA plot can suggest a return that never happened in the network’s
 
 **[Download the complete reproduction package (297 MB)](https://github.com/24dr0172/training-trajectory-loops/releases/download/v1.0.0/trajectory_returns_2026-12-25.zip)** · [SHA-256 checksum](https://github.com/24dr0172/training-trajectory-loops/releases/download/v1.0.0/trajectory_returns_2026-12-25.zip.sha256)
 
-The package includes the code, saved numerical inputs, reference results and study protocols. The [source directory](source/) is for browsing. GitHub’s automatic source archives omit the data.
+The package includes the code, saved numerical inputs, reference results and study protocols. The [source directory](src/) lets you browse the code and instructions. To run them, use the complete package above. GitHub’s automatic source archives omit the data.
 
 ## Reproduce the results
 
@@ -31,4 +31,4 @@ Find the five figures in `work/plots/`, numerical table rows in `work/tex/` and 
 
 Table D.1 uses the training logs in `data/learning/` for the final loss and test accuracy of all 12 ResNet-18 runs. The saved parameter vectors omit the running statistics used by batch normalisation, so the weights alone cannot reproduce the test accuracies.
 
-For an optional archive check, place [verify.py](verify.py) and the checksum beside the downloaded ZIP and run `python3 -B verify.py`. For model evaluation and retraining, see [Training details](source/TRAINING.md).
+For an optional archive check, place [verify.py](checks/verify.py) and the [checksum](checks/trajectory_returns_2026-12-25.zip.sha256) beside the downloaded ZIP and run `python3 -B verify.py`. For model evaluation and retraining, see [Training details](src/TRAINING.md).
