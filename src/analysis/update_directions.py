@@ -96,7 +96,7 @@ def check_bounds(rows):
                                    known[names[row['condition']],str(row['run']),row['epoch']],rtol=1e-6,atol=1e-8)
 
 def report(rows):
-    """Check the update cosines, drawdown durations and observed and perpendicular path bounds in Section 5.2 and Appendix C.4."""
+    """Check the update cosines, drawdown durations and observed and perpendicular path bounds in Section 5.3 and Appendix C.4."""
     table = {c:{k:np.array([r[j] for r in rows if r[0]==c]) for j,k in enumerate(FIELDS) if j>2}
              for c in ('plain','momentum')}
     p,m = table['plain'],table['momentum']
