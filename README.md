@@ -26,6 +26,8 @@ The command verifies the input manifest, recomputes 1,399 plots and checks 45,17
 
 For an independent archive check, save [verify.py](checks/verify.py) next to both downloads and run `python3 -B verify.py`. This checks the ZIP, every manifest entry and six study checksum lists, including the pre-training records.
 
+Run `python -B analysis/update_directions.py` to check all 410 matched epoch records in Section 5.2 and Appendix C.4. The script reads the stored distances and compares the results with `analysis/update_directions.csv`.
+
 ## Find the results
 
 | Output | Location |

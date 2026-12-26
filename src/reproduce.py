@@ -117,6 +117,7 @@ def main():
             (metrics/'residual_threshold.csv').replace(data)
             compare(reference,data)
             analysis('checks',data)
+            analysis('update_directions',metrics)
             analysis('tables',ROOT,data,folder/'tables')
             analysis('figures',ROOT,data,folder/'figures')
             analysis('matched',folder,metrics)
