@@ -13,7 +13,7 @@ def read(p):
 
 def check(path):
     records = read(path)
-    assert len(records) == 989
+    assert len(records) == 1399
     key = lambda r: (r['seed'], r['epoch'])
     first = {key(r): r for r in read('revision/expected/window_audit.csv')}
     second = {key(r): r for r in read('followup/window_outcomes.csv') if int(r['plot_bars'])}
@@ -59,6 +59,8 @@ def check(path):
         ('Epoch ends PC2-PC3', [r for r in loop if r['setting']=='epoch ends' and r['plane']=='PC2-PC3'],(41,0,1,0,0,0)),
         ('Plain SGD PC1-PC2', list(selected.values()), (341,0,337,317,0,0)),
         ('Plain SGD PC2-PC3', [r for r in loop if r['setting']=='single epoch, first five' and r['plane']=='PC2-PC3'],(205,0,205,68,68,65)),
+        ('Plain matched PC2-PC3', [r for r in loop if r['setting']=='single epoch, second five' and r['plane']=='PC2-PC3'],(205,0,205,66,67,64)),
+        ('Momentum PC2-PC3', [r for r in loop if r['setting']=='single epoch, momentum 0.90' and r['plane']=='PC2-PC3'],(205,0,0,0,0,0)),
         ('Game PC1-PC2', [r for r in loop if r['setting']=='game'],(5,5,5,0,5,0))]:
         hit = lambda r: float(r['q_max']) >= float(r['bound'])-TOL
         peak = lambda r: int(r['peak_test'])>0

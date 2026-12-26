@@ -92,8 +92,10 @@ def jobs():
         for j, e in enumerate(EPOCHS):
             for v in both: yield 'single epoch, first five', str(s), e, v, 'all', packed, (ROOT/f'data/windows/{s}.npz', j)
     for s in range(221401, 221406):
-        for e in EPOCHS: yield 'single epoch, second five', str(s), e, 'PC1-PC2', 'all', single, ROOT/f'followup/records/plain_{s}/input-{e}.npz'
-        for j, e in enumerate(EPOCHS): yield 'single epoch, momentum 0.90', str(s), e, 'PC1-PC2', 'all', packed, (ROOT/f'extension/records/{s}/windows.npz', j)
+        for e in EPOCHS:
+            for v in both: yield 'single epoch, second five', str(s), e, v, 'all', single, ROOT/f'followup/records/plain_{s}/input-{e}.npz'
+        for j, e in enumerate(EPOCHS):
+            for v in both: yield 'single epoch, momentum 0.90', str(s), e, v, 'all', packed, (ROOT/f'extension/records/{s}/windows.npz', j)
     for i in range(5): yield 'game', str(i), '', 'PC1-PC2', 'all', game, (ROOT/'minmax/checkpoints.npz', f'gan{i}')
 
 if __name__ == '__main__':

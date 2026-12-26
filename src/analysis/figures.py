@@ -1,4 +1,4 @@
-"""Draw Figures 1, 2, 3 and A.1 (projections, threshold, intervals, octagon).
+"""Draw Figures 1, 4 and A.1 (projections, intervals, octagon).
 
 usage: python -B figures.py ARCHIVE residual_threshold.csv OUTDIR
 """
@@ -135,35 +135,7 @@ def segment_figure():
     fig.legend(ncol=2, loc='upper center', frameon=False, bbox_to_anchor=(.54,1.032))
     save(fig, 'intervals')
 
-def threshold_figure():
-    data = [r for r in csv.DictReader(open(sys.argv[2])) if int(r['bars'])]
-    def pick(plane, *settings):
-        return [r for r in data if r['plane'] == plane and r['setting'] in settings]
-    epochs = ('single epoch, first five', 'single epoch, second five')
-    groups = [('Single epochs, PC1–PC2', pick('PC1-PC2', *epochs), teal, 'o', 15, .55, 341),
-              ('Single epochs, PC2–PC3', pick('PC2-PC3', *epochs), rust, 'o', 15, .55, 205),
-              ('Epoch ends, PC1–PC2', pick('PC1-PC2', 'epoch ends', 'constant 0.99'), teal, 's', 30, 1, 10),
-              ('Epoch ends, PC2–PC3', pick('PC2-PC3', 'epoch ends'), rust, 's', 30, 1, 41),
-              ('Adversarial game, PC1–PC2', pick('PC1-PC2', 'game'), teal, 'D', 44, 1, 5)]
-    fig, ax = plt.subplots(figsize=(7.35, 3.25))
-    fig.subplots_adjust(.083, .155, .985, .84)
-    ax.set_axisbelow(True); ax.grid(axis='y', color='#dbe3e5', lw=.6)
-    ax.axvspan(.02, 1, color='#e4f0ee', lw=0, zorder=0)
-    ax.axvline(1, color=ink, lw=1.1, zorder=2)
-    for label, g, c, m, s, a, n in groups:
-        assert len(g) == n, (label, len(g))
-        ax.scatter([float(r['ratio']) for r in g], [100*float(r['q_max']) for r in g], marker=m, s=s, color=c,
-                   alpha=a, edgecolors='white', linewidths=.4, zorder=3 if m == 'o' else 5, clip_on=False, label=label)
-    ax.set(xscale='log', xlim=(.02, 2600), ylim=(0, 100), yticks=[0,25,50,75,100],
-           xlabel='Smallest residual distance ε divided by √(d² − b²)', ylabel='Largest drawdown of the weights (%)')
-    ax.set_xticks([.1,1,10,100,1000], ['0.1','1','10','100','1000']); ax.minorticks_off(); ax.tick_params(length=2.5, pad=3)
-    ax.text(.87, 4, 'Return guaranteed', ha='right', va='bottom', fontsize=8.8)
-    ax.text(1.18, 97, 'No guarantee from b, d and ε', ha='left', va='top', fontsize=8.8)
-    h, l = ax.get_legend_handles_labels(); order = [4, 0, 1, 2, 3]
-    leg = fig.legend([h[i] for i in order], [l[i] for i in order], ncol=3, loc='upper center', frameon=False,
-                     bbox_to_anchor=(.53, 1.005), fontsize=8.8, handletextpad=.3, columnspacing=1.6)
-    for x in leg.legend_handles: x.set_alpha(1)
-    save(fig, 'threshold')
-
 if __name__ == '__main__':
-    pca_figure(); segment_figure(); threshold_figure(); octagon_figure()
+    pca_figure()
+    segment_figure()
+    octagon_figure()

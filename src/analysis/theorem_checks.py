@@ -16,28 +16,64 @@ def loops(d):
     t=gudhi.SimplexTree.create_from_array(d,max_filtration=d.max())
     t.expansion(2); t.compute_persistence(homology_coeff_field=2)
     z=t.persistence_intervals_in_dimension(1); return z[z[:,1]-z[:,0]>1e-9] if len(z) else z
-def construct(b,d,eps):
-    q2=(d/b)**2; m=int(np.floor(q2+1e-12)); lam=max(q2-m,0); n=3*m+2
-    block=lambda i,l: np.isin(np.arange(n),[(i+t)%n for t in range(l)]).astype(float)
-    x=b*np.array([np.r_[np.sqrt((1-lam)/2)*block(i,m),np.sqrt(lam/2)*block(i,m+1)] for i in range(n)])
-    z=np.zeros(n)
-    for r in range(1,m+1): z[2*m+1+r]=np.sqrt(max(0,eps**2-b*b*(m-r)))
-    return x,z
+def construct(b, d, eps, rng=None):
+    """Append the two points from Appendix A.3 and project by centred SVD."""
+    radius = d/np.sqrt(3)
+    turn = 2*np.pi/3
+    beta = 2*np.arcsin(b/(2*radius))
+    angles = [0.,turn,beta,2*turn]
+    for start, stop in ((beta,turn),(turn,2*turn),(2*turn,2*np.pi)):
+        count = int(np.ceil((stop-start)/beta))
+        angles.extend(np.linspace(start,stop,count+1)[1:-1])
+    if rng is not None:
+        angles[3:] = rng.permutation(angles[3:])
+    x = np.column_stack((radius*np.cos(angles),radius*np.sin(angles)))
+    height = eps + max(2*radius,eps)*np.arange(len(x)-2)
+    y = np.column_stack((x,np.r_[0.,0.,height]))
+    centered = y-y.mean(axis=0)
+    scatter = centered.T@centered
+    c = scatter[:2,2]
+    v = scatter[2,2]
+    T = 2*max(1.,np.sqrt(v),np.sqrt(np.linalg.norm(c)))
+    assert T*T/2 > v + 2*(c@c)/(T*T)
+    for j in (0,1):
+        n = len(y)
+        diameter = dist(y).max()
+        length = 1.15*max(2*diameter,T)
+        w = np.array([0.,0.,-(n+1)*c[j]/(n*length)])
+        w[j] = length
+        y = np.vstack((y,y.mean(axis=0)+w))
+        assert dist(y[:,:2])[-1,:-1].min() > diameter
+    centered = y-y.mean(axis=0)
+    _,values,axes = np.linalg.svd(centered,full_matrices=False)
+    assert values[1]>values[2] and np.linalg.norm(axes[:2,2])<1e-10
+    return y,centered@axes[:2].T,centered@axes[2]
+
 def equality():
-    rng=np.random.default_rng(0)
-    cases=[(1,1.5,np.sqrt(1.25))]+[(b,b*q,e*b*q) for b in (.3,1,2) for q in (1.01,1.2,2**.5,1.7,2,2.5,3,3.9) for e in (0,.05,.3,.6,.8,.95,1,1.3,3)]
-    for _ in range(400):
-        b=rng.uniform(.1,3); cases.append((b,b*rng.uniform(1.001,4),rng.uniform(0,10)))
-    worst=0
-    for b,d,e in cases:
-        x,z=construct(b,d,e); P=dist(x); D=dist(np.c_[x,z]); A,_=scan(P); _,W=scan(D)
-        Q=np.argwhere(np.triu((P<=b+1e-9)&(A>=d-1e-9),1))
-        assert Q.tolist()==[[0,len(x)-1]]
-        assert abs(np.sqrt(max(0,D[0,-1]**2-P[0,-1]**2))-e)<1e-6
-        worst=max(worst,abs(W.max()-max(0,1-np.hypot(b,e)/d)))
-        if len(x)<40:
-            L=loops(P); assert len(L)==1 and np.allclose(L[0],(b,d),atol=1e-6)
-    print(len(cases),'constructions: one loop, one qualifying segment, largest error in R* =',worst)
+    """Check the unique leading PCA plane, its bar and the minimum residual."""
+    from itertools import product
+    rng = np.random.default_rng(13179)
+    errors = []
+    for ratio,scale,shuffle in product((1.001,1.05,1.25,2**.5,1.5,2.,3.,5.,8.,12.),
+                                       (0,.25,.75,.99,1,1.05,2.,5.),(False,True)):
+        d = 1.
+        b = d/ratio
+        eps = scale*np.sqrt(d*d-b*b)
+        y,x,z = construct(b,d,eps,rng if shuffle else None)
+        P = dist(x)
+        tree = gudhi.RipsComplex(distance_matrix=P).create_simplex_tree(max_dimension=2)
+        tree.persistence(homology_coeff_field=2,min_persistence=1e-8)
+        diagram = tree.persistence_intervals_in_dimension(1)
+        assert diagram.shape==(1,2)
+        np.testing.assert_allclose(diagram[0],(b,d),rtol=0,atol=1e-8)
+        peak,_ = scan(P)
+        i,k = np.where(np.triu((P<=b+1e-8)&(peak>=d-1e-8),1))
+        assert (0,2) in set(zip(i,k))
+        assert abs(abs(z[i]-z[k]).min()-eps)<1e-8
+        observed = scan(dist(y))[1].max()
+        errors.append(abs(observed-max(0.,1-np.hypot(b,eps)/d)))
+    assert max(errors)<1e-8
+    print(len(errors),'leading-plane equality checks. Largest error:',max(errors))
 
 def lower_bound():
     rng=np.random.default_rng(1)

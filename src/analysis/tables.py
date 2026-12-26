@@ -1,4 +1,4 @@
-"""Write the table rows of the paper.
+"""Format the classifier, game and control rows for Appendices D through F.
 
 usage: python -B tables.py ARCHIVE residual_threshold.csv OUTDIR
 """
@@ -20,25 +20,6 @@ def span(v, k=2):
 def mid(v): return f'{median(v):.2f} [{min(v):.2f}, {max(v):.2f}]'
 
 one, two = 'single epoch, first five', 'single epoch, second five'
-lines = []
-for label, plane, studies in [
-        ('Game', 'PC1-PC2', ['game']),
-        ('Plain SGD, epochs', 'PC1-PC2', [one,two]),
-        ('Plain SGD, epochs', 'PC2-PC3', [one]),
-        ('Epoch ends', 'PC2-PC3', ['epoch ends']),
-        ('Epoch ends', 'PC1-PC2', ['epoch ends']),
-        (r'Epoch ends, \(0.99\)', 'PC1-PC2', ['constant 0.99'])]:
-    g = pick(plane, *studies)
-    L = loops(g)
-    guaranteed = sum(F(r['ratio']) < 1 for r in L)
-    returned = sum(F(r['q_max']) > TOL for r in L)
-    reached = sum(F(r['q_max']) >= F(r['bound'])-TOL for r in L)
-    assert guaranteed <= returned and reached <= returned
-    lines.append(' & '.join([label, plane.replace('-', '--'), f'{len(L)}/{len(g)}',
-        span([F(r['ratio']) for r in L]), span([100*F(r['q_max']) for r in L]),
-        str(guaranteed),str(returned),str(reached)]))
-write('settings.tex', lines)
-
 lines = []
 for s in ('19001', '19002', '19003'):
     if lines: lines.append(r'\midrule')
@@ -76,12 +57,12 @@ write('cnn.tex', lines)
 
 acc = {(r['arm'], r['seed']): r['accuracy_pct'] for r in rows(ROOT/'followup/outcomes.csv')}
 import json
-old = {s: f"{json.load(open(ROOT/f'extension/records/{s}/epochs.json'))[-1]['accuracy_pct']:.2f}" for s in map(str, range(221401, 221406))}
+momentum_accuracy = {s: f"{json.load(open(ROOT/f'extension/records/{s}/epochs.json'))[-1]['accuracy_pct']:.2f}" for s in map(str, range(221401, 221406))}
 lines = []
 for s in map(str, range(221401, 221406)):
     a = [r for r in pick('PC1-PC2', two) if r['run'] == s]; b = [r for r in pick('PC1-PC2', 'single epoch, momentum 0.90') if r['run'] == s]
     assert len(a) == len(b) == 41
-    lines.append(' & '.join([s, f"{F(acc['plain', s]):.2f}", str(len(loops(a))), str(sum(F(r['weight_max']) > TOL for r in a)), old[s], str(len(loops(b))), str(sum(F(r['weight_max']) > TOL for r in b))]))
+    lines.append(' & '.join([s, f"{F(acc['plain', s]):.2f}", str(len(loops(a))), str(sum(F(r['weight_max']) > TOL for r in a)), momentum_accuracy[s], str(len(loops(b))), str(sum(F(r['weight_max']) > TOL for r in b))]))
 write('pairs.tex', lines)
 
 grid = rows(ROOT/'tables/supervised_grid.csv'); lines = []

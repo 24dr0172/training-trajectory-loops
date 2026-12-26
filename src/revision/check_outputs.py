@@ -32,20 +32,20 @@ def diagnostics():
 def paper():
     out=ROOT/'work/paper'
     expected=json.loads((ROOT/'analysis/table_rows.json').read_text())
-    required={'settings':6,'paths':45,'rates':12,'followup':3,'cnn':5,'pairs':5,'games':5,'dense':5,'gauss':3}
+    required={'settings':9,'periods':3,'seeds':5,'paths':45,'rates':12,'followup':3,'cnn':5,'pairs':5,'games':5,'dense':5,'gauss':3}
     assert set(expected)==set(required)
     for name, count in required.items():
         actual=cells(out/'tables'/(name+'.tex'))
         if len(actual)!=count or actual!=expected[name]:
             raise ValueError('Table row mismatch in '+name)
-    for name in ('projections','threshold','intervals','octagon'):
+    for name in ('projections','threshold','matched','intervals','octagon'):
         doc=(out/'figures'/(name+'.pdf')).read_bytes()
         if not (doc.startswith(b'%PDF-') and doc.rstrip().endswith(b'%%EOF')):
             raise ValueError('Invalid figure '+name)
         with Image.open(out/'figures'/(name+'.png')) as im:
             assert im.format=='PNG' and im.width>1000
             im.verify()
-    print('Verified',sum(required.values()),'rows in nine manuscript table files and four PDF/PNG figure pairs.')
+    print('Verified',sum(required.values()),'rows in eleven table files and five PDF/PNG figure pairs.')
 if __name__=='__main__':
     import sys
     if sys.argv[1:]==['--diagnostics']:

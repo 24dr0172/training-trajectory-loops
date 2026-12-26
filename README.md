@@ -2,37 +2,39 @@
 
 Shivam Singh, Annesha Sen and S. P. Tiwari
 
-A loop in a PCA plot can make a network appear to move back towards earlier weights. This code measures how far the weights actually moved back over the same training steps.
+A loop in a training plot guarantees a return in the plot. To check whether the weights returned during the same steps, this package measures the distance between the segment endpoints in the directions discarded by projection.
 
-**[Download the complete reproduction package (297 MB)](https://github.com/24dr0172/training-trajectory-loops/releases/download/v1.0.0/trajectory_returns_2026-12-25.zip)** · [SHA-256 checksum](https://github.com/24dr0172/training-trajectory-loops/releases/download/v1.0.0/trajectory_returns_2026-12-25.zip.sha256)
+**[Download the research ZIP](https://github.com/24dr0172/training-trajectory-loops/releases/download/v1.0.0/trajectory_returns_2026-12-25.zip)** · [SHA-256 checksum](https://github.com/24dr0172/training-trajectory-loops/releases/download/v1.0.0/trajectory_returns_2026-12-25.zip.sha256) · [Reproduction guide](src/README.md) · [Study records](src/GUIDE.md)
 
-## Verify the download
+Use the research ZIP for reproduction. It contains the Python code, numerical inputs, training logs, reference results and study protocols. GitHub’s automatic source archives omit the numerical inputs.
 
-Place both files in the same directory. On Linux, run `sha256sum -c trajectory_returns_2026-12-25.zip.sha256`.
+## Verify and run
 
-For a complete file check, place [verify.py](checks/verify.py) beside the ZIP and its [checksum](checks/trajectory_returns_2026-12-25.zip.sha256). Run `python3 -B verify.py` to check the download, the file manifest and the study records.
-
-The package includes code, saved numerical inputs, reference results and study protocols. Browse the [source directory](src/) or the [guide to study records](src/GUIDE.md). Use the complete package for reproduction. GitHub’s automatic source archives omit the numerical inputs.
-
-## Reproduce the manuscript
-
-Extract the research ZIP and open a terminal beside `reproduce.py`. On Linux x86-64 with Python 3.12, run
+Place both downloads in one directory. On Linux x86-64 with Python 3.12, run
 
 ```bash
+sha256sum -c trajectory_returns_2026-12-25.zip.sha256
+unzip -q trajectory_returns_2026-12-25.zip
+cd trajectory_returns_2026-12-25
 python3.12 -m venv .venv
 source .venv/bin/activate
 python -m pip install --only-binary=:all: -r requirements.txt
 python -B reproduce.py --paper-only
 ```
 
-This checks the archive manifest, computes residuals and projected peaks from the packaged arrays, checks all 989 plot records and uses saved results for the supporting comparisons. It requires no retraining, GPU, image datasets or LaTeX.
+The command verifies the input manifest, recomputes 1,399 plots and checks 45,176 qualifying segments. It evaluates both sampling periods, the length-matched comparisons and the component counts. Supporting study summaries use saved reference data. To replay those studies as well, run `python -B reproduce.py`. Both commands use a CPU and require no model training, image datasets or LaTeX.
 
-The four figures are in `work/paper/figures/`. The nine generated table files are in `work/paper/tables/`. Table 2 distinguishes a guaranteed return from an observed return and from a return that reaches the plotted bound. Figure 2 uses the same plots. The minimum residual distance and the maximum weight drawdown can belong to different segments.
+For an independent archive check, save [verify.py](checks/verify.py) next to both downloads and run `python3 -B verify.py`. This checks the ZIP, every manifest entry and six study checksum lists, including the pre-training records.
 
-For a complete numerical replay including the Gaussian paths and the game, run `python -B reproduce.py`. Use `python -B reproduce.py --revision-only` to recompute the window comparisons, matched controls and follow-up analyses with saved threshold results. See the [reproduction guide](src/README.md) for the figure and table mapping.
+## Find the results
 
-## Model evaluation and training
+| Output | Location |
+|---|---|
+| Figures 1–4 and A.1, in PDF and PNG | `work/paper/figures/` |
+| Tables 1, 2, D.1–D.6, E.1, F.4 and F.5, with 100 data rows | `work/paper/tables/` |
+| Residual and peak tests by plot | `work/paper/residual_threshold.csv` |
+| Qualifying segments, matched epochs, interval counts and component analysis | `work/paper/measurements/` |
 
-Table D.1 uses the training logs in `data/learning/` for the final loss and test accuracy of all 12 ResNet-18 runs. The saved parameter vectors omit the running statistics used by batch normalisation, so the weights alone cannot reproduce the test accuracies.
+The matched PC2–PC3 comparison is retrospective. The same five seed pairs contribute 105 epochs per condition in epochs 55–75 and 100 in epochs 91–110. The [guide](src/README.md) identifies the files behind each figure and table and distinguishes the planned comparisons from the retrospective ones.
 
-For model evaluation and retraining, see [Training details](src/TRAINING.md).
+Table D.1 uses the training logs for all 12 ResNet-18 runs. The saved weights omit the batch normalisation statistics needed to recompute test accuracy. See [model evaluation and training](src/TRAINING.md) for details.

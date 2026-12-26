@@ -1,6 +1,6 @@
 # Persistent Homology Bounds on Returns in Projected Neural Network Training Trajectories
 
-Extract `trajectory_returns_2026-12-25.zip` into an empty directory. Open a terminal in the extracted folder beside `reproduce.py`. The CPU analysis uses saved distances, training records, selected outputs and step Gram matrices. Each entry of a step Gram matrix is the inner product of two changes in the network parameters. No raw trajectories, image datasets, GPU or LaTeX are needed.
+Extract `trajectory_returns_2026-12-25.zip` into an empty directory. Start beside `reproduce.py`. The CPU analysis reads checkpoint distances, inner products, game paths and saved training measurements.
 
 ## Set up on Linux x86-64
 
@@ -8,45 +8,57 @@ Extract `trajectory_returns_2026-12-25.zip` into an empty directory. Open a term
 python3.12 -m venv .venv
 source .venv/bin/activate
 python -m pip install --only-binary=:all: -r requirements.txt
+python -B reproduce.py --paper-only
 ```
 
-## Reproduce the paper
+Run Python without optimisation to enable the numerical assertions. The commands check the input manifest first and write results under `work/`.
 
-Run a command below from the extracted folder. Each command checks the input manifest first. Use Python without optimisation so that the numerical checks execute.
-
-| Command | Scope |
+| Command | What it computes |
 |---|---|
-| `python -B reproduce.py --paper-only` | Recompute the residual threshold and plotted-peak tests from the packaged arrays and game paths. Compare all 989 plot records against the reference CSV. Check direct scans and game sampling from saved records, then build the paper’s figures and numerical rows. Supporting comparisons use verified reference data. |
-| `python -B reproduce.py --revision-only` | Recompute the window comparisons, matched controls, follow-up study and classifier performance summaries. Build the paper’s figures and rows using the saved residual CSV and supporting results. |
-| `python -B reproduce.py` | Replay the numerical analyses, including the game and Gaussian controls. Recompute the residuals and check supporting outputs against reference values. Add `--parallel` to overlap independent studies. A complete successful run ends with **All comparisons passed.** |
+| `python -B reproduce.py --paper-only` | Reconstruct the PCA plots and bars. Measure each qualifying segment. Compute the two sampling periods, seed comparisons, expectations by length, component counts and prediction checks. Build the figures and table rows using the stored summaries for supporting studies. |
+| `python -B reproduce.py` | Also replay the supporting studies, including the Gaussian paths, matched controls, adversarial game, classifier measurements and sampling checks. |
+| `python -B reproduce.py --window-checks` | Check the window, prediction, matched-control and follow-up records, then run the paper analysis. |
+| `python -B reproduce.py --diagnostics-only` | Check training metrics, endpoint ratios and game fit. |
+| `python -B analysis/theorem_checks.py equality` | Check the construction in Appendix A.3, including the leading PCA plane, the unique bar, the minimum residual and equality in Theorem 2. |
 
-The residual calculation uses three worker processes. Set `WORKERS=1` for a lower memory footprint. The table exporter reads the verified reference CSVs for supporting comparisons in all modes. The complete run separately recomputes and checks those inputs.
+The default numerical replay runs the supporting studies in sequence. Use `--parallel` for independent studies on a multicore machine. For other checks see `python -B reproduce.py --help`.
 
-## Manuscript outputs
+## Figures and table rows
 
-The output directory is `work/paper/`. Run `python -B revision/check_outputs.py` to check the 89 generated rows and the four PDF and PNG figure pairs there. Files in `work/plots/` and `work/tex/` are intermediate diagnostics for individual studies.
+The paths below start in `work/paper/`. Run `python -B revision/check_outputs.py` to check the 100 data rows in eleven generated table files and the five PDF and PNG figure pairs. The directories `work/plots/` and `work/tex/` contain intermediate diagnostics.
 
-| Paper | File in work/paper | Source |
+| Item | File | Content |
 |---|---|---|
-| Figure 1 | figures/projections.pdf | ResNet-20 seed 19001 and the helix |
-| Figure 2 | figures/threshold.pdf | Selected settings in residual_threshold.csv |
-| Figure 3 | figures/intervals.pdf | CNN seed 171301, checkpoints 170–2000 |
-| Figure A.1 | figures/octagon.pdf | Eight-point construction |
-| Table 2 | tables/settings.tex | Threshold, observed returns and attainment of the plotted bound |
-| Tables D.1–D.5 | tables/paths.tex, rates.tex, followup.tex, cnn.tex, pairs.tex | Classifier summaries |
-| Table E.1 | tables/games.tex | Guarantees, observed returns and fit |
-| Tables F.4–F.5 | tables/dense.tex, gauss.tex | Sampling rates and Gaussian controls |
+| Figure 1 | `figures/projections.pdf` | Helix and ResNet-20 seed 19001 |
+| Figure 2 | `figures/threshold.pdf` | Minimum residual ratio and largest weight drawdown on qualifying segments in each plane |
+| Figure 3 | `figures/matched.pdf` | Seed 221401 at epoch 100, with and without momentum |
+| Figure 4 | `figures/intervals.pdf` | CNN seed 171301, checkpoints 170–2000 |
+| Figure A.1 | `figures/octagon.pdf` | Eight-point construction |
+| Table 1 | `tables/periods.tex` | Two sampling periods and pooled counts for matched PC2–PC3 plots |
+| Table 2 | `tables/settings.tex` | Nine settings with residual and peak guarantees, observed returns and attainment |
+| Tables D.1–D.3 | `tables/paths.tex`, `rates.tex`, `followup.tex` | Epoch ends, sampling rates and constant learning rates |
+| Tables D.4–D.6 | `tables/cnn.tex`, `pairs.tex`, `seeds.tex` | Dense CNNs, matched PC1–PC2 epochs and PC2–PC3 seed comparisons |
+| Table E.1 | `tables/games.tex` | Guarantees, observed returns and fit |
+| Tables F.4–F.5 | `tables/dense.tex`, `gauss.tex` | Sampling rates and Gaussian controls |
 
-Table 1 gives the distances in Section 4.1. The training settings in Table C.1 and planned comparisons in Tables F.1–F.3 are set in the manuscript. See the [study guide](GUIDE.md), [recorded window results](followup/window_outcomes.csv), [endpoint checks](revision/expected/boundary_summary.csv), [window sensitivity](followup/window_sensitivity.csv) and [segment restrictions](extension/expected/per_seed.csv). The [sampling records](minmax/gan_sampling.csv) give the every-tenth-update comparison in Appendix E.1.
+Table C.1 and Tables F.1–F.3 are typeset directly in the article. See the [training settings](TRAINING.md), [study protocols](GUIDE.md), [window outcomes](followup/window_outcomes.csv), [endpoint checks](revision/expected/boundary_summary.csv), [window sensitivity](followup/window_sensitivity.csv) and [segment restrictions](extension/expected/per_seed.csv). The [sampling records](minmax/gan_sampling.csv) give the every-tenth-update comparison in Appendix E.1.
 
-## Read the threshold analysis
+## How to read the measurements
 
-[analysis/residual_threshold.py](analysis/residual_threshold.py) fits the PCA axes for each path and inspects the bar with largest death-to-birth ratio, breaking ties by smaller birth. A qualifying segment ends within the birth distance after reaching at least the death distance. In [the reference CSV](analysis/residual_threshold.csv), each record represents a plot. A plot with no bar has no qualifying segments and blank residual and drawdown fields for those segments.
+A plot retains bars with relative drawdown bound above 0.000001. We select the largest bound, breaking ties by smaller birth distance. A segment qualifies when its final distance from the start is at most the birth distance after a peak at least as large as the death distance. We use fractional units and a tolerance of 0.000001 for positive returns and attainment.
 
-* `ratio` divides the smallest endpoint residual among qualifying segments by the square root of the difference between squared death and squared birth. A ratio below one guarantees a return on a qualifying segment. `below` and `peak_test` count segments with a positive guarantee above tolerance under Theorem 2 and Remark 2 respectively.
-* `q_max` is the largest measured weight drawdown on a qualifying segment. Its segment can differ from the one attaining the minimum residual. `weight_max` covers the entire path. A positive drawdown exceeds 0.000001 in fractional units. Attainment of the plotted bound requires `q_max >= bound - 0.000001`.
-* Figure 2 and Table 2 use the same six groups. The last row of the table concerns ten additional constant-rate CNNs at momentum 0.99. Figure 2 combines the two PC1–PC2 epoch-end rows.
-* `python -B analysis/checks.py` checks the counts against archived segment records. `python -B analysis/theorem_checks.py equality lower_bound` runs the numerical checks of the constructions and bounds. The proof of sharpness allows unrestricted projection dimension. The guarantee applies to PCA planes.
+- `residual_threshold.csv` gives 1,399 plot records. The independent [reference file](analysis/residual_threshold.csv) has the same keys and 17 numerical fields. A plot without a retained bar has no qualifying segment. Its residual and qualifying drawdowns are blank.
+- `ratio` is the smallest endpoint residual divided by the square root of the difference of squared death and birth distances. A ratio below one guarantees a return. The fields `below` and `peak_test` count segments with positive guarantees above tolerance under Theorem 2 and Remark 2. Table 2 counts plots with at least one such segment.
+- `q_max` is the largest weight drawdown among qualifying segments. That segment can differ from the one giving the minimum residual. The field `weight_max` covers all segments. A plot reaches the bound if `q_max >= bound - 0.000001`.
+- `measurements/qualifying_segments.csv.gz` lists 45,176 qualifying segments. `measurements/matched_epochs.csv` pairs each seed and epoch across the two training conditions. `measurements/illustration.csv` contains the coordinates and distances for Figure 3.
+- `measurements/reference_by_length.csv.gz` gives the possible starts, the number of draws and the counts of returns and attainments by interval length. Appendix C.3 samples distinct starts without replacement within each length. Sum the resulting epoch probabilities to obtain the expected counts in Table 1.
+- `measurements/first_95_variance.csv` and `measurements/component_recovery.csv` evaluate the plotted peak on the fixed set of PC1–PC2 segments. They distinguish the component count selected for each epoch from a fixed count of 20.
+
+The planned matched comparison uses PC1–PC2. The comparison in PC2–PC3 and the split into epochs 55–75 and 91–110 are retrospective. The five paired seeds are the replication units. Pooling the ten plain runs in PC1–PC2 is exploratory. The [study guide](GUIDE.md) identifies the cohorts and design records.
+
+## Interpreting sharpness
+
+Theorem 2 permits any orthogonal projection. Equality can occur even in the unique leading PCA plane of a finite path in three dimensions when sample size may vary. The numerical check constructs a circle with the specified bar, lifts the points, appends two points that select the plane, and recomputes the principal components. Theorem 1 concerns the diagram alone and allows both dimension and sample size to vary.
 
 ## Table D.1 and the ResNet-18 records
 

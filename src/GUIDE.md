@@ -1,6 +1,6 @@
 # Reading the study records
 
-The five design records below document what was known when each study was planned. These were local records without public registration. The dated texts, code covered by the pre-training checksums and independently checked reports retain their recorded wording. Use the [reproduction commands](README.md) and [training instructions](TRAINING.md) for this package.
+The five design records document the information available when each study was planned. The plans were recorded locally without public registration. Use the [reproduction commands](README.md) and [training instructions](TRAINING.md) for this package.
 
 ## Identify the sample first
 
@@ -60,6 +60,8 @@ In the study report, “full” can denote weight space. “In common” counts 
 ### Matched momentum runs
 
 The [matched plan](extension/protocol.md) was recorded after analysing the plain-SGD cohorts and distance cutoffs. Seeds 221401–221405 use the initialisation, minibatches and augmentation of cohort 2. Momentum is 0.90. The primary outcome counts missed shortfalls per seed on the same 41 windows. Coverage counts windows with a bar. The death cutoff, explained variance, component and cycle analyses are secondary.
+
+The planned comparison uses the leading PCA plane. The PC2–PC3 comparison in Section 5.2 is retrospective. Tables 1 and D.6 use the same five pairs of seeds and the same epochs. The 205 epochs per condition comprise 105 observations from epochs 55–75 and 100 from epochs 91–110. The pooled PC1–PC2 comparison across both plain groups is exploratory.
 
 ## Read the verification files
 

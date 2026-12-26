@@ -11,10 +11,12 @@ matplotlib==3.11.2
 narwhals==2.31.0
 numpy==2.5.5
 packaging==26.4
+pandas==2.2.3
 persim==0.4.3
 pillow==13.0.0
 pyparsing==3.3.4
 python-dateutil==4.0.0
+pytz==2026.6
 ripser==0.7.0
 scikit-learn==1.10.0
 scipy==1.18.1

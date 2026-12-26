@@ -59,8 +59,9 @@ def main():
                       help="recompute both planes of the 205 windows in plain-SGD cohort 1, segment plots and endpoint checks")
     mode.add_argument("--followup-only",action="store_true",
                       help="verify the 28 runs and matched contrasts")
-    mode.add_argument("--revision-only", action="store_true",
-                      help="recompute window, prediction, performance and selected weight-space checks, and render other results from reference values")
+    mode.add_argument("--window-checks", action="store_true",
+                      help="check training windows, predictions and saved runs, then compute the paper analyses")
+    mode.add_argument("--revision-only", dest="window_checks", action="store_true", help=argparse.SUPPRESS)
     mode.add_argument("--verify-work", action="store_true",
                       help="check existing work/ outputs and regenerate LaTeX rows without refitting")
     parser.add_argument("--parallel",action="store_true",help="overlap independent studies on a multi-core workstation")
@@ -96,8 +97,7 @@ def main():
                 if script=="sensitivity" and args.games_only:
                     cmd.append("--games-only")
                 subprocess.run(cmd,env=env,check=True,cwd=ROOT)
-        def paper(saved=False):
-            import shutil
+        def paper():
             folder = out/'paper'
             for name in ('figures','tables'):
                 (folder/name).mkdir(parents=True,exist_ok=True)
@@ -106,16 +106,20 @@ def main():
                                env=env,check=True,cwd=ROOT)
             data = folder/'residual_threshold.csv'
             reference = ROOT/'analysis/residual_threshold.csv'
-            if saved:
-                print('Using saved residual measurements for this quick check.',flush=True)
-                shutil.copyfile(reference,data)
-            else:
-                print('Computing residuals from the archived distances and game paths.',flush=True)
-                analysis('residual_threshold',ROOT,data)
+            metrics = folder/'measurements'
+            metrics.mkdir(exist_ok=True)
+            for step in ('recalculate','summarize','validate_pairs','reference_counts',
+                         'check_cycles','check_game','predictions'):
+                print('Computing', step, flush=True)
+                analysis(step,ROOT,metrics)
+            analysis('export_tables',metrics)
+            analysis('study',metrics)
+            (metrics/'residual_threshold.csv').replace(data)
             compare(reference,data)
             analysis('checks',data)
             analysis('tables',ROOT,data,folder/'tables')
             analysis('figures',ROOT,data,folder/'figures')
+            analysis('matched',folder,metrics)
             subprocess.run([sys.executable,'-B',str(ROOT/'revision/check_outputs.py')],env=env,check=True,cwd=ROOT)
         if args.paper_only:
             paper()
@@ -150,9 +154,9 @@ def main():
             followup()
             print("Follow-up verification passed.")
             return
-        if args.revision_only:
+        if args.window_checks:
             revision(True)
-            paper(saved=True)
+            paper()
             return
         games=["minmax","game_segments","minmax_projection","game_horizons"]
         window_steps = ["update_windows","check_windows","update_plot"]
