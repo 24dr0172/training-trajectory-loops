@@ -1,6 +1,6 @@
 # Persistent Homology Bounds on Returns in Projected Neural Network Training Trajectories
 
-Extract `trajectory_returns_2026-12-25.zip` into an empty directory. Start beside `reproduce.py`. The CPU analysis reads checkpoint distances, inner products, game paths and saved training measurements.
+Extract `trajectory_returns.zip` into an empty directory. Start beside `reproduce.py`. The CPU analysis reads checkpoint distances, inner products, game paths and saved training measurements.
 
 ## Set up on Linux x86-64
 

@@ -4,7 +4,7 @@ from pathlib import Path
 from zipfile import ZipFile
 
 HERE = Path(__file__).resolve().parent
-NAME = 'trajectory_returns_2026-12-25'
+NAME = 'trajectory_returns'
 
 def digest(stream):
     h = hashlib.sha256()

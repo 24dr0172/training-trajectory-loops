@@ -4,7 +4,7 @@ Shivam Singh, Annesha Sen and S. P. Tiwari
 
 A loop in a training plot guarantees a return in the plot. To check whether the weights returned during the same steps, this package measures the distance between the segment endpoints in the directions discarded by projection.
 
-**[Download the research ZIP](https://github.com/24dr0172/training-trajectory-loops/releases/download/v1.0.0/trajectory_returns_2026-12-25.zip)** · [SHA-256 checksum](https://github.com/24dr0172/training-trajectory-loops/releases/download/v1.0.0/trajectory_returns_2026-12-25.zip.sha256) · [Reproduction guide](src/README.md) · [Study records](src/GUIDE.md)
+**[Download the research ZIP](https://github.com/24dr0172/training-trajectory-loops/releases/download/v1.0.0/trajectory_returns.zip)** · [SHA-256 checksum](https://github.com/24dr0172/training-trajectory-loops/releases/download/v1.0.0/trajectory_returns.zip.sha256) · [Reproduction guide](src/README.md) · [Study records](src/GUIDE.md)
 
 Use the research ZIP for reproduction. It contains the Python code, numerical inputs, training logs, reference results and study protocols. GitHub’s automatic source archives omit the numerical inputs.
 
@@ -13,9 +13,9 @@ Use the research ZIP for reproduction. It contains the Python code, numerical in
 Place both downloads in one directory. On Linux x86-64 with Python 3.12, run
 
 ```bash
-sha256sum -c trajectory_returns_2026-12-25.zip.sha256
-unzip -q trajectory_returns_2026-12-25.zip
-cd trajectory_returns_2026-12-25
+sha256sum -c trajectory_returns.zip.sha256
+unzip -q trajectory_returns.zip
+cd trajectory_returns
 python3.12 -m venv .venv
 source .venv/bin/activate
 python -m pip install --only-binary=:all: -r requirements.txt

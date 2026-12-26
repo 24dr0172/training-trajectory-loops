@@ -1,7 +1,7 @@
 """Residual distance of the strongest loop in each plot against the threshold in Theorem 2.
 
 usage: python -B residual_threshold.py ARCHIVE OUT.csv
-ARCHIVE is the extracted folder trajectory_returns_2026-12-25.
+ARCHIVE is the extracted folder trajectory_returns.
 
 One row per plot. For the strongest loop [b, d) the script lists all qualifying
 segments (plotted end distance <= b, plotted peak >= d), then records
