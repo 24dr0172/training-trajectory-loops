@@ -27,7 +27,7 @@ def report():
     failures=[r for r in roster if r['status']=='failed']
     final=len(done)+len(failures)==28
     c=Counter(r['arm'] for r in done)
-    h=['# CIFAR-10 runs in Appendix D.3', '',
+    h=['# CIFAR-10 follow-up study', '',
        f'**{"Final run accounting" if final else "Interim results"}.** {len(done)} of 28 planned runs have complete scores. {len(failures)} failed. {28-len(done)-len(failures)} remain unscored.',
        '', 'The counts below use completed runs only. The [full roster](outcomes.csv) retains every planned seed, including failed and incomplete runs. The [protocol](protocol.md) defines the outcomes. The first plain-SGD cohort is reported separately.', '',
        '## Second plain-SGD cohort','',

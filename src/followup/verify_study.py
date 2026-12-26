@@ -205,7 +205,7 @@ def replay(out):
         assert report.read_bytes()==(HERE/'RESULTS.md').read_bytes()
     else:
         # The recorded report is regenerated, not bundled a second time.
-        assert digest(report)=="6c9e22fc4804cd3dad7376c1b7d3cc5eec2134acd015e2703cc0fd928c510bf0"
+        assert digest(report)=="1bc8b5bc65dd95dc9d68316b7f30fcb503171a1c4f4ce7832a6bae8fb1c00702"
     if out.resolve()==(HERE.parent/'work/followup').resolve():
         report.write_text(report.read_text().replace('](protocol.md)', '](../../followup/protocol.md)'))
     assert len((out/'followup.tex').read_text().splitlines())==3

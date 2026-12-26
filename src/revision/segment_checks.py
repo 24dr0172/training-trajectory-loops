@@ -1,4 +1,4 @@
-"""Post hoc comparisons for Sections 5.2 and 5.3 and Appendix F.
+"""Check epoch segments and constant-rate runs in Sections 5.3 and 5.4 and Appendices D and F.
 Uses the same PCA plane and ordering conventions as check_windows.py.
 Run from the release folder with python -B revision/segment_checks.py.
 """

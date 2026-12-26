@@ -44,7 +44,16 @@ The paths below start in `work/paper/`. Run `python -B revision/check_outputs.py
 | Table E.1 | `tables/games.tex` | Guarantees, observed returns and fit |
 | Tables F.4–F.5 | `tables/dense.tex`, `gauss.tex` | Sampling rates and Gaussian controls |
 
-Table C.1 and Tables F.1–F.3 are typeset directly in the article. See the [training settings](TRAINING.md), [study protocols](GUIDE.md), [window outcomes](followup/window_outcomes.csv), [endpoint checks](revision/expected/boundary_summary.csv), [window sensitivity](followup/window_sensitivity.csv) and [segment restrictions](extension/expected/per_seed.csv). The [sampling records](minmax/gan_sampling.csv) give the every-tenth-update comparison in Appendix E.1.
+Table C.1 and Tables F.1–F.3 are typeset directly in the article. See the [training settings](TRAINING.md) and [study protocols](GUIDE.md).
+
+The following paths are relative to the extracted `trajectory_returns.zip` directory.
+
+| Comparison | Records in the research ZIP |
+|---|---|
+| Planned outcomes in Table F.1 | `followup/window_outcomes.csv` |
+| Segment restrictions in Table F.2 | `extension/expected/per_seed.csv` |
+| State selection in Table F.3 | `revision/expected/boundary_summary.csv` and `followup/window_sensitivity.csv` |
+| Every tenth update in Appendix E.1 | `minmax/gan_sampling.csv` |
 
 ## How to read the measurements
 
