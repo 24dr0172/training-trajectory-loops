@@ -26,7 +26,13 @@ def check_text(results):
     assert math.isclose(leading.ref_B.sum(),297.782,abs_tol=0.0005)
 
     joint=pd.read_csv(results/'both_planes.csv').iloc[-1]
-    assert tuple(int(joint[k]) for k in ('shared','reach12','reach23','fail23','impossible23'))==(341,317,122,219,210)
+    assert joint['group']=='pooled plain' and joint.shared==341
+    for plane, expected in [('12',(317,24,0)), ('23',(122,9,210))]:
+        counts=tuple(int(joint[k+plane]) for k in ('reach','outside','impossible'))
+        assert counts==expected and sum(counts)==joint.shared
+    assert joint.fail23==219
+    assert ((match.peak_plain==1)&(match.reached_plain==1)).sum()==64
+    assert (leading.all_reach==1).sum()==8
     adaptive=pd.read_csv(results/'first_95_variance.csv')
     assert (len(adaptive),adaptive.components.min(),adaptive.components.max(),adaptive.positive.sum(),adaptive.recovered.sum())==(341,18,23,3035,799)
     fixed=pd.read_csv(results/'component_recovery.csv').set_index('m').loc[20]

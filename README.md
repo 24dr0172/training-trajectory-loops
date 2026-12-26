@@ -31,7 +31,7 @@ For an independent archive check, save [verify.py](checks/verify.py) next to bot
 | Output | Location |
 |---|---|
 | Figures 1–4 and A.1, in PDF and PNG | `work/paper/figures/` |
-| Tables 1, 2, D.1–D.6, E.1, F.4 and F.5, with 100 data rows | `work/paper/tables/` |
+| Tables 1, 2, D.1–D.8, E.1, F.4 and F.5, with 104 data rows | `work/paper/tables/` |
 | Residual and peak tests by plot | `work/paper/residual_threshold.csv` |
 | Qualifying segments, matched epochs, interval counts and component analysis | `work/paper/measurements/` |
 

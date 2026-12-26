@@ -1,4 +1,4 @@
-"""Create Figures 2 and D.1 from the five plain-SGD runs in cohort 1. Omit initialisation."""
+"""Plot distance and sampling diagnostics for the first five plain SGD runs. Omit initialisation."""
 from metrics import DATA,OUT,rows
 from resnet20 import pca
 import numpy as np

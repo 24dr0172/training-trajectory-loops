@@ -48,9 +48,9 @@ for name,mask,expected in sets:
                  expected_without=f[ref].sum(),expected_with=f[ref+'_wr'].sum(),excess_pp=100*(f[obs]-f[ref]).mean(),
                  extra_peak_yes=f.extra_peak.sum(),midpoint_floor_yes=f.mid_floor.sum(),midpoint_ceil_yes=f.mid_ceil.sum(),
                  both_peak_mid=int((f.extra_peak*f.mid_floor).sum()),shortfalls_hidden_by_maxima=int(f.missed.sum())))
-pd.DataFrame(records).to_csv(out/'table2.csv',index=False)
+pd.DataFrame(records).to_csv(out/'settings.csv',index=False)
 pd.DataFrame(controls).to_csv(out/'controls.csv',index=False)
-print('Verified the nine rows of Table 2 and the inequalities for all qualifying segments.')
+print('Verified the nine rows of Table D.8 and the inequalities for all qualifying segments.')
 print('No discrepancy between threshold and operational certificate.')
 print('Windows with different verdicts under the two representative choices:',
       (read('cycle_recheck').forward_reached!=read('cycle_recheck').reverse_reached).sum())

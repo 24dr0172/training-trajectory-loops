@@ -32,7 +32,7 @@ def diagnostics():
 def paper():
     out=ROOT/'work/paper'
     expected=json.loads((ROOT/'analysis/table_rows.json').read_text())
-    required={'settings':9,'periods':3,'seeds':5,'paths':45,'rates':12,'followup':3,'cnn':5,'pairs':5,'games':5,'dense':5,'gauss':3}
+    required={'matched_returns':2,'planes':2,'settings':9,'periods':3,'seeds':5,'paths':45,'rates':12,'followup':3,'cnn':5,'pairs':5,'games':5,'dense':5,'gauss':3}
     assert set(expected)==set(required)
     for name, count in required.items():
         actual=cells(out/'tables'/(name+'.tex'))
@@ -45,7 +45,7 @@ def paper():
         with Image.open(out/'figures'/(name+'.png')) as im:
             assert im.format=='PNG' and im.width>1000
             im.verify()
-    print('Verified',sum(required.values()),'rows in eleven table files and five PDF/PNG figure pairs.')
+    print('Verified',sum(required.values()),'rows in thirteen table files and five PDF/PNG figure pairs.')
 if __name__=='__main__':
     import sys
     if sys.argv[1:]==['--diagnostics']:

@@ -81,10 +81,17 @@ def diff(z):
 print(save([dict(seed=seed,**diff(f)) for seed,f in pa.groupby('run')],'matched_by_seed').to_string(index=False))
 # Secondary paired-plane analysis
 b=w[w.plane==P12].merge(w[w.plane==P23],on=['setting','run','epoch'],suffixes=('_12','_23'),validate='one_to_one')
-both=b[(b.bars_12>0)&(b.bars_23>0)]
+both=b[b.setting.isin([F,A]) & (b.bars_12>0) & (b.bars_23>0)]
+assert len(both)==341 and np.allclose(both.weight_max_12,both.weight_max_23)
+# Table 2 uses the same epochs. Each plane supplies its own target and segment set.
+for view in ('12','23'):
+    assert (both['reached_'+view]<=both['observed_anywhere_B_'+view]).all()
 rows=[]
 for g,t in [(F,both[both.setting==F]),(A,both[both.setting==A]),('pooled plain',both)]:
     rows.append(dict(group=g,shared=len(t),reach12=t.reached_12.sum(),reach23=t.reached_23.sum(),
+                     outside12=(t.observed_anywhere_B_12-t.reached_12).sum(),
+                     impossible12=(t.observed_anywhere_B_12==0).sum(),
+                     outside23=(t.observed_anywhere_B_23-t.reached_23).sum(),
                      fail23=(t.reached_23==0).sum(),impossible23=(t.observed_anywhere_B_23==0).sum()))
 print(save(rows,'both_planes').to_string(index=False))
 # Compare cycle membership with the stored reductions for both plain groups.

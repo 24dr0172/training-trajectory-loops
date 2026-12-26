@@ -15,7 +15,7 @@ figures = out/'figures'
 tables.mkdir(parents=True, exist_ok=True)
 figures.mkdir(parents=True, exist_ok=True)
 data = pd.read_csv(src/'plots.csv')
-rows = pd.read_csv(src/'table2.csv')
+rows = pd.read_csv(src/'settings.csv')
 epochs = pd.read_csv(src/'matched_epochs.csv')
 illustration = pd.read_csv(src/'illustration.csv')
 assert len(epochs)==205 and len(rows)==9
@@ -24,6 +24,19 @@ def line(items):
     return ' & '.join(map(str,items)) + ' \\\\'+'\n'
 
 def table():
+    # Each outcome in Table 1 counts an epoch at most once.
+    body=''
+    for arm,label in [('plain','Plain SGD'),('momentum','SGD with momentum 0.90')]:
+        assert epochs['bars_'+arm].gt(0).all()
+        body+=line([label]+[int(epochs[k+'_'+arm].sum()) for k in ('certified','peak','actual','reached')])
+    (tables/'matched_returns.tex').write_text(body)
+    shared=pd.read_csv(src/'both_planes.csv').set_index('group').loc['pooled plain']
+    body=''
+    for suffix,label in [('12','PC1--PC2'),('23','PC2--PC3')]:
+        counts=[int(shared[k+suffix]) for k in ('reach','outside','impossible')]
+        assert sum(counts)==shared.shared
+        body+=line([label]+counts)
+    (tables/'planes.tex').write_text(body)
     # Compute the expected count by summing the per-epoch probabilities.
     body=''
     for name,frame in [('55--75',epochs[epochs.epoch.between(55,75)]),

@@ -25,19 +25,21 @@ The default numerical replay runs the supporting studies in sequence. Use `--par
 
 ## Figures and table rows
 
-The paths below start in `work/paper/`. Run `python -B revision/check_outputs.py` to check the 100 data rows in eleven generated table files and the five PDF and PNG figure pairs. The directories `work/plots/` and `work/tex/` contain intermediate diagnostics.
+The paths below start in `work/paper/`. Run `python -B revision/check_outputs.py` to check the 104 data rows in thirteen generated table files and the five PDF and PNG figure pairs. The directories `work/plots/` and `work/tex/` contain intermediate diagnostics.
 
 | Item | File | Content |
 |---|---|---|
 | Figure 1 | `figures/projections.pdf` | Helix and ResNet-20 seed 19001 |
-| Figure 2 | `figures/threshold.pdf` | Minimum residual ratio and largest weight drawdown on qualifying segments in each plane |
-| Figure 3 | `figures/matched.pdf` | Seed 221401 at epoch 100, with and without momentum |
-| Figure 4 | `figures/intervals.pdf` | CNN seed 171301, checkpoints 170–2000 |
+| Figure 2 | `figures/matched.pdf` | Seed 221401 at epoch 100, with and without momentum |
+| Figure 3 | `figures/intervals.pdf` | CNN seed 171301, checkpoints 170–2000 |
+| Figure 4 | `figures/threshold.pdf` | Minimum residual ratio and largest weight drawdown on qualifying segments in each plane |
 | Figure A.1 | `figures/octagon.pdf` | Eight-point construction |
-| Table 1 | `tables/periods.tex` | Two sampling periods and pooled counts for matched PC2–PC3 plots |
-| Table 2 | `tables/settings.tex` | Nine settings with residual and peak guarantees, observed returns and attainment |
+| Table 1 | `tables/matched_returns.tex` | Guarantees and measured returns in the 205 matched epochs per condition, PC2–PC3 |
+| Table 2 | `tables/planes.tex` | Where the weights reach each plane’s target in the 341 epochs with both loops |
 | Tables D.1–D.3 | `tables/paths.tex`, `rates.tex`, `followup.tex` | Epoch ends, sampling rates and constant learning rates |
 | Tables D.4–D.6 | `tables/cnn.tex`, `pairs.tex`, `seeds.tex` | Dense CNNs, matched PC1–PC2 epochs and PC2–PC3 seed comparisons |
+| Table D.7 | `tables/periods.tex` | Two sampling periods and pooled counts for matched PC2–PC3 plots |
+| Table D.8 | `tables/settings.tex` | Nine settings with residual and peak guarantees, observed returns and attainment |
 | Table E.1 | `tables/games.tex` | Guarantees, observed returns and fit |
 | Tables F.4–F.5 | `tables/dense.tex`, `gauss.tex` | Sampling rates and Gaussian controls |
 
@@ -48,10 +50,12 @@ Table C.1 and Tables F.1–F.3 are typeset directly in the article. See the [tra
 A plot retains bars with relative drawdown bound above 0.000001. We select the largest bound, breaking ties by smaller birth distance. A segment qualifies when its final distance from the start is at most the birth distance after a peak at least as large as the death distance. We use fractional units and a tolerance of 0.000001 for positive returns and attainment.
 
 - `residual_threshold.csv` gives 1,399 plot records. The independent [reference file](analysis/residual_threshold.csv) has the same keys and 17 numerical fields. A plot without a retained bar has no qualifying segment. Its residual and qualifying drawdowns are blank.
-- `ratio` is the smallest endpoint residual divided by the square root of the difference of squared death and birth distances. A ratio below one guarantees a return. The fields `below` and `peak_test` count segments with positive guarantees above tolerance under Theorem 2 and Remark 2. Table 2 counts plots with at least one such segment.
+- `ratio` is the smallest endpoint residual divided by the square root of the difference of squared death and birth distances. A ratio below one guarantees a return. The fields `below` and `peak_test` count segments with positive guarantees above tolerance under Theorem 2 and Remark 2. Tables 1 and D.8 count plots with at least one such segment.
 - `q_max` is the largest weight drawdown among qualifying segments. That segment can differ from the one giving the minimum residual. The field `weight_max` covers all segments. A plot reaches the bound if `q_max >= bound - 0.000001`.
-- `measurements/qualifying_segments.csv.gz` lists 45,176 qualifying segments. `measurements/matched_epochs.csv` pairs each seed and epoch across the two training conditions. `measurements/illustration.csv` contains the coordinates and distances for Figure 3.
-- `measurements/reference_by_length.csv.gz` gives the possible starts, the number of draws and the counts of returns and attainments by interval length. Appendix C.3 samples distinct starts without replacement within each length. Sum the resulting epoch probabilities to obtain the expected counts in Table 1.
+- `measurements/qualifying_segments.csv.gz` lists 45,176 qualifying segments. `measurements/matched_epochs.csv` pairs each seed and epoch across the two training conditions. `measurements/illustration.csv` contains the coordinates and distances for Figure 2.
+- `measurements/reference_by_length.csv.gz` gives the possible starts, the number of draws and the counts of returns and attainments by interval length. Appendix C.3 samples distinct starts without replacement within each length. Sum the resulting epoch probabilities to obtain the expected counts in Table D.7.
+- `measurements/both_planes.csv` pairs the two planes by group, seed and epoch. Table 2 uses the pooled plain runs. For each plane, classify an epoch by whether `q_max` reaches its bound, only `weight_max` reaches it, or neither does. Comparing the two unrestricted maxima is a separate test in Appendix F.
+- `measurements/settings.csv` gives the counts and ranges in Table D.8. Figure 4 includes the plots with retained loops in those settings.
 - `measurements/first_95_variance.csv` and `measurements/component_recovery.csv` evaluate the plotted peak on the fixed set of PC1–PC2 segments. They distinguish the component count selected for each epoch from a fixed count of 20.
 
 The planned matched comparison uses PC1–PC2. The comparison in PC2–PC3 and the split into epochs 55–75 and 91–110 are retrospective. The five paired seeds are the replication units. Pooling the ten plain runs in PC1–PC2 is exploratory. The [study guide](GUIDE.md) identifies the cohorts and design records.
