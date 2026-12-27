@@ -74,7 +74,7 @@ def audit():
         _, rec = intervals(d)
         assert not len(bars(d))
         for method, view in transforms(d):
-            record = dict(name=name, cohort='resnet20' if name.isnumeric() else 'earlier',
+            record = dict(name=name, cohort='resnet20' if name.isnumeric() else 'exploratory',
                           method=method, status='ok',
                           best_full=rec.max())
             if view is not None:
@@ -91,7 +91,7 @@ def audit():
 
 def summarize(records):
     assert len(records)==90 and len(set(r['name'] for r in records))==45
-    for sample in ('all','earlier','resnet20'):
+    for sample in ('all','exploratory','resnet20'):
         for method in ('PC12','PC23'):
             subset = [r for r in records if r['method']==method and
                       (sample=='all' or r['cohort']==sample)]

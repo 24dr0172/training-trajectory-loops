@@ -7,7 +7,7 @@ def run():
         p=Path(folder)
         shutil.copytree(base/'tables',p/'work')
         shutil.copytree(base/'code',p/'code')
-        for name in ('data','revision'):
+        for name in ('data','window_checks'):
             (p/name).symlink_to(base/name,target_is_directory=True)
         (p/'work/minmax').symlink_to(base/'minmax',target_is_directory=True)
         # Rebuild the learning rows from the source logs even in the fast replay.

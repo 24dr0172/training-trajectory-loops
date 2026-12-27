@@ -45,7 +45,7 @@ def table():
         assert frame.actual_plain.all() and not frame.actual_momentum.any()
         body+=line([name,len(frame),f'{100*frame.bound_plain.median():.2f}',
                     int(frame.pairs_plain.median()),int(frame.reached_plain.sum()),
-                    f'{frame.ref_B_plain.sum():.3f}',f'{100*frame.bound_momentum.median():.2f}',
+                    f'{frame.ref_B_plain.sum():.1f}',f'{100*frame.bound_momentum.median():.2f}',
                     int(frame.pairs_momentum.median()),int(frame.reached_momentum.sum())])
     (tables/'periods.tex').write_text(body)
     body=''

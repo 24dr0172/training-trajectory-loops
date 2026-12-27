@@ -1,16 +1,17 @@
 # Reading the study records
 
-The five design records document the information available when each study was planned. The plans were recorded locally without public registration. Use the [reproduction commands](README.md) and [training instructions](TRAINING.md) for this package.
+The six design records document the information available when each study was planned. The plans were recorded locally without public registration. Use the [reproduction commands](README.md) and [training instructions](TRAINING.md) for this package.
 
 ## Identify the sample first
 
 | File or folder | Meaning of the recorded labels |
 |---|---|
 | `tables/supervised_grid.csv` | `archive` identifies the four pilot runs. Here `followup` means the five plain-SGD CNNs in cohort 1. |
-| `tables/intervals.csv` | `earlier` identifies the 42 exploratory runs. `resnet20` identifies the three AdamW runs. |
+| `tables/intervals.csv` | `exploratory` identifies the 42 runs with one checkpoint per epoch. `resnet20` identifies the three AdamW runs. |
 | `followup/` | The 28-run study includes plain-SGD cohort 2, ten constant-rate CNN pairs and three constant-rate ResNet-20s. |
-| `extension/expected/` | `original` means plain-SGD cohort 1. `plain` means plain-SGD cohort 2. `cos90` means momentum 0.90 with cosine decay, matched to cohort 2. |
-| `revision/` | Window, prediction and drawdown checks. In the segment checks, `original` and `followup` mean cohorts 1 and 2 respectively. |
+| `momentum/expected/` | `original` means plain-SGD cohort 1. `plain` means plain-SGD cohort 2. `cos90` means momentum 0.90 with cosine decay, matched to cohort 2. |
+| `step_size/` | `plain10` in the training records and `plain_0.10` in the results mean plain SGD at learning rate 0.10. `plain_0.01` means plain-SGD cohort 2 and `momentum_0.01` means the matched momentum runs. |
+| `window_checks/` | Window, prediction and drawdown checks. In the segment checks, `original` and `followup` mean cohorts 1 and 2 respectively. |
 | `expected/` within a study | Saved reference values for comparisons with generated outputs. |
 
 ## Read the window counts
@@ -22,20 +23,20 @@ G is the projected lower bound minus the maximum drawdown in weight space. H is 
 | Field | Meaning |
 |---|---|
 | `tables/per_update.csv` | In cohort 1, `all_below` indicates a shortfall. `missed_G` adds the condition on G. `missed_both` adds the condition on H and gives the paper’s missed count. |
-| `bar`, `short`, `miss` in the extension files | A retained bar, a shortfall, and a shortfall missed when comparing maxima, respectively. |
+| `bar`, `short`, `miss` in the `momentum/` files | A retained bar, a shortfall, and a shortfall missed when comparing maxima, respectively. |
 | `bar1`, `short1`, `miss1` | Keep bars with death at least 1% of the projected diameter and select the bar again. |
 | `miss_peak1` | Also restrict each maximum to peaks of at least 1% of the diameter in its own space. |
 | `component`, `cycle`, `reverse` | Shortfalls after restricting qualifying edges to the connected component containing the birth edge or to a representative cycle under either tie order. |
 
 The four window controls use the observed step lengths. Independent directions give the first control. The second uses the mean cosine between consecutive updates as a correlation parameter. The third also reduces the dimension using the effective rank of the update Gram matrix. The fourth shuffles the observed updates. Each window has 20 replicates per control.
 
-## Five design records
+## Six design records
 
 ### Plain SGD, cohort 1
 
 The [design summary](provenance/supervised/design.md) describes five runs with seeds 171301–171305. The primary comparison is the median within-run change in the bound from one to ten checkpoints per epoch. The other grids use two and five checkpoints per epoch. “New seeds” in the recorded script means these five seeds. “Saves” means checkpoints.
 
-Seed 171202 is the CNN pilot and is excluded from that median. The distance cutoffs in the pilot check were chosen after examining the data. The design summary identifies the local planning document. The distributed [pre-training checksums](provenance/supervised/pre-training.sha256) cover four source files and are relative to the package root. The critical-edge calculation in `training/dense/legacy_geometry.py` is a diagnostic. Use the conditions on both endpoint and peak distances for Q.
+Seed 171202 is the CNN pilot and is excluded from that median. The distance cutoffs in the pilot check were chosen after examining the data. The design summary identifies the local planning document. The distributed [pre-training checksums](provenance/supervised/pre-training.sha256) cover four source files and are relative to the package root. The critical-edge calculation in `training/dense/window_geometry.py` is a diagnostic. Use the conditions on both endpoint and peak distances for Q.
 
 ### AdamW ResNet-20
 
@@ -59,13 +60,19 @@ In the study report, “full” can denote weight space. “In common” counts 
 
 ### Matched momentum runs
 
-The [matched plan](extension/protocol.md) was recorded after analysing the plain-SGD cohorts and distance cutoffs. Seeds 221401–221405 use the initialisation, minibatches and augmentation of cohort 2. Momentum is 0.90. The primary outcome counts missed shortfalls per seed on the same 41 windows. Coverage counts windows with a bar. The death cutoff, explained variance, component and cycle analyses are secondary.
+The [matched plan](momentum/protocol.md) was recorded after analysing the plain-SGD cohorts and distance cutoffs. Seeds 221401–221405 use the initialisation, minibatches and augmentation of cohort 2. Momentum is 0.90. The primary outcome counts missed shortfalls per seed on the same 41 windows. Coverage counts windows with a bar. The death cutoff, explained variance, component and cycle analyses are secondary.
 
-The planned comparison uses the leading PCA plane. The PC2–PC3 comparison in Section 5.2 is retrospective. So are the update directions and the paths with perpendicular updates in Appendix C.4. Tables 1, D.6 and D.7 use the same five pairs of seeds and the same epochs. The 205 epochs per condition comprise 105 observations from epochs 55–75 and 100 from epochs 91–110. Table 2 compares the same 341 epochs with loops in both planes across the ten plain runs. This pooled comparison is exploratory. Table D.8 summarises the nine settings used in Figure 4.
+The planned comparison uses the leading PCA plane. The PC2–PC3 comparison in Section 5.2 is retrospective. So are the update directions and the paths with perpendicular updates in Appendix C.4. Tables 1, D.7 and D.8 use the same five pairs of seeds and the same epochs. The 205 epochs per condition comprise 105 observations from epochs 55–75 and 100 from epochs 91–110. Table 2 compares the same 341 epochs with loops in both planes across the ten plain runs. This pooled comparison is exploratory. Table D.9 summarises the nine settings used in Figure 4.
+
+### Plain SGD at the matched step size
+
+The [plan](step_size/protocol.md) was recorded after analysing the plain and momentum runs and before this training. At learning rate 0.01, momentum 0.90 has an effective step size of 0.10. The control therefore trains plain SGD at rate 0.10 with seeds 221401–221405 and the initialisation, minibatches and augmentation of the other two conditions. The primary outcomes are the epochs per seed with a weight return, out of 41, and the PC1–PC2 loops in epochs without one. The plan states in advance that returns survive the change of step size if every seed has at least 37 such epochs. PC2–PC3, the residual and peak tests, the 95% variance rule and the update cosines are secondary outcomes.
+
+The checksums in `frozen.sha256` cover the plan and the training code. Those in `analysis.sha256` cover `analyse.py` and `summarise.py`, recorded during the first run and before any epoch used in the analysis. Both scripts read the raw histories. `verify.py` applies the same functions to the stored distances and checks every value quoted in the paper. The averaged updates, the comparison of loss returns, the 99% variance rule and the paths with perpendicular updates are exploratory. `panel_loss.npz` holds the loss on the fixed 2,000 test images after every update for the other two conditions.
 
 ## Read the verification files
 
-* [Transfer checks](revision/transfer_checks.txt) start with cohort 2 deficits in percentage points and the component restriction. The projected maximiser has larger drawdown in the plot than in weight space in all 10 cohort 2 shortfalls and all 14 cohort 1 shortfalls.
+* [Transfer checks](window_checks/transfer_checks.txt) start with cohort 2 deficits in percentage points and the component restriction. The projected maximiser has larger drawdown in the plot than in weight space in all 10 cohort 2 shortfalls and all 14 cohort 1 shortfalls.
 * Each game row reports the distance ratio bound (Remark 3, field Prop5), the range of residual bounds (Theorem 2, field Prop6) using the exact residual distance for each qualifying pair, and the minimum observed drawdown in weight space, all in percent. The ResNet-20 lines compare the qualifying segment with the whole run.
 * In the final three lines, “bars” counts windows with a bar. The next counts are positive bounds from the distance ratio and residual tests. The last count uses the separate check of one minus the endpoint distance in weight space divided by the projected peak, compared with the tolerance.
-* [CPU checks](extension/cpu-all.log) compare counts of correct predictions out of 10,000 with the GPU records. The [extraction log](extension/extract.log) gives the seed, final logged test accuracy in percent and largest absolute difference between recorded and independently computed window distances.
+* [CPU checks](momentum/cpu-all.log) compare counts of correct predictions out of 10,000 with the GPU records. The [extraction log](momentum/extract.log) gives the seed, final logged test accuracy in percent and largest absolute difference between recorded and independently computed window distances.

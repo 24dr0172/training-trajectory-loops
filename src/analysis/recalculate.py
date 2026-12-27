@@ -49,7 +49,7 @@ def data():
     matched=[]
     for s in range(221401,221406):
         left=ROOT/f'followup/records/plain_{s}'
-        right=ROOT/f'extension/records/{s}'
+        right=ROOT/f'momentum/records/{s}'
         j=lambda p:json.loads(p.read_text())
         a,b=[j(x/'start.json') for x in [left,right]]
         assert a['initial_hash']==b['initial_hash'] and a['momentum']==0 and b['momentum']==.90
@@ -174,6 +174,13 @@ def run():
                 p.update(total_intervals=(n-1)*(n-2)//2,ordinary_returns=int((np.triu(W,2)>E).sum()))
             plots.append(p)
             if not rows: continue
+            # Both tests for every retained bar, not only the strongest.
+            tests=[]
+            for l,u in rows:
+                q=np.triu((P<=l)&(A>=u),1); assert q.any()
+                eps2=(D[q]**2-P[q]**2).clip(0).min()
+                tests.append((1-np.sqrt(l*l+eps2)/u>E,(1-D[q]/A[q]).max()>E))
+            p.update(any_certified=int(any(t[0] for t in tests)),any_peak=int(any(t[1] for t in tests)))
             b,d=max(rows,key=lambda lu:(lu[1]/lu[0],-lu[0]))
             B=1-b/d
             I,J=np.nonzero(np.triu((P<=b)&(A>=d),1)); assert len(I)>0
@@ -212,11 +219,21 @@ def run():
         if num%100==0 or num>=685: print(num,group,run,epoch,rate,flush=True)
     df=pd.DataFrame(plots)
     df.to_csv(OUT/'plots.csv',index=False)
+    check_all_bars(df)
     pd.concat(seg,ignore_index=True).to_csv(OUT/'qualifying_segments.csv.gz',index=False)
     pd.DataFrame(example).to_csv(OUT/'illustration.csv',index=False)
     pd.DataFrame(pcrecords).to_csv(OUT/'nested_by_epoch.csv',index=False)
     pd.concat(matchchecks,ignore_index=True).to_csv(OUT/'nested_segments.csv.gz',index=False)
     validate(df)
+def check_all_bars(df):
+    # Appendix D. The control at rate 0.10 is added in step_size/verify.py.
+    z=df[df.bars>0]; game=z.setting=='game'; c=z[~game]
+    assert (z.any_certified>=z.certified).all() and (z.any_peak>=z.peak).all()
+    assert len(z[game])==5 and (z[game].any_certified==1).all() and (z[game].any_peak==1).all()
+    found=(int((df.setting!='game').sum()),len(c),int(c.bars.sum()),int(c.any_certified.sum()),int(c.any_peak.sum()),int(c.peak.sum()))
+    print('Classifier plots, with a loop, retained loops, residual and peak guarantees from any loop, peak from the strongest:',found,flush=True)
+    assert found[3:]==(0,135,135)
+    assert set(c[c.any_peak==1].setting)=={FIRST,PLAIN} and set(c[c.any_peak==1].plane)=={P23}
 def validate(df):
     idx=['setting','run','epoch','plane','rate']
     ref=pd.read_csv(ROOT/'analysis/residual_threshold.csv',keep_default_na=False,dtype=str).set_index(idx).sort_index()

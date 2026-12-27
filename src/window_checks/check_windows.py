@@ -1,4 +1,4 @@
-"""Post hoc geometric comparisons. Write only to work/revision/."""
+"""Post hoc geometric comparisons. Write only to work/window_checks/."""
 import csv
 import sys
 from pathlib import Path
@@ -27,7 +27,7 @@ def leading(p):
     return b,t,1-b/t
 
 def save(name,rows):
-    out=Path(__file__).resolve().parents[1]/'work/revision'
+    out=Path(__file__).resolve().parents[1]/'work/window_checks'
     out.mkdir(parents=True,exist_ok=True)
     with (out/name).open('w',newline='') as f:
         w=csv.DictWriter(f,fieldnames=list(rows[0]))

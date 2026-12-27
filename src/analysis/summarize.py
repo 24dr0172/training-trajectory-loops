@@ -96,7 +96,7 @@ for g,t in [(F,both[both.setting==F]),(A,both[both.setting==A]),('pooled plain',
 print(save(rows,'both_planes').to_string(index=False))
 # Compare cycle membership with the stored reductions for both plain groups.
 allplain=base[base.bars>0].copy();allplain['seed']=allplain.run.astype(int)
-r=pd.concat([pd.read_csv(root/'extension/expected'/f'{name}.csv') for name in ['original','plain']])
+r=pd.concat([pd.read_csv(root/'momentum/expected'/f'{name}.csv') for name in ['original','plain']])
 r=r[r.bar==1]
 j=allplain.merge(r[['seed','epoch','cycle','reverse','component','pairs']],on=['seed','epoch'],validate='one_to_one')
 assert len(j)==341 and (j.pairs_x==j.pairs_y).all() and (j.birth_component_reach==1-j.component).all()

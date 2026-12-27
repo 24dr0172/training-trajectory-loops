@@ -1,4 +1,4 @@
-"""Verify manuscript counts with the stored segment and sampling records."""
+"""Verify the counts in the paper with the stored segment and sampling records."""
 import csv
 import math
 from pathlib import Path
@@ -15,12 +15,12 @@ def check(path):
     records = read(path)
     assert len(records) == 1399
     key = lambda r: (r['seed'], r['epoch'])
-    first = {key(r): r for r in read('revision/expected/window_audit.csv')}
+    first = {key(r): r for r in read('window_checks/expected/window_audit.csv')}
     second = {key(r): r for r in read('followup/window_outcomes.csv') if int(r['plot_bars'])}
     selected = {(r['run'], r['epoch']): r for r in records if r['setting'].startswith('single epoch') and
                 r['plane'] == 'PC1-PC2' and int(r['bars'])}
     assert len(first) == 175 and len(second) == 166 and set(selected) == set(first) | set(second)
-    missed = read('extension/expected/original.csv') + read('extension/expected/plain.csv')
+    missed = read('momentum/expected/original.csv') + read('momentum/expected/plain.csv')
     missed = {key(r) for r in missed if int(r['miss'])}
     outside = {k for k, r in first.items() if not int(r['scan_in_Q'])}
     # Recover membership from the stored endpoints. Use the full 99-state variant.

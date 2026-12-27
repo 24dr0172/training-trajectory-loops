@@ -1,6 +1,6 @@
-# CIFAR-10 follow-up
+# Plain SGD on CIFAR-10, cohort 1
 
-The local study instructions and seed program were recorded before the five additional runs. This was a local design record. No public registration is claimed. The historical CNN with SGD (seed 171202) was selected after examining four earlier classifier histories. It is excluded from the five-seed summary. The minimum-distance comparison was also chosen after inspection.
+The local study instructions and seed program were recorded before the five runs. This was a local design record. No public registration is claimed. The pilot CNN with SGD (seed 171202) was selected after examining the four pilot runs. It is excluded from the five-seed summary. The minimum-distance comparison was also chosen after inspection.
 
 - Use the same CIFAR-10 CNN, plain SGD at 0.01, cosine decay, batch size 512, 200 epochs and the ten scheduled saves in each epoch.
 - Use seeds 171301, 171302, 171303, 171304 and 171305. Each seed is one run. The four sampling rates reuse the same weights.

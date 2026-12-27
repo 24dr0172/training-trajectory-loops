@@ -15,7 +15,7 @@ def check(release, results):
     assert len(a)==341
     short = a[a.q_max<a.bound-t].set_index(keys)
     assert len(short)==24
-    with np.load(release/'revision/panel_rows.npz', allow_pickle=False) as data:
+    with np.load(release/'window_checks/panel_rows.npz', allow_pickle=False) as data:
         index = {tuple(key):i for i,key in enumerate(data['index'])}
         panel = data['panel']
     for label, expected in zip(settings, [(14,89,46),(10,103,51)]):

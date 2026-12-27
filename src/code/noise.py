@@ -42,7 +42,7 @@ def describe(seed,method,rep,d):
         assert i<k and 1-b/t<=1-d[i,k]/A[i,k]+1e-12<=R+2e-12
         row.update(bound_pct=100*(1-b/t),largest_death_over_step=bars[:,1].max()/steps.max(),
                    peak_pct_diameter=A[i,k]/d.max()*100,start=i+1,end=k+1)
-    from control_extensions import extra
+    from control_diagnostics import extra
     row["followup"] = extra(d, A, bars, row)
     print(seed,method,rep,len(bars),'B %.5f R %.5f'%(row['bound_pct'],100*R),flush=True)
     return row

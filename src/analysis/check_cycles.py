@@ -45,7 +45,7 @@ for group,s,t,rate,D in data():
         else: raise AssertionError((s,t))
     rows.append(row)
 a=pd.DataFrame(rows)
-r=pd.concat([pd.read_csv(ROOT/'extension/expected'/f'{v}.csv') for v in ('original','plain')])
+r=pd.concat([pd.read_csv(ROOT/'momentum/expected'/f'{v}.csv') for v in ('original','plain')])
 j=a.merge(r[r.bar==1],on=['seed','epoch'],validate='one_to_one')
 assert len(a)==len(j)==341
 assert (j.forward_reached==1-j.cycle).all() and (j.reverse_reached==1-j.reverse).all()

@@ -23,7 +23,7 @@ FIELDS = ['condition','run','epoch','mean_cosine','bound','perpendicular_bound',
 def epochs():
     """Yield the 99 by 99 distance array of each matched epoch."""
     for seed in range(221401,221406):
-        with np.load(ROOT/f'extension/records/{seed}/windows.npz',allow_pickle=False) as f:
+        with np.load(ROOT/f'momentum/records/{seed}/windows.npz',allow_pickle=False) as f:
             numbers, momentum = f['epochs'].tolist(), f['distances']
         assert numbers==[*range(55,76),*range(91,111)]
         for epoch,row in zip(numbers,momentum,strict=True):

@@ -23,7 +23,7 @@ def main(dataset):
     dest=root/'work/example_logits'
     dest.mkdir(exist_ok=True,parents=True)
     with torch.inference_mode():
-        for f in sorted((root/'revision/examples').glob('*.npz')):
+        for f in sorted((root/'window_checks/examples').glob('*.npz')):
             model=(network() if f.stem=='19001' else SmallCNN()).eval()
             outputs=[]
             with np.load(f) as record:

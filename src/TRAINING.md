@@ -19,8 +19,8 @@ export CIFAR_ROOT=/path/to/data
 mkdir -p work/checks
 python -B validation/evaluate.py "$CIFAR_ROOT" > work/checks/accuracy.csv
 diff -u validation/accuracy.csv work/checks/accuracy.csv
-python -B extension/evaluate.py "$CIFAR_ROOT"
-python -B revision/evaluate_examples.py "$CIFAR_ROOT"
+python -B momentum/evaluate.py "$CIFAR_ROOT"
+python -B window_checks/evaluate_examples.py "$CIFAR_ROOT"
 ```
 
 ### Requesting weights
@@ -52,16 +52,27 @@ Seed 919101 checks that the training code runs. It is excluded from all results.
 
 ## Retrain the five CNNs at momentum 0.90 matched to cohort 2
 
-Use a fresh scratch extraction and allow at least 40 GB of available storage. See the [matched protocol](extension/protocol.md). The extractor verifies retained window distances against the raw weights.
+Use a fresh scratch extraction and allow at least 40 GB of available storage. See the [matched protocol](momentum/protocol.md). The extractor verifies retained window distances against the raw weights.
 
 ```bash
 export CIFAR_ROOT=/path/to/data
-python -B extension/run.py
-python -B extension/extract.py
-python -B extension/evaluate.py "$CIFAR_ROOT"
-python -B extension/windows.py original plain cos90
-python -B extension/report.py
+python -B momentum/run.py
+python -B momentum/extract.py
+python -B momentum/evaluate.py "$CIFAR_ROOT"
+python -B momentum/windows.py original plain cos90
+python -B momentum/report.py
 ```
+
+## Retrain the five plain-SGD CNNs at learning rate 0.10
+
+Use a fresh extraction and allow at least 40 GB of available storage. See the [protocol](step_size/protocol.md). The launcher checks the frozen files, resumes from the most recent complete epoch and records failed runs without replacing them. One run took about eight minutes on the recorded GPU.
+
+```bash
+export CIFAR_ROOT=/path/to/data
+python -B step_size/run.py 221401 221402 221403 221404 221405
+```
+
+The histories are written to `step_size/runs/`. The stored records in `step_size/records/` contain the 41 distance matrices, panel losses and training logs of each run. Test accuracies come from the logs.
 
 ## One of the 42 epoch-end runs
 
@@ -122,7 +133,7 @@ python code/check_training_plan.py training/data training/dense/out
 * **Check distances against the reference.** The raw check compares all 2,001,000 distances per run with the supplied reference. It also checks losses, panel accuracy and the 41 windows.
 * **Verify initialisation and minibatch order.** The last command regenerates initial weights and all 1,000 minibatch and augmentation plans on the GPU and checks the recorded hashes. Hardware differences may change the training path even with deterministic settings.
 
-To compute outcomes on your own new weights, run `python training/dense/seed_outcome.py training/dense/out/smallcnn_cifar10__sgd__seed17130{1,2,3,4,5}` in Bash. This reads the stored weights on first use and caches the matrices as weight_distances.npy. Keep separate directories for distinct training attempts so caches never refer to another set of weights. Table F.4 uses these five runs. The [six-row reference file](tables/seed_outcomes.csv) also includes the plain-SGD pilot, which is excluded from the reported five-run median.
+To compute outcomes on your own new weights, run `python training/dense/seed_outcome.py training/dense/out/smallcnn_cifar10__sgd__seed17130{1,2,3,4,5}` in Bash. This reads the stored weights on first use and caches the matrices as weight_distances.npy. Keep separate directories for distinct training attempts so caches never refer to another set of weights. Table F.5 uses these five runs. The [six-row reference file](tables/seed_outcomes.csv) also includes the plain-SGD pilot, which is excluded from the reported five-run median.
 
 ## Check separately held raw records
 
@@ -132,7 +143,7 @@ Use a separate extraction and supply paths to the raw histories. The commands be
 |---|---|
 | `Raw_trajectories/cohort` | 30 exploratory runs, including the 18 CNNs used in the optional CPU check of final test accuracy |
 | `Raw_trajectories/resnet20` | Three AdamW ResNet-20 runs |
-| `Raw_trajectories/historical_dense` | Pilot records |
+| `Raw_trajectories/pilot` | Pilot records |
 | `Raw_trajectories/new_cnn` | Five plain-SGD CNNs in cohort 1 |
 | `followup/runs` | The 28-run study |
 | `work/new_windows`, `work/new_states` | Example output locations for the extracted windows and selected model states |

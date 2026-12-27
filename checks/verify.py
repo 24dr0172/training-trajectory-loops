@@ -41,12 +41,14 @@ def main():
         for name in expected_files:
             if '/paper/' in name.lower() or name.lower().endswith(('.tex','.pdf','.bib','.zip','.sty','.cls')):
                 raise SystemExit('Unexpected document in research archive: '+name)
-        # Check the pre-training record independently of the archive manifest.
+        # Check the study plans and code independently of the archive manifest.
         records = [
             ('provenance/supervised/pre-training.sha256', '', 4),
             ('provenance/LOCK.sha256', 'provenance/', 3),
             ('provenance/noise/SHA256SUMS', 'provenance/noise/', 2),
-            ('extension/frozen.sha256', 'extension/', 7),
+            ('momentum/frozen.sha256', 'momentum/', 7),
+            ('step_size/frozen.sha256', 'step_size/', 8),
+            ('step_size/analysis.sha256', 'step_size/', 3),
             ('followup/frozen.sha256', 'followup/', 11),
             ('followup/SHA256SUMS', 'followup/', 417),
         ]

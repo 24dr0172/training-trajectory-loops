@@ -1,6 +1,6 @@
 """Check epoch segments and constant-rate runs in Sections 5.5 and 5.6 and Appendices D and F.
 Uses the same PCA plane and ordering conventions as check_windows.py.
-Run from the release folder with python -B revision/segment_checks.py.
+Run from the package root with python -B window_checks/segment_checks.py.
 """
 from pathlib import Path
 import csv

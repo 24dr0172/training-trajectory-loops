@@ -1,6 +1,6 @@
 """Check lower bounds on weight drawdown and compare returns on the same segments.
-Run from the release folder with python -B revision/transfer_checks.py [--check].
-With --check the output must agree with revision/transfer_checks.txt.
+Run from the package root with python -B window_checks/transfer_checks.py [--check].
+With --check the output must agree with window_checks/transfer_checks.txt.
 """
 import csv, math, os, sys
 from pathlib import Path
@@ -38,8 +38,8 @@ if __name__ == '__main__':
     emit('second cohort windows', len(rows), 'shortfalls', len(short), 'deficits pp', np.round(gap, 3), '>=1 pp', sum(x >= 1 for x in gap))
     emit('component-restricted', sum(r['component_shortfall'] == '1' for r in rows))
     emit('projected maximiser: overstated on shortfalls', sum(float(r['view_best']) - float(r['w_at_view']) > 1e-6 for r in short), 'of', len(short))
-    old = {(r['seed'], r['epoch']): r for r in csv.DictReader(open(ROOT/'revision/expected/direct_scans.csv'))}
-    miss = {(r['seed'], r['epoch']) for r in csv.DictReader(open(ROOT/'revision/expected/panel_pairs.csv')) if r['shortfall'] == '1'}
+    old = {(r['seed'], r['epoch']): r for r in csv.DictReader(open(ROOT/'window_checks/expected/direct_scans.csv'))}
+    miss = {(r['seed'], r['epoch']) for r in csv.DictReader(open(ROOT/'window_checks/expected/panel_pairs.csv')) if r['shortfall'] == '1'}
     emit('first cohort: overstated at projected maximiser', sum(old[k]['p_greater'] == '1' for k in miss), 'of', len(miss))
     Z = np.load(ROOT/'minmax/checkpoints.npz')
     for i in range(5):

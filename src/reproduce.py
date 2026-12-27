@@ -49,7 +49,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--paper-only", action="store_true",
-                      help="recompute the residual and peak tests, check saved comparisons, and build the manuscript figures and rows")
+                      help="recompute the residual and peak tests, check saved comparisons, and build the paper figures and table rows")
     mode.add_argument("--games-only", action="store_true", help="check five GAN runs and one bilinear example")
     mode.add_argument("--dense", action="store_true",
                         help="include full filtrations at each sampling rate for ResNet-20 and the nine densely sampled runs")
@@ -61,7 +61,6 @@ def main():
                       help="verify the 28 runs and matched contrasts")
     mode.add_argument("--window-checks", action="store_true",
                       help="check training windows, predictions and saved runs, then compute the paper analyses")
-    mode.add_argument("--revision-only", dest="window_checks", action="store_true", help=argparse.SUPPRESS)
     mode.add_argument("--verify-work", action="store_true",
                       help="check existing work/ outputs and regenerate LaTeX rows without refitting")
     parser.add_argument("--parallel",action="store_true",help="overlap independent studies on a multi-core workstation")
@@ -118,10 +117,11 @@ def main():
             compare(reference,data)
             analysis('checks',data)
             analysis('update_directions',metrics)
+            subprocess.run([sys.executable,'-B',str(ROOT/'step_size/verify.py')],env=env,check=True,cwd=ROOT)
             analysis('tables',ROOT,data,folder/'tables')
             analysis('figures',ROOT,data,folder/'figures')
             analysis('matched',folder,metrics)
-            subprocess.run([sys.executable,'-B',str(ROOT/'revision/check_outputs.py')],env=env,check=True,cwd=ROOT)
+            subprocess.run([sys.executable,'-B',str(ROOT/'window_checks/check_outputs.py')],env=env,check=True,cwd=ROOT)
         if args.paper_only:
             paper()
             return
@@ -133,30 +133,30 @@ def main():
             shutil.copyfile(out/"followup/followup.tex",out/"tex/followup.tex")
             subprocess.run([sys.executable,"-B",str(ROOT/"validation/check.py")],
                            env=env,check=True,cwd=ROOT)
-        def revision(render_reference=False):
+        def window_checks(render_reference=False):
             for name in (["run","render"] if render_reference else ["run"]):
-                subprocess.run([sys.executable,"-B",str(ROOT/"revision"/(name+".py"))],
+                subprocess.run([sys.executable,"-B",str(ROOT/"window_checks"/(name+".py"))],
                                env=env,check=True,cwd=ROOT)
-            refs = ROOT/"revision"/"expected"
+            refs = ROOT/"window_checks"/"expected"
             names = "boundary_audit boundary_summary direct_scans pair_audit panel_pairs seed_audit window_audit".split()
             assert {f.stem for f in refs.glob("*.csv")} == set(names)
             for name in names:
-                compare(refs/(name+".csv"),out/"revision"/(name+".csv"))
+                compare(refs/(name+".csv"),out/"window_checks"/(name+".csv"))
             followup()
-            subprocess.run([sys.executable,"-B",str(ROOT/"revision/transfer_checks.py"),"--check"],
+            subprocess.run([sys.executable,"-B",str(ROOT/"window_checks/transfer_checks.py"),"--check"],
                            env=env,check=True,cwd=ROOT)
-            subprocess.run([sys.executable,"-B",str(ROOT/"extension/verify.py")],
+            subprocess.run([sys.executable,"-B",str(ROOT/"momentum/verify.py")],
                            env=env,check=True,cwd=ROOT)
             if not render_reference:
-                compare(ROOT/'extension/expected/noise_screen.csv',out/'noise_screen.csv')
-            subprocess.run([sys.executable,"-B",str(ROOT/"revision/check_outputs.py"),"--diagnostics"],
+                compare(ROOT/'momentum/expected/noise_screen.csv',out/'noise_screen.csv')
+            subprocess.run([sys.executable,"-B",str(ROOT/"window_checks/check_outputs.py"),"--diagnostics"],
                            env=env,check=True,cwd=ROOT)
         if args.followup_only:
             followup()
             print("Follow-up verification passed.")
             return
         if args.window_checks:
-            revision(True)
+            window_checks(True)
             paper()
             return
         games=["minmax","game_segments","minmax_projection","game_horizons"]
@@ -198,10 +198,10 @@ def main():
             if not args.verify_work:
                 run(["sensitivity","scheduled_checks","panel","qualifying","leading_cycles","dense_plots"])
                 run(window_steps)
-            run(["diagnostics","study_checks","check_extensions"])
+            run(["diagnostics","study_checks","check_controls"])
             subprocess.run([sys.executable,"-B",str(ROOT/"code/export_tables.py"),str(out),str(out/"tex")],
                             env=env,check=True,cwd=ROOT)
-            revision()
+            window_checks()
             paper()
             if args.dense:
                 run(["check_resnet20","check_supervised"])

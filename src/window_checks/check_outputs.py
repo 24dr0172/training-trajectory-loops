@@ -11,7 +11,7 @@ def cells(path):
             for line in path.read_text().splitlines() if '&' in line]
 def diagnostics():
     out=ROOT/'work'
-    expected=json.loads((ROOT/'revision/table_values.json').read_text())
+    expected=json.loads((ROOT/'window_checks/table_values.json').read_text())
     required = {'paths': 45, 'common': 2, 'common_groups': 6, 'window_groups': 4, 'nulls': 4, 'topk': 3}
     if len(expected) != 17 or any(len(expected.get(k, [])) != size for k, size in required.items()):
         raise ValueError('Incomplete reference data')

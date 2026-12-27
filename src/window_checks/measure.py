@@ -11,7 +11,7 @@ base=here.parent
 sys.path.insert(0,str(base/'code'))
 from check_intervals import intervals
 from metrics import anchored
-out=base/'work/revision'
+out=base/'work/window_checks'
 ref=base/'tables'
 def table(stem,folder=out):
     with (folder/(stem+'.csv')).open() as f:

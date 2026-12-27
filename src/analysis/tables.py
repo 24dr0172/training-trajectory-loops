@@ -38,7 +38,7 @@ for s, model, m in (('constant 0.99', 'CNN', '0.99'), ('constant 0.90', 'CNN', '
                              mid([100*F(r['bound']) for r in g]), mid([100*F(r['plot_max']) for r in g]), span([100*F(r['weight_max']) for r in g])]))
 write('followup.tex', lines)
 
-sure = [l.split('over pairs ')[1].split()[0] for l in open(ROOT/'revision/transfer_checks.txt') if l.startswith('game')]
+sure = [l.split('over pairs ')[1].split()[0] for l in open(ROOT/'window_checks/transfer_checks.txt') if l.startswith('game')]
 lines = []
 for r, g, f in zip(pick('PC1-PC2', 'game'), sure, rows(ROOT/'tables/gan_fit.csv'), strict=True):
     assert r['run'] == f['seed'] and r['below'] == r['pairs'] and F(g) <= 100*F(r['q_min'])
@@ -57,7 +57,7 @@ write('cnn.tex', lines)
 
 acc = {(r['arm'], r['seed']): r['accuracy_pct'] for r in rows(ROOT/'followup/outcomes.csv')}
 import json
-momentum_accuracy = {s: f"{json.load(open(ROOT/f'extension/records/{s}/epochs.json'))[-1]['accuracy_pct']:.2f}" for s in map(str, range(221401, 221406))}
+momentum_accuracy = {s: f"{json.load(open(ROOT/f'momentum/records/{s}/epochs.json'))[-1]['accuracy_pct']:.2f}" for s in map(str, range(221401, 221406))}
 lines = []
 for s in map(str, range(221401, 221406)):
     a = [r for r in pick('PC1-PC2', two) if r['run'] == s]; b = [r for r in pick('PC1-PC2', 'single epoch, momentum 0.90') if r['run'] == s]

@@ -1,4 +1,4 @@
-"""Count ordinary intervals at each length and check the expectations in Appendix C.3."""
+"""Count random segments at each length and check the expectations in Appendix C.3."""
 from recalculate import data, OUT, E, pd, np, math, P12, P23, Counter
 p=pd.read_csv(OUT/'plots.csv',dtype={'run':str},float_precision='round_trip')
 q=pd.read_csv(OUT/'qualifying_segments.csv.gz',dtype={'run':str},float_precision='round_trip')

@@ -9,10 +9,10 @@ from scipy.spatial.distance import squareform,pdist
 from scipy.sparse.csgraph import connected_components
 HERE=Path(__file__).resolve().parent
 ROOT=HERE.parent
-sys.path[:0]=[str(ROOT/'revision'),str(ROOT/'code')]
+sys.path[:0]=[str(ROOT/'window_checks'),str(ROOT/'code')]
 from check_windows import project,representative,scan
 from metrics import bars
-OUT=ROOT/'work/extension'
+OUT=ROOT/'work/momentum'
 EPS=1e-6
 EPOCHS=list(range(55,76))+list(range(91,111))
 DIM=321290
@@ -132,7 +132,7 @@ def job(arg):
     meta=dict(group=group,seed=seed,epoch=ep)
     result=dict(**meta,lag=rho,width=max(2,round(np.trace(G)**2/(G*G).sum())),**measure(d,True))
     if group=='original' and result['bar']:
-        ref=next(x for x in read(ROOT/'revision/expected/window_audit.csv') if int(x['seed'])==seed and int(x['epoch'])==ep)
+        ref=next(x for x in read(ROOT/'window_checks/expected/window_audit.csv') if int(x['seed'])==seed and int(x['epoch'])==ep)
         for a,b in zip(['short','component','cycle','reverse','outside'],['shortfall','component_shortfall','cycle_shortfall','reverse_cycle_shortfall','outside']):
             assert result[a]==int(ref[b])
     records=[]
