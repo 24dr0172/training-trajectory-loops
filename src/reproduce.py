@@ -117,6 +117,7 @@ def main():
             compare(reference,data)
             analysis('checks',data)
             analysis('update_directions',metrics)
+            analysis('time_scale',metrics)
             subprocess.run([sys.executable,'-B',str(ROOT/'step_size/verify.py')],env=env,check=True,cwd=ROOT)
             analysis('tables',ROOT,data,folder/'tables')
             analysis('figures',ROOT,data,folder/'figures')

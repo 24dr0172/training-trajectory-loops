@@ -62,7 +62,7 @@ In the study report, “full” can denote weight space. “In common” counts 
 
 The [matched plan](momentum/protocol.md) was recorded after analysing the plain-SGD cohorts and distance cutoffs. Seeds 221401–221405 use the initialisation, minibatches and augmentation of cohort 2. Momentum is 0.90. The primary outcome counts missed shortfalls per seed on the same 41 windows. Coverage counts windows with a bar. The death cutoff, explained variance, component and cycle analyses are secondary.
 
-The planned comparison uses the leading PCA plane. The PC2–PC3 comparison in Section 5.2 is retrospective. So are the update directions and the paths with perpendicular updates in Appendix C.4. Tables 1, D.7 and D.8 use the same five pairs of seeds and the same epochs. The 205 epochs per condition comprise 105 observations from epochs 55–75 and 100 from epochs 91–110. Table 2 compares the same 341 epochs with loops in both planes across the ten plain runs. This pooled comparison is exploratory. Table D.9 summarises the nine settings used in Figure 4.
+The planned comparison uses the leading PCA plane. The PC2–PC3 comparison in Section 5.2 is retrospective. So are the update directions and the paths with perpendicular updates in Appendix C.4. The checks on the time between recorded states in Appendix C.5 are exploratory. Tables 1, D.7 and D.8 use the same five pairs of seeds and the same epochs. The 205 epochs per condition comprise 105 observations from epochs 55–75 and 100 from epochs 91–110. Table 2 compares the same 341 epochs with loops in both planes across the ten plain runs. This pooled comparison is exploratory. Table D.9 summarises the nine settings used in Figure 4.
 
 ### Plain SGD at the matched step size
 
