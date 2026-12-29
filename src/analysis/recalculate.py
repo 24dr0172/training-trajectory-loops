@@ -226,7 +226,7 @@ def run():
     pd.concat(matchchecks,ignore_index=True).to_csv(OUT/'nested_segments.csv.gz',index=False)
     validate(df)
 def check_all_bars(df):
-    # Appendix D. The control at rate 0.10 is added in step_size/verify.py.
+    # The control at rate 0.10 is added in step_size/verify.py.
     z=df[df.bars>0]; game=z.setting=='game'; c=z[~game]
     assert (z.any_certified>=z.certified).all() and (z.any_peak>=z.peak).all()
     assert len(z[game])==5 and (z[game].any_certified==1).all() and (z[game].any_peak==1).all()

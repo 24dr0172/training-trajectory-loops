@@ -96,7 +96,7 @@ def projections(D):
     return out
 
 def reference(D):
-    """Chance that random segments of the same lengths return at least once (Appendix C.3), for the strongest loop in each plane."""
+    """Chance that random segments of the same lengths return at least once, for the strongest loop in each plane."""
     D = (D+D.T)/2
     S = pca(D)[0]
     returned = UP&(drawdown(D)[0]>TOL)
@@ -274,7 +274,7 @@ def quoted(planned,explored,out):
         r = [x for x in P['plain_0.10'] if x['seed']==s]
         control.append([str(s),f"{r[0]['final_accuracy']:.2f}",str(count(r,'weight_max')),pct(np.median(col(r,'weight_max'))),str(count(r,'bars_12')),str(count(r,'q_max_12')),
                         str(count(r,'bars_23')),pct(np.median(col(r,'bound_23'))),str(count(r,'q_max_23')),str(count(r,'residual_95'))])
-    check('Table D.5',control,[
+    check('Control runs',control,[
         ['221401','82.38','41','15.19','8','0','41','88.94','26','10'],['221402','83.01','41','12.38','4','0','41','88.72','25','5'],
         ['221403','82.27','41','12.40','10','1','41','88.91','21','5'],['221404','82.77','41','12.81','2','1','41','89.33','30','6'],
         ['221405','82.56','41','16.11','10','1','41','89.21','28','5']])
@@ -285,7 +285,7 @@ def quoted(planned,explored,out):
             m = col(X[name],f'components_{share}').astype(int)
             larger.append([name,str(share),f'{m.min()}--{m.max()}',str(count(X[name],f'loop_{share}',0)),str(count(X[name],f'guarantee_{share}')),
                            pct(np.median(col(X[name],f'guarantee_{share}')))])
-    check('Table F.4',larger,[
+    check('Larger learning rate',larger,[
         ['first five','95','18--22','205','204','14.24'],['first five','99','42--51','205','205','18.00'],
         ['plain_0.01','95','18--23','205','204','12.50'],['plain_0.01','99','41--52','205','205','17.59'],
         ['plain_0.10','95','25--29','205','31','0.00'],['plain_0.10','99','62--65','173','145','5.77'],

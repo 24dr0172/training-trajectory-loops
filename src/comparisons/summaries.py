@@ -1,4 +1,4 @@
-"""Generate Tables D.1 and D.2 from the three run-level exports in DIR."""
+"""Generate supporting run summaries from the three run-level exports in DIR."""
 import argparse
 from decimal import Decimal, ROUND_HALF_UP
 from pathlib import Path
@@ -38,7 +38,7 @@ def export(folder):
     sampling.append(('Plain CNN', len(cnn), '10',
                      span((r[2] for r in cnn), 2), span((r[5] for r in cnn), 2)))
     if any(Decimal(r[9]) for r in rates) or any(Decimal(r[6]) for r in cnn):
-        raise ValueError('Nonzero qualifying drawdown in D.2 source rows')
+        raise ValueError('Nonzero qualifying drawdown in the sampling summary')
 
     for name, rows in [('paths_summary.tex', models), ('rates_summary.tex', sampling)]:
         lines = [' & '.join(map(str, row)) + r' \\' for row in rows]

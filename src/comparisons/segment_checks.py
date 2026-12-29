@@ -1,4 +1,4 @@
-"""Exploratory checks on segment selection (Tables 1-2, Sections 5.2-5.7 and Appendices D and F).
+"""Exploratory checks on segment selection (Section 5 and Appendices D and F).
 
 Uses only the stored distances in the extracted research package. Covers the 205 epochs of each
 matched condition and the 205 epochs of the first five plain runs, and stops if a number quoted in
@@ -67,7 +67,7 @@ def exact(p,value):
     return entries[np.abs(entries-value).argmin()]
 
 def peak_selections(p, d, q):
-    """Table 2. Rank within each epoch before testing any endpoint distances."""
+    """Table D.2. Rank within each epoch before testing any endpoint distances."""
     # np.triu_indices enumerates the pairs in increasing start, then end, order.
     ranked = np.argsort(-drawdown(p), kind='stable')[:int(q.sum())]
     selected = (np.flatnonzero(q), ranked, TWO_UPDATES, np.arange(len(I)))
@@ -197,7 +197,7 @@ def jobs(package):
 def main():
     parser = argparse.ArgumentParser(description=__doc__,formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('extracted_package',type=Path)
-    parser.add_argument('--tables', type=Path, metavar='DIR', help='export the rows of Tables 1 and 2')
+    parser.add_argument('--tables', type=Path, metavar='DIR', help='export supporting segment counts and the rows of Table D.2')
     args = parser.parse_args()
     package = args.extracted_package.resolve()
     if not __debug__:
@@ -253,7 +253,7 @@ def main():
         args.tables.mkdir(parents=True, exist_ok=True)
         (args.tables/'matched.tex').write_text('\n'.join(rows) + '\n')
         (args.tables/'selections.tex').write_text('\n'.join(selections) + '\n')
-    print('Tables 1 and 2 and all checked counts agree with the stored distances.')
+    print('Table D.2 and all checked counts agree with the stored distances.')
 
 if __name__=='__main__':
     main()

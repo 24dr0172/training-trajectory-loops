@@ -1,4 +1,4 @@
-"""Weight returns when fewer states of each matched epoch are kept (Appendix C.5).
+"""Weight returns under subsampling (Table C.2).
 
 Reads only stored distances and inner products. Keeps every k-th state of the 205 epochs in each
 of the three matched conditions, and averages the cosine between the net updates of consecutive
@@ -65,7 +65,7 @@ def directions():
     return rows
 
 def report(rows,turns):
-    """Build the rows of Table C.2 and check the other numbers quoted with it."""
+    """Check the sampling comparison at each interval."""
     lines,count,starts = [],{},{}
     names = {1:'Every state',2:'Every 2nd',5:'Every 5th',10:'Every 10th',20:'Every 20th'}
     for k in SPACINGS:

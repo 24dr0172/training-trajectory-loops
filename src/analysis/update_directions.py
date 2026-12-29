@@ -1,4 +1,4 @@
-"""Directions of consecutive updates and paths with perpendicular updates (Appendix C.4).
+"""Directions of consecutive updates and paths with perpendicular updates.
 
 Reads only the stored distances of the 205 matched epochs in each training condition.
 Run without arguments to compare with the reference rows, or give an output directory.
@@ -96,7 +96,7 @@ def check_bounds(rows):
                                    known[names[row['condition']],str(row['run']),row['epoch']],rtol=1e-6,atol=1e-8)
 
 def report(rows):
-    """Check the update cosines, drawdown durations and observed and perpendicular path bounds in Section 5.3 and Appendix C.4."""
+    """Check the update cosines, drawdown durations and observed and perpendicular path bounds in the update analysis."""
     table = {c:{k:np.array([r[j] for r in rows if r[0]==c]) for j,k in enumerate(FIELDS) if j>2}
              for c in ('plain','momentum')}
     p,m = table['plain'],table['momentum']

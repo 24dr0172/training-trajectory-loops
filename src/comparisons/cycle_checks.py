@@ -366,7 +366,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("extracted_package", type=Path)
     parser.add_argument("--csv", type=Path, help="optional per-plot results")
-    parser.add_argument("--tables", type=Path, metavar="DIR", help="export the rows of Table 4")
+    parser.add_argument("--tables", type=Path, metavar="DIR", help="export the intermediate cycle and subset comparisons for Table 3")
     args = parser.parse_args()
     if not __debug__:
         raise SystemExit("Run without Python optimization so the checks stay enabled.")
