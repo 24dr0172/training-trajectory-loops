@@ -6,7 +6,7 @@ import pandas as pd
 import matplotlib as mpl
 mpl.use("Agg")
 import matplotlib.pyplot as plt
-from matplotlib.ticker import MaxNLocator, NullLocator
+from matplotlib.ticker import NullLocator
 
 out = Path(sys.argv[1])
 src = Path(sys.argv[2])
@@ -17,7 +17,6 @@ figures.mkdir(parents=True, exist_ok=True)
 data = pd.read_csv(src/'plots.csv')
 rows = pd.read_csv(src/'settings.csv')
 epochs = pd.read_csv(src/'matched_epochs.csv')
-illustration = pd.read_csv(src/'illustration.csv')
 assert len(epochs)==205 and len(rows)==9
 
 def line(items):
@@ -126,37 +125,7 @@ def threshold():
     fig.text(.54,.045,'Minimum residual distance / threshold  (log scale)',ha='center',fontsize=9.5)
     save(fig,'threshold')
 
-def matched():
-    fig=plt.figure(figsize=(8.0,4.95))
-    for j,(suffix,col,title) in enumerate([('second five',teal,'Plain SGD'),('momentum 0.90',orange,'SGD with momentum 0.90')]):
-        a=illustration[illustration.arm.str.endswith(suffix)].sort_values('step').reset_index(drop=True)
-        r=a.iloc[0]; i=int(r.start); k=int(r.end)
-        sel=a.iloc[i:k+1]
-        assert len(a)==99 and r.seed==221401 and r.epoch==100
-        left=.101+.49*j
-        ax=fig.add_axes([left,.572,.375,.345])
-        ax.plot(a.pc2,a.pc3,color='#bdcbd3',lw=1.8)
-        ax.plot(sel.pc2,sel.pc3,color=col,marker='.',ms=3.2,lw=1.5)
-        ax.scatter(a.pc2[i],a.pc3[i],facecolors='white',edgecolors=ink,marker='o',s=46,lw=1.5,zorder=5)
-        ax.scatter(a.pc2[k],a.pc3[k],c=ink,marker='x',s=46,lw=1.7,zorder=6)
-        ax.set_aspect('equal',adjustable='datalim')
-        ax.set_xlabel('PC2',labelpad=1)
-        ax.set_ylabel('PC3',labelpad=2)
-        ax.xaxis.set_major_locator(MaxNLocator(5))
-        ax.yaxis.set_major_locator(MaxNLocator(4))
-        ax.margins(.07)
-        ax.set_title('AB'[j]+'   '+title,loc='left',pad=7)
-        bx=fig.add_axes([left,.097,.375,.254])
-        bx.set_axisbelow(True);bx.grid(axis='y',color=grid,lw=.65)
-        for key,c,ls,lab in [('weight_distance',col,'-','Weights'),('plot_distance',gray,'--','Plot')]:
-            bx.plot(sel.step,sel[key]/sel[key].max(),color=c,ls=ls,lw=1.75,label=lab)
-        bx.set_ylim(-.03,1.05);bx.set_xlim(i,k);bx.set_yticks([0,.5,1])
-        bx.set_xticks([i,30,45,60,k])
-        bx.set_ylabel('Distance / peak',labelpad=2);bx.set_xlabel('Update',labelpad=1)
-        bx.set_title('CD'[j]+f'   Weight drawdown  {100*r.R:.2f}%',loc='left',fontsize=9.7,pad=6)
-        bx.legend(loc='upper left',bbox_to_anchor=(.0,1.015),frameon=False,fontsize=7.7,handlelength=1.5,borderpad=.22,labelspacing=.18)
-    save(fig,'matched')
+
 if __name__=='__main__':
     table()
     threshold()
-    matched()

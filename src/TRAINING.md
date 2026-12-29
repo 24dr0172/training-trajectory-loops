@@ -10,7 +10,7 @@ Use these instructions only for model evaluation or retraining. For the numerica
 
 ## Evaluate saved models
 
-Set `CIFAR_ROOT` to the directory containing `cifar-10-batches-py`. The paper uses the logged GPU accuracies for the 28 runs in Table C.1 and the five matched momentum runs. Appendix C.2 reports differences from CPU evaluation.
+Set `CIFAR_ROOT` to the directory containing `cifar-10-batches-py`. The paper uses the logged GPU accuracies for the 28-run study and the five matched momentum runs. Table C.1 lists the training settings. Appendix C.2 reports differences from CPU evaluation.
 
 The first Python command evaluates the 28 final models on the CPU. The `diff` command compares its counts with the [recorded counts](validation/accuracy.csv). The next command checks the five matched momentum models. The last evaluates seven checkpoint subsets used to check prediction distances.
 
@@ -25,11 +25,13 @@ python -B window_checks/evaluate_examples.py "$CIFAR_ROOT"
 
 ### Requesting weights
 
-Contact the corresponding author with the run and epochs of interest. The authors hold the weight histories separately, including all 12 ResNet-18 runs. For plain-SGD cohort 1, weights were saved ten times per epoch and distances at every update in selected windows. The geometric analyses use ordered pairwise distances.
+For additional retained classifier weights, contact the corresponding author with the run and epochs of interest. For each of the 12 ResNet-18 runs, only the weights at epochs 1, 50, 100, 150 and 200 were retained separately. Full weight histories for those runs are unavailable. All epoch-end distances remain recoverable from the supplied step Gram matrices.
+
+For plain-SGD cohort 1, weights were saved ten times per epoch. The 41 selected epochs cover epochs 55–75 and 91–110. Each includes the preceding epoch’s final checkpoint and all 98 updates. The geometric analyses use the stored pairwise distances.
 
 ### ResNet-18 metrics
 
-The package includes step Gram matrices and 200-epoch logs. Table D.1 uses the final epoch’s mean batch loss and logged test accuracy. The saved vectors omit the batch-normalisation running statistics needed to reproduce the predictions exactly. See the [metric checks](README.md#table-d1-and-the-resnet-18-records).
+The package includes step Gram matrices and 200-epoch logs. Table D.1 summarises loops and drawdowns. The underlying file `work/paper/tables/paths.tex` also includes the final epoch’s mean batch loss and logged test accuracy. The saved vectors omit the batch-normalisation running statistics needed to reproduce the predictions exactly. See the [metric checks](README.md#table-d1-and-the-resnet-18-records).
 
 ### Prediction distances
 
@@ -86,7 +88,7 @@ python -B code/generation/train_cohort.py "$run"
 python -B code/generation/compact.py "$PH_WORK/cohort/$run.npy" "$PH_WORK/compact"
 ```
 
-Each row of the weight file gives the trainable parameters at the end of one epoch. The program saves metrics separately. For ResNet-18, the weight vectors omit batch normalisation running statistics, so they are insufficient to re-evaluate the original model exactly. Table D.1 uses the recorded test accuracies.
+Each row of the weight file gives the trainable parameters at the end of one epoch. The program saves metrics separately. For ResNet-18, the weight vectors omit batch normalisation running statistics, so they are insufficient to re-evaluate the original model exactly. The original run records in `work/paper/tables/paths.tex` use the logged test accuracies.
 
 This script implements the training recipes for new runs. A matching seed does not guarantee the same minibatch order or augmentations as the archived runs. To reproduce the published results, use the supplied step Gram matrices and metric logs with `python -B reproduce.py`.
 
@@ -141,7 +143,7 @@ Use a separate extraction and supply paths to the raw histories. The commands be
 
 | Path | Contents |
 |---|---|
-| `Raw_trajectories/cohort` | 30 exploratory runs, including the 18 CNNs used in the optional CPU check of final test accuracy |
+| `Raw_trajectories/cohort` | 12 exploratory MLPs and 18 CNNs. The optional CPU check of final test accuracy uses the CNNs |
 | `Raw_trajectories/resnet20` | Three AdamW ResNet-20 runs |
 | `Raw_trajectories/pilot` | Pilot records |
 | `Raw_trajectories/new_cnn` | Five plain-SGD CNNs in cohort 1 |

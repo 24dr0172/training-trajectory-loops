@@ -2,11 +2,11 @@
 
 Shivam Singh, Annesha Sen and S. P. Tiwari
 
-A loop in a training plot guarantees a return in the plot. To check whether the weights returned during the same steps, this package measures the distance between the segment endpoints in the directions discarded by projection.
+Persistent homology gives a lower bound on how far the plotted path returns towards an earlier point, whatever the checkpoint order. The scripts check when the weights must also have returned over the same steps. They compare loop-selected segments with alternatives that use the recorded order.
 
-**[Download the research ZIP](https://github.com/24dr0172/training-trajectory-loops/releases/download/v1.2.0/trajectory_returns.zip)** · [SHA-256 checksum](https://github.com/24dr0172/training-trajectory-loops/releases/download/v1.2.0/trajectory_returns.zip.sha256) · [Reproduction guide](src/README.md) · [Study records](src/GUIDE.md)
+**[Download the v1.3.0 research ZIP](https://github.com/24dr0172/training-trajectory-loops/releases/download/v1.3.0/trajectory_returns.zip)** · [SHA-256 checksum](https://github.com/24dr0172/training-trajectory-loops/releases/download/v1.3.0/trajectory_returns.zip.sha256) · [Reproduction guide](src/README.md) · [Study records](src/GUIDE.md)
 
-Use the research ZIP for reproduction. It contains the Python code, numerical inputs, training logs, reference results and study protocols. GitHub’s automatic source archives omit the numerical inputs.
+The research ZIP includes all analysis scripts, numerical inputs, training logs, reference measurements and study protocols. GitHub’s automatic source archives omit the numerical inputs. The [v1.2.0 release](https://github.com/24dr0172/training-trajectory-loops/releases/tag/v1.2.0) remains available for the earlier analysis.
 
 ## Verify and run
 
@@ -22,27 +22,27 @@ python -m pip install --only-binary=:all: -r requirements.txt
 python -B reproduce.py --paper-only
 ```
 
-The command verifies the input manifest, recomputes 1,399 plots and checks 45,176 qualifying segments. It evaluates the two recorded periods, the comparisons with random segments of the same lengths, the component counts and the control at learning rate 0.10. Supporting study summaries use saved reference data. To replay those studies as well, run `python -B reproduce.py`. Both commands use a CPU and require no model training, image datasets or LaTeX.
+The command checks the inputs and reproduces the manuscript comparisons on a CPU. It requires no model training, image datasets, LaTeX or separate supplement. It uses stored summaries for some supporting studies. To recompute those studies as well, run `python -B reproduce.py`.
 
-For an independent archive check, save [verify.py](checks/verify.py) next to both downloads and run `python3 -B verify.py`. This checks the ZIP, every manifest entry and eight study checksum lists, including the pre-training records.
-
-Run `python -B analysis/update_directions.py` to check all 410 matched epoch records in Section 5.3 and Appendix C.4. The script reads the stored distances and compares the results with `analysis/update_directions.csv`.
-
-Run `python -B step_size/verify.py` to compare plain SGD at learning rate 0.10 with both matched conditions (Sections 5.2, 5.3 and 5.5). It also applies the residual and peak tests to every retained loop (Appendix D).
-
-Run `python -B analysis/time_scale.py` to keep every 2nd, 5th, 10th or 20th state of each matched epoch and count the weight returns that remain (Appendix C.5). It also averages the cosine between the weight changes of consecutive epochs in the 18 SGD classifiers at learning rate 0.01. All three scripts are part of `--paper-only`.
+For an independent archive check, save [verify.py](checks/verify.py) beside the two downloads and run `python3 -B verify.py`. It checks the research ZIP, all 887 files in its manifest and eight study checksum lists. The [repository checksum](checks/trajectory_returns.zip.sha256) is identical to the release attachment.
 
 ## Find the results
 
-| Output | Location |
-|---|---|
-| Figures 1–4 and A.1, in PDF and PNG | `work/paper/figures/` |
-| Tables 1, 2, D.1–D.5, D.7–D.9, E.1, F.5 and F.6, with 104 data rows | `work/paper/tables/` |
-| Rows of Table C.2 | `work/paper/measurements/time_scale_rows.txt` |
-| Rows of Tables D.6 and F.4 | `work/step_size/` |
-| Residual and peak tests by plot | `work/paper/residual_threshold.csv` |
-| Qualifying segments, matched epochs, counts by segment length and component analysis | `work/paper/measurements/` |
+The paths below start in `work/paper/`. See the [complete table map](src/README.md#figures-and-table-rows) and [comparison guide](src/comparisons/README.md) for the remaining outputs and field definitions.
 
-The matched PC2–PC3 comparison is retrospective. The same five seed pairs contribute 105 epochs per condition in epochs 55–75 and 100 in epochs 91–110. The control at learning rate 0.10 uses the same seeds and epochs. It was planned after those two conditions had been analysed and before its own training. The check on the time between recorded states is exploratory. The [guide](src/README.md) identifies the files behind each figure and table and distinguishes the planned comparisons from the retrospective ones.
+| Manuscript item | Generated file | What it measures |
+|---|---|---|
+| Table 1 | `tables/matched.tex` | Guarantees and returns relative to marked checkpoints in all three training conditions |
+| Table 2 | `tables/selections.tex` | Peak tests on loop-selected, ranked, two-update and exhaustive segments |
+| Table 3 | `tables/planes.tex` | Whether the weights reach each plane’s bound |
+| Table 4 | `tables/cycles.tex` | Endpoint tests, the cycle guarantee and weight persistence on the same vertices |
+| Figures 1–4 and A.1 | `figures/` | PDF and PNG versions, including Figure 2 with the marked checkpoints |
+| Tables D.1 and D.2 | `tables/paths_summary.tex`, `tables/rates_summary.tex` | Summaries of 45 runs and 17 sampling records |
+| Plot and segment measurements | `residual_threshold.csv`, `measurements/` | 1,399 plots and 45,176 qualifying segments |
+| Checkpoint and cycle comparisons | `plot_results.csv` | 820 CNN epochs in three projections and five game runs |
 
-Table D.1 uses the training logs for all 12 ResNet-18 runs. The saved weights omit the batch normalisation statistics needed to recompute test accuracy. See [model evaluation and training](src/TRAINING.md) for details.
+## Study design and retained records
+
+The matched PC2–PC3 comparison is retrospective. Five seed pairs contribute 105 epochs per condition in epochs 55–75 and 100 in epochs 91–110. The higher-rate control was planned after those two conditions had been analysed and before its own training. The comparison of segment selection rules and the cycle analysis are exploratory.
+
+The package includes training logs and step Gram matrices for all 12 ResNet-18 runs. These matrices recover distances between epoch ends. We retained weights separately at epochs 1, 50, 100, 150 and 200. They lack the batch-normalisation statistics needed to reproduce the original predictions. See the [training guide](src/TRAINING.md#requesting-weights) for the full retention statement.

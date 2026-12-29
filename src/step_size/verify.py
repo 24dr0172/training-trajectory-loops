@@ -1,7 +1,7 @@
 """Recompute the control at learning rate 0.10 and its comparisons from the stored distances.
 
 Checks the plan, the analysis code, the matched seeds, every reference row in expected/ and the
-numbers quoted in Sections 5.2, 5.3 and 5.5, Appendices C.4 and D and Tables 1, D.6, F.1 and F.4.
+numbers quoted in Sections 5.2, 5.3 and 5.5, Appendices C.4 and D and Tables 1, D.5, F.1 and F.4.
 usage: python -B step_size/verify.py [output directory]     (default: work/step_size)
        python -B step_size/verify.py --write-reference      (rewrites the exploratory rows in expected/)
 """
@@ -274,7 +274,7 @@ def quoted(planned,explored,out):
         r = [x for x in P['plain_0.10'] if x['seed']==s]
         control.append([str(s),f"{r[0]['final_accuracy']:.2f}",str(count(r,'weight_max')),pct(np.median(col(r,'weight_max'))),str(count(r,'bars_12')),str(count(r,'q_max_12')),
                         str(count(r,'bars_23')),pct(np.median(col(r,'bound_23'))),str(count(r,'q_max_23')),str(count(r,'residual_95'))])
-    check('Table D.6',control,[
+    check('Table D.5',control,[
         ['221401','82.38','41','15.19','8','0','41','88.94','26','10'],['221402','83.01','41','12.38','4','0','41','88.72','25','5'],
         ['221403','82.27','41','12.40','10','1','41','88.91','21','5'],['221404','82.77','41','12.81','2','1','41','89.33','30','6'],
         ['221405','82.56','41','16.11','10','1','41','89.21','28','5']])

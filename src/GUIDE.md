@@ -12,13 +12,14 @@ The six design records document the information available when each study was pl
 | `momentum/expected/` | `original` means plain-SGD cohort 1. `plain` means plain-SGD cohort 2. `cos90` means momentum 0.90 with cosine decay, matched to cohort 2. |
 | `step_size/` | `plain10` in the training records and `plain_0.10` in the results mean plain SGD at learning rate 0.10. `plain_0.01` means plain-SGD cohort 2 and `momentum_0.01` means the matched momentum runs. |
 | `window_checks/` | Window, prediction and drawdown checks. In the segment checks, `original` and `followup` mean cohorts 1 and 2 respectively. |
+| `comparisons/plot_results.csv` | The [field guide](comparisons/README.md) covers the marked checkpoints, cycle guarantees and weight persistence. The four CNN groups each have 205 epochs. |
 | `expected/` within a study | Saved reference values for comparisons with generated outputs. |
 
 ## Read the window counts
 
-Choose the bar with the largest lower bound, breaking ties by smaller birth. The lower bound is one minus birth divided by death. For positive births this selects the largest death-to-birth ratio. An empty diagram gives a bound of zero and no qualifying set. Only interpret Q and its maximum when a bar exists.
+Choose the retained bar with the largest lower bound, breaking ties by smaller birth. The paper retains bounds above 0.000001 and also requires death minus birth above 0.000000001 for the control and the new comparisons. The lower bound is one minus birth divided by death. For positive births this selects the largest death-to-birth ratio. When no bar is retained, the bound is zero and there is no qualifying segment. For a retained bar, Q contains the segments whose plotted endpoint distance is at most the birth distance and whose plotted peak reaches at least the death distance.
 
-G is the projected lower bound minus the maximum drawdown in weight space. H is the projected maximum minus the same maximum in weight space. Each maximum ranges over the whole window. The tolerance is 0.000001 in fractional units (0.0001 percentage points). Since G ≤ H, a shortfall missed when comparing maxima also meets the recorded condition that both gaps are at most the tolerance.
+A shortfall occurs when no segment in Q reaches the projected bound in weight space within tolerance. G is the projected lower bound minus the maximum drawdown in weight space. H is the projected maximum minus the same maximum in weight space. Each maximum ranges over the whole window. The tolerance is 0.000001 in fractional units (0.0001 percentage points). Since G ≤ H, a shortfall missed when comparing maxima also meets the recorded condition that both gaps are at most the tolerance.
 
 | Field | Meaning |
 |---|---|
@@ -28,7 +29,7 @@ G is the projected lower bound minus the maximum drawdown in weight space. H is 
 | `miss_peak1` | Also restrict each maximum to peaks of at least 1% of the diameter in its own space. |
 | `component`, `cycle`, `reverse` | Shortfalls after restricting qualifying edges to the connected component containing the birth edge or to a representative cycle under either tie order. |
 
-The four window controls use the observed step lengths. Independent directions give the first control. The second uses the mean cosine between consecutive updates as a correlation parameter. The third also reduces the dimension using the effective rank of the update Gram matrix. The fourth shuffles the observed updates. Each window has 20 replicates per control.
+Each recorded CNN epoch spans 98 updates. The 99 states start with the preceding epoch’s final checkpoint. The four window controls use the observed step lengths. Independent directions give the first control. The second uses the mean cosine between consecutive updates as a correlation parameter. The third also reduces the dimension using the effective rank of the update Gram matrix. The fourth shuffles the observed updates. Each window has 20 replicates per control.
 
 ## Six design records
 
@@ -62,13 +63,15 @@ In the study report, “full” can denote weight space. “In common” counts 
 
 The [matched plan](momentum/protocol.md) was recorded after analysing the plain-SGD cohorts and distance cutoffs. Seeds 221401–221405 use the initialisation, minibatches and augmentation of cohort 2. Momentum is 0.90. The primary outcome counts missed shortfalls per seed on the same 41 windows. Coverage counts windows with a bar. The death cutoff, explained variance, component and cycle analyses are secondary.
 
-The planned comparison uses the leading PCA plane. The PC2–PC3 comparison in Section 5.2 is retrospective. So are the update directions and the paths with perpendicular updates in Appendix C.4. The checks on the time between recorded states in Appendix C.5 are exploratory. Tables 1, D.7 and D.8 use the same five pairs of seeds and the same epochs. The 205 epochs per condition comprise 105 observations from epochs 55–75 and 100 from epochs 91–110. Table 2 compares the same 341 epochs with loops in both planes across the ten plain runs. This pooled comparison is exploratory. Table D.9 summarises the nine settings used in Figure 4.
+The planned comparison uses the leading PCA plane. The PC2–PC3 comparison in Section 5.2 is retrospective. So are the update directions and the paths with perpendicular updates in Appendix C.4. The checks on the time between recorded states in Appendix C.5 are exploratory. The two matched rows of Table 1 and Tables D.4, D.6 and D.7 use the same five pairs of seeds and the same epochs. The 205 epochs per condition comprise 105 observations from epochs 55–75 and 100 from epochs 91–110.
+
+Table 2 compares four ways to select segments for the peak test in the 205 matched plain-SGD epochs. Table 3 compares the 341 epochs with loops in both planes across the ten plain runs at learning rate 0.01. Table 4 checks the cycle bound and persistence on the weights of the same vertices at 95% explained variance. These segment, pooled and cycle comparisons and the checks against marked checkpoints are exploratory. Table D.8 summarises the nine settings used in Figure 4.
 
 ### Plain SGD at the matched step size
 
-The [plan](step_size/protocol.md) was recorded after analysing the plain and momentum runs and before this training. At learning rate 0.01, momentum 0.90 has an effective step size of 0.10. The control therefore trains plain SGD at rate 0.10 with seeds 221401–221405 and the initialisation, minibatches and augmentation of the other two conditions. The primary outcomes are the epochs per seed with a weight return, out of 41, and the PC1–PC2 loops in epochs without one. The plan states in advance that returns survive the change of step size if every seed has at least 37 such epochs. PC2–PC3, the residual and peak tests, the 95% variance rule and the update cosines are secondary outcomes.
+The [plan](step_size/protocol.md) was recorded after analysing the plain and momentum runs and before this training. At learning rate 0.01, momentum 0.90 has a nominal effective step size of 0.10. The control therefore trains plain SGD at rate 0.10 with seeds 221401–221405 and the initialisation, minibatches and augmentation of the other two conditions. The primary outcomes are the epochs per seed with a weight return, out of 41, and the PC1–PC2 loops in epochs without one. The plan states in advance that returns survive the change of step size if every seed has at least 37 such epochs. PC2–PC3, the residual and peak tests, the 95% variance rule and the update cosines are secondary outcomes. Table D.5 reports the five control runs.
 
-The checksums in `frozen.sha256` cover the plan and the training code. Those in `analysis.sha256` cover `analyse.py` and `summarise.py`, recorded during the first run and before any epoch used in the analysis. Both scripts read the raw histories. `verify.py` applies the same functions to the stored distances and checks every value quoted in the paper. The averaged updates, the comparison of loss returns, the 99% variance rule and the paths with perpendicular updates are exploratory. `panel_loss.npz` holds the loss on the fixed 2,000 test images after every update for the other two conditions.
+The checksums in `frozen.sha256` cover the plan and the training code. Those in `analysis.sha256` cover `analyse.py` and `summarise.py`, recorded during the first run and before any epoch used in the analysis. Both scripts read the raw histories. `step_size/verify.py` applies the same functions to the stored distances and checks the control measurements. The [comparison scripts](comparisons/README.md) check the additional analyses in Tables 1, 2 and 4. The averaged updates, the comparison of loss returns, the 99% variance rule and the paths with perpendicular updates are exploratory. `panel_loss.npz` holds the loss on the fixed 2,000 test images after every update for the other two conditions.
 
 ## Read the verification files
 

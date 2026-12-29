@@ -83,7 +83,7 @@ print(save([dict(seed=seed,**diff(f)) for seed,f in pa.groupby('run')],'matched_
 b=w[w.plane==P12].merge(w[w.plane==P23],on=['setting','run','epoch'],suffixes=('_12','_23'),validate='one_to_one')
 both=b[b.setting.isin([F,A]) & (b.bars_12>0) & (b.bars_23>0)]
 assert len(both)==341 and np.allclose(both.weight_max_12,both.weight_max_23)
-# Table 2 uses the same epochs. Each plane supplies its own target and segment set.
+# Table 3 uses the same epochs. Each plane supplies its own target and segment set.
 for view in ('12','23'):
     assert (both['reached_'+view]<=both['observed_anywhere_B_'+view]).all()
 rows=[]

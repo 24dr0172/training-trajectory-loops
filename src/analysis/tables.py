@@ -82,7 +82,7 @@ for p, label in (('cnn', 'CNNs, first five'), ('walk', 'Random walks'), ('quadra
     lines.append(' & '.join([label, f"{r['nonempty']} of {r['n']}", rng(r, 'bars', 0), rng(r, 'bound_pct', 2), rng(r, 'direct_pct', 2), rng(r, 'largest_death_over_step', 2), rng(r, 'peak_pct_diameter', 2)]))
 write('gauss.tex', lines)
 
-# Table D.1 shares the classifier performance and geometry export.
+# Run-level data used for the Table D.1 summary.
 with tempfile.TemporaryDirectory() as d:
     subprocess.run([sys.executable,'-B',str(ROOT/'code/export_tables.py'),
                     str(ROOT/'tables'), d, '--classifiers-only'],check=True)

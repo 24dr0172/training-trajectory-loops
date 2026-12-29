@@ -49,7 +49,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--paper-only", action="store_true",
-                      help="recompute the residual and peak tests, check saved comparisons, and build the paper figures and table rows")
+                      help="recompute the checkpoint, segment and cycle comparisons, then build and verify the paper figures and tables")
     mode.add_argument("--games-only", action="store_true", help="check five GAN runs and one bilinear example")
     mode.add_argument("--dense", action="store_true",
                         help="include full filtrations at each sampling rate for ResNet-20 and the nine densely sampled runs")
@@ -122,6 +122,19 @@ def main():
             analysis('tables',ROOT,data,folder/'tables')
             analysis('figures',ROOT,data,folder/'figures')
             analysis('matched',folder,metrics)
+
+            def comparison(name, *args):
+                print('Computing', name, flush=True)
+                script = ROOT / 'comparisons' / (name + '.py')
+                subprocess.run([sys.executable, '-B', str(script), *map(str, args)],
+                               env=env, check=True, cwd=ROOT)
+
+            tables, figures = folder / 'tables', folder / 'figures'
+            comparison('segment_checks', ROOT, '--tables', tables)
+            comparison('cycle_checks', ROOT, '--tables', tables, '--csv', folder / 'plot_results.csv')
+            compare(ROOT / 'comparisons/plot_results.csv', folder / 'plot_results.csv')
+            comparison('summaries', tables)
+            comparison('plot_matched', ROOT, figures / 'matched.pdf', '--png', figures / 'matched.png')
             subprocess.run([sys.executable,'-B',str(ROOT/'window_checks/check_outputs.py')],env=env,check=True,cwd=ROOT)
         if args.paper_only:
             paper()
