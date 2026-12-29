@@ -133,6 +133,6 @@ def review(root):
     assert len(known)==205 and len(windows)==175 and sum(r['shortfall'] for r in windows)==14
     save('window_audit.csv',windows)
     save('pair_audit.csv',details)
-    print('Checked geometry of',len(windows),'PC1-PC2 windows with',len(details),'qualifying pairs')
+    print('Checked geometry of',len(windows),'PC1-PC2 windows with',len(details),'qualifying segments')
 if __name__=='__main__':
     review(Path(__file__).resolve().parents[1])

@@ -23,7 +23,7 @@ def leading(D):
     g = st.persistence_intervals_in_dimension(1); g = g[g[:, 1] > g[:, 0]]
     return g[np.lexsort((g[:, 0], g[:, 0]/g[:, 1]))[0]]
 def transfer(job):
-    """Largest value of each bound over the qualifying pairs of the maximally persistent bar."""
+    """Largest value of each bound over the qualifying segments of the maximally persistent bar."""
     D, axes = job; E = pc(D, axes); I = np.triu_indices(len(D), 1)
     AE = peaks(E)[I]; e, w = E[I], D[I]
     if not (e < AE).any(): return None

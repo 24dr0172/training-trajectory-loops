@@ -1,4 +1,4 @@
-# Endpoint, segment and cycle comparisons
+# Endpoint test, segment comparisons and cycle bound in v1.5.0
 
 Both `python -B reproduce.py --paper-only` and `python -B reproduce.py` run these checks. They use recorded classifier distances and game parameters. The release includes the scripts and reference values. No separate analysis download, training, GPU, image datasets or manuscript files are required.
 
@@ -6,7 +6,7 @@ Both `python -B reproduce.py --paper-only` and `python -B reproduce.py` run thes
 
 Activate the Python 3.12 environment described in the [setup instructions](../README.md#set-up-on-linux-x86-64). Run the commands from the extracted `trajectory_returns/` directory, beside `reproduce.py`. Use Python without optimisation so assertions remain enabled.
 
-For just the endpoint test, the multiple-mark comparison and the two-update baseline, run
+For just the endpoint test, the comparison with two or more marked checkpoints and the two-update baseline, run
 
 ```bash
 python -B comparisons/endpoint_checks.py .
@@ -26,7 +26,7 @@ python -B comparisons/paper_rows.py work/comparisons
 python -B comparisons/plot_matched.py . work/comparisons/matched.pdf --png work/comparisons/matched.png
 ```
 
-The two CSVs supply the rows for Tables 1, 2, 3 and D.1 in `tables/returns.tex`, `tables/paired.tex`, `tables/projection.tex` and `tables/by_seed.tex`. The segment checks generate Table D.2 in `tables/selections.tex`. The files `tables/matched.tex` and `tables/cycles.tex` give additional comparisons. Figure 2 shows the two peaks and shaded marks in the matched pair. PDF bytes and floating-point values can vary slightly across systems.
+The two CSVs supply the rows for Tables 1, 2, 3 and D.1 in `tables/returns.tex`, `tables/paired.tex`, `tables/projection.tex` and `tables/by_seed.tex`. The segment checks generate Table D.2 in `tables/selections.tex`. The files `tables/matched.tex` and `tables/cycles.tex` give additional comparisons. Figure 2 shows the two peaks and shaded marked checkpoints in the matched pair. PDF bytes and floating-point values can vary slightly across systems.
 
 After a paper workflow, these commands regenerate the four tables from the CSVs in `work/paper/` and the diagnostic summaries of the 45 whole runs and 17 sampling records. The final command checks all generated table and figure files in the [output guide](../README.md#figures-and-table-rows).
 
@@ -42,7 +42,7 @@ Each of the two CSVs contains the same 2,465 plots, keyed by `group, seed, epoch
 
 - `plain 0.01`, `momentum` and `plain 0.10` identify the matched plain runs, matched momentum runs and higher-rate controls. The `first five` are an earlier cohort of plain runs.
 - The projections labelled `12`, `23` and `95` use PC1–PC2, PC2–PC3 and enough leading components to explain at least 95% of the variance, respectively. Each has its own strongest loop and set of qualifying segments Q.
-- A qualifying segment starts at i, goes at least the death distance d away in the plot and ends at k within the birth distance b. Mark every intervening checkpoint at plotted distance at least d from i. A plot counts once per outcome when any qualifying segment passes. Successful segments can differ between outcomes.
+- A qualifying segment starts at i, goes at least the death distance d away in the plot and ends at k within the birth distance b. A marked checkpoint is an intervening checkpoint at plotted distance at least d from i. A plot counts once per outcome when any qualifying segment passes. Successful segments can differ between outcomes.
 
 ## Reading observations.csv
 
@@ -50,55 +50,55 @@ The `loop` field identifies plots with a retained loop. Blank fields mean an out
 
 | Field | Criterion on a qualifying segment |
 |---|---|
-| `residual` | Theorem 2 using the two scales and the endpoint separation in the discarded directions |
+| `residual` | Residual test in Theorem 2 using the two scales and the endpoint separation in the discarded directions |
 | `death` | Weight distance between the endpoints below d, isolating the effect of the measured plotted distances |
-| `endpoint` | Weight distance between the endpoints below the smallest plotted distance at the marks |
-| `peak` | Weight distance between the endpoints below the largest plotted distance |
-| `ordinary` | Weight distance below its own peak on the segment |
-| `some` | Weight distance below its value at one or more marks |
-| `every` | Weight distance below its value at every mark |
+| `endpoint` | Weight distance between the endpoints below the smallest plotted distance from the start to a marked checkpoint |
+| `peak` | Weight distance between the endpoints below the plotted peak |
+| `ordinary` | Final weight distance below the weight peak on the segment |
+| `some` | Final weight distance below its value at one or more marked checkpoints |
+| `every` | Final weight distance below its value at every marked checkpoint |
 
-Every distance is measured from i. The first five data rows in [expected.txt](expected.txt) give the groups in Table 1. The control in PC2–PC3 has 130 epochs with a fall from the weights’ own peak and none with a fall relative to any mark.
+Every distance is measured from i. The first five data rows in [expected.txt](expected.txt) give the groups in Table 1. The control in PC2–PC3 has 130 epochs with a fall from the weight peak and none with a fall relative to any marked checkpoint.
 
-The fields `qualifying_segments`, `peak_segments`, `endpoint_segments`, `every_segments` and `peak_without_every` count segments. Overlapping segments can describe the same movement. In matched plain PC2–PC3 plots the endpoint and peak tests both certify 67 epochs. Of 3,219 segments that meet the measured comparison with every mark, 678 pass the endpoint test. The peak test certifies a return relative to the plotted maximiser on 1,016 segments. On 132 of those the comparison fails at another mark.
+The fields `qualifying_segments`, `peak_segments`, `endpoint_segments`, `every_segments` and `peak_without_every` count segments. Overlapping segments can describe the same movement. In matched plain PC2–PC3 plots the endpoint and peak tests both certify 67 epochs. Of 3,219 segments that meet the measured comparison with every marked checkpoint, 678 pass the endpoint test. The peak test certifies a return relative to the plotted peak on 1,016 segments. On 132 of those the comparison fails at another marked checkpoint.
 
-The fractions `best_endpoint` and `best_every` are the largest endpoint guarantee and measured fall relative to every mark in a plot. The median best endpoint guarantee of 45.04% uses only the 67 certified epochs. The `example` field identifies the first certificate with multiple marks in seed, epoch, start and end order (Section 5.3). The `maxima_example` field gives the unique qualifying segment and both unrestricted maxima for the example in Appendix F.1. Calculations use unrounded distances.
+The fractions `best_endpoint` and `best_every` are the largest bound from the endpoint test and measured fall relative to every marked checkpoint in a plot. The median best bound from the endpoint test of 45.04% uses only the 67 certified epochs. The `example` field identifies the first segment with multiple marked checkpoints that passed the endpoint test in seed, epoch, start and end order (Section 5.3). The `maxima_example` field gives the unique qualifying segment and both unrestricted maxima for the [original comparison](../README.md#original-questions-and-outcomes). Calculations use unrounded distances.
 
 ## Pairing, periods and duration
 
-Table 2 pairs matched plain epochs by seed and epoch. Among the 166 epochs with loops in both planes, 142 have at least one qualifying segment with two or more marks in each plane (`eligible_multiple`). Keeping these epochs fixed, the counts in PC1–PC2 and PC2–PC3 change from 134 and 55 with all qualifying segments to 47 and 51 when the successful segment must have at least two marks (`every_multiple`). The 22 successes in both planes can involve different segments and marks.
+Table 2 pairs matched plain epochs by seed and epoch. Among the 166 epochs with loops in both planes, 142 have at least one qualifying segment with two or more marked checkpoints in each plane (`eligible_multiple`). Keeping these epochs fixed, the counts in PC1–PC2 and PC2–PC3 change from 134 and 55 with all qualifying segments to 47 and 51 when the successful segment must have at least two marked checkpoints (`every_multiple`). The 22 successes in both planes can involve different segments and marked checkpoints.
 
 | Period | Eligible epochs | PC1–PC2 | PC2–PC3 | Both |
 |---|---:|---:|---:|---:|
 | 55–75 | 70 | 29 | 45 | 21 |
 | 91–110 | 72 | 18 | 6 | 1 |
 
-The period comparison is exploratory. Appendix D.1 returns to all 205 matched plain PC2–PC3 epochs. Without a minimum of two marks, 63 of 105 early epochs and 10 of 100 late epochs met the measured criterion. The endpoint test certified 58 and 9, respectively. Table D.1 reports the totals by seed. The endpoint test certified 67 of 73 measured cases overall and 33 of 69 on segments with at least two marks (`endpoint_multiple`).
+The period comparison is exploratory. Appendix D.1 returns to all 205 matched plain PC2–PC3 epochs. Without a minimum of two marked checkpoints, 63 of 105 early epochs and 10 of 100 late epochs met the measured criterion. The endpoint test certified 58 and 9, respectively. Table D.1 reports the totals by seed. The endpoint test certified 67 of 73 measured cases overall and 33 of 69 on segments with at least two marked checkpoints (`endpoint_multiple`).
 
-The duration restriction is separate. The field `best_every_three` takes the maximum measured fall relative to every mark over qualifying segments spanning at least three updates, assigning zero if none qualifies. All 73 measured cases still exceeded 1% under this restriction. Such a segment can have a single mark.
+The duration restriction is separate. The field `best_every_three` takes the maximum measured fall relative to every marked checkpoint over qualifying segments spanning at least three updates, assigning zero if none qualifies. All 73 measured cases still exceeded 1% under this restriction. Such a segment can have a single marked checkpoint.
 
 ## Segment checks
 
-The field `endpoint_two` restricts the endpoint test to qualifying segments spanning two updates. Each has one intervening checkpoint. The peak comparison in Appendix D.2 also considers segments outside Q. For every matched plain PC2–PC3 epoch, the largest peak guarantee over 97 two-update segments matched the largest over all 4,851 segments. The fields `peak_two` and `peak_all` are the unrounded maxima after replacing inconclusive guarantees with zero. The fields `positive_two` and `positive_all` count certified segments.
+The field `endpoint_two` restricts the endpoint test to qualifying segments spanning two updates. Each has one intervening checkpoint. The peak comparison in Appendix D.2 also considers segments outside Q. For every matched plain PC2–PC3 epoch, the largest weight drawdown bound from the peak test over 97 two-update segments matched the largest over all 4,851 segments. The fields `peak_two` and `peak_all` are the unrounded maxima after replacing inconclusive guarantees with zero. The fields `positive_two` and `positive_all` count certified segments.
 
-Table D.2 also checks Q and the same number of segments ranked by plotted drawdown. The separate random comparison in Appendix D.2 matches segment lengths and counts falls from the weights’ own peak. It does not test a return relative to every mark. The scripts retain checks on longer segments, cutoffs, component restrictions and alternative cycle representatives as supporting diagnostics.
+Table D.2 also checks Q and the same number of segments ranked by plotted drawdown. The separate random comparison in Appendix D.2 matches segment lengths and counts falls from the weight peak. It does not test a return relative to every marked checkpoint. The scripts retain checks on longer segments, cutoffs, component restrictions and alternative cycle representatives as supporting diagnostics.
 
-## What the cycle check measures
+## What the cycle bound measures
 
-The file `plot_results.csv` reports fractional magnitudes for `ordinary`, `some`, `every`, `residual` and `peak_test`. Its `at_peak` field measures the fall relative to the first plotted maximiser. Empty `b` and `d` fields mean no retained loop. The field `pairs` counts qualifying segments.
+The file `plot_results.csv` reports fractional magnitudes for `ordinary`, `some`, `every`, `residual` and `peak_test`. Its `at_peak` field measures the fall relative to the first checkpoint at the plotted peak. Empty `b` and `d` fields mean no retained loop. The field `pairs` counts qualifying segments.
 
 - For the game, `uniform_residual` uses the largest residual to give a common guarantee on every qualifying segment. The fields `worst_every` and `worst_ordinary` give the smallest measured falls across segments per run.
-- Proposition 1 gives `gamma`. The script checks cycle selection, the bound on all eligible triples and a witness in training order. The bound covers marks on the cycle in every order. The field `subset_PH` uses weight persistence on the same vertices and can identify a different excursion. The script also checks weight persistence on all checkpoints at the 95% setting where a projected loop exists.
-- In Table 3 the numbers in parentheses are per-epoch medians of `pairs` for the three tests in training order, `queries` for the cycle bound and `subset_pairs` for weight persistence on the cycle vertices. They count distinct weight distances after projection, excluding validation. They do not measure runtime.
-- The field `cycle_from_release` in `observations.csv` copies each relevant `gamma` after checking it against a fresh computation. Median cycle guarantees at 95% explained variance use all 205 epochs in each group, including zeros. They are 6.38% for the control and 17.21% for matched plain SGD.
-- Additional fields ending in `_reuse` use known weight distances as lower bounds for peaks with the same start. They concern ordinary returns.
+- The field `gamma` gives the cycle bound in Proposition 1. The script checks cycle selection, the bound on all eligible triples and a witness in training order. The bound covers marked checkpoints on the cycle in every order. The field `subset_PH` uses persistence on weight distances on the same vertices and can identify a different qualifying segment. The script also checks persistence on weight distances on all checkpoints at the 95% setting where a projected loop exists.
+- In Table 3 the numbers in parentheses are per-epoch medians of `pairs` for the three tests in training order, `queries` for the cycle bound and `subset_pairs` for persistence on weight distances on the cycle vertices. They count distinct weight distances after projection. They exclude the full matrix used to fit PCA and all validation queries. The counts do not measure runtime.
+- The field `cycle_from_release` in `observations.csv` copies each relevant `gamma` after checking it against a fresh computation. Median cycle bounds at 95% explained variance use all 205 epochs in each group, including zeros. They are 6.38% for the control and 17.21% for matched plain SGD.
+- Additional fields ending in `_reuse` use known weight distances as lower bounds for peaks with the same start. They concern falls from the weight peak.
 
 ## Matching the control segments across projections
 
-For Section 5.5, `cycle_checks.py` compares tuples of seed, epoch, start and end. None of the 1,267 qualifying PC2–PC3 segments in the control had the same tuple as any of the 324 qualifying segments at 95% explained variance. The check uses individual segments before aggregating by plot. All 168 control epochs with a positive cycle guarantee in the 95% projection were among the 170 certified by weight persistence on the same vertices. Both comparisons are exploratory.
+For Section 5.5, `cycle_checks.py` compares tuples of seed, epoch, start and end. None of the 1,267 qualifying PC2–PC3 segments in the control had the same tuple as any of the 324 qualifying segments at 95% explained variance. The check uses individual segments before aggregating by plot. All 168 control epochs with a positive cycle bound in the 95% projection were among the 170 certified by persistence on weight distances on the same vertices. Both comparisons are exploratory.
 
 ## Residual ratios and the classifier count
 
-The field `residual_ratio` in `observations.csv` divides the smallest residual in Q by √(d² − b²) for the strongest retained loop. A ratio below one guarantees a positive return. The ratios in Section 5.4 range from 1.32 to 6.22 for matched plain SGD and 2.71 to 3.28 with momentum in PC2–PC3, and from 0.04 to 0.33 in the game’s PC1–PC2 plots.
+The field `residual_ratio` in `observations.csv` divides the smallest residual in Q by √(d² − b²) for the strongest retained loop. A ratio below one certifies a weight return relative to every marked checkpoint on a qualifying segment. The ratios in Section 5.4 range from 1.32 to 6.22 for matched plain SGD and 2.71 to 3.28 with momentum in PC2–PC3, and from 0.04 to 0.33 in the game’s PC1–PC2 plots.
 
-The endpoint script counts all retained planar classifier loops using the 1,394 non-game rows of [residual_threshold.csv](../analysis/residual_threshold.csv) and the two planar views of 205 [control epochs](../step_size/expected/plain_0.10.csv). These include whole runs and single epochs. Of 1,804 plots, 1,283 contained 5,824 retained loops. The paper workflows rerun `analysis/recalculate.py` and `step_size/verify.py` to test each loop on its own qualifying segments.
+The endpoint script counts all retained planar classifier loops using the 1,394 non-game rows of [residual_threshold.csv](../analysis/residual_threshold.csv) and the two planar views of 205 control epochs in `step_size/expected/plain_0.10.csv` in the research ZIP. These include whole runs and single epochs. Of 1,804 plots, 1,283 contained 5,824 retained loops. The paper workflows rerun `analysis/recalculate.py` and `step_size/verify.py` to test each loop on its own qualifying segments.

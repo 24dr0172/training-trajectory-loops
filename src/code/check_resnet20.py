@@ -1,4 +1,4 @@
-"""Recompute Vietoris–Rips persistence without edge collapse. Recover PCA coordinates from distances and compare both planes, diagrams, qualifying pairs and gap indicators with saved results."""
+"""Recompute Vietoris–Rips persistence without edge collapse. Recover PCA coordinates from distances and compare both planes, diagrams, qualifying segments and gap indicators with saved results."""
 import argparse
 
 import numpy as np

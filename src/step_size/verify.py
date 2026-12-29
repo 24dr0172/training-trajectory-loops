@@ -1,7 +1,7 @@
 """Recompute the control at learning rate 0.10 and its comparisons from the stored distances.
 
 Checks the plan, the analysis code, the matched seeds, every reference row in expected/ and the
-numbers quoted in Sections 5.2, 5.3 and 5.5, Appendices C.4 and D and Tables 1, D.5, F.1 and F.4.
+results in Section 5, Tables 1 and 3, Appendix D and the original comparisons in README.md.
 usage: python -B step_size/verify.py [output directory]     (default: work/step_size)
        python -B step_size/verify.py --write-reference      (rewrites the exploratory rows in expected/)
 """
@@ -285,7 +285,7 @@ def quoted(planned,explored,out):
             m = col(X[name],f'components_{share}').astype(int)
             larger.append([name,str(share),f'{m.min()}--{m.max()}',str(count(X[name],f'loop_{share}',0)),str(count(X[name],f'guarantee_{share}')),
                            pct(np.median(col(X[name],f'guarantee_{share}')))])
-    check('Larger learning rate',larger,[
+    check('Leading components at 95% and 99% explained variance',larger,[
         ['first five','95','18--22','205','204','14.24'],['first five','99','42--51','205','205','18.00'],
         ['plain_0.01','95','18--23','205','204','12.50'],['plain_0.01','99','41--52','205','205','17.59'],
         ['plain_0.10','95','25--29','205','31','0.00'],['plain_0.10','99','62--65','173','145','5.77'],

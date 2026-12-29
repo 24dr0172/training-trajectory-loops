@@ -1,4 +1,4 @@
-"""Check epoch segments and constant-rate runs in Sections 5.5 and 5.6 and Appendices D and F.
+"""Check epoch segments and constant-rate runs for Section 5, Appendix D and the comparison in README.md.
 Uses the same PCA plane and ordering conventions as check_windows.py.
 Run from the package root with python -B window_checks/segment_checks.py.
 """
@@ -74,7 +74,7 @@ def windows():
                     assert len(pairs)==1 and pairs[0][:2]==(1,4) and pairs[0][-1]==0
                     values=[item[k] for k in ['view_max','weight_at_projected','weight_max','B']]
                     assert [f'{100*x:.2f}' for x in values]==['44.91','26.87','57.43','17.17']
-                    print('Seed 221402 epoch 58, qualifying pair i,j, peaks and drawdowns (plot, weights)',pairs[0])
+                    print('Seed 221402 epoch 58, qualifying segment i,j, peaks and drawdowns (plot, weights)',pairs[0])
     write('windows.csv',rows)
     for group,expected,overlap in [('original',(175,14,3,174,86,0),(13,5,14,5)),
                                     ('followup',(166,10,1,166,83,0),(5,3,10,4))]:

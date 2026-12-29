@@ -23,7 +23,7 @@ def line(items):
     return ' & '.join(map(str,items)) + ' \\\\'+'\n'
 
 def table():
-    # Each outcome in Table 1 counts an epoch at most once.
+    # Each outcome in this supporting export counts an epoch at most once.
     body=''
     for arm,label in [('plain','Plain SGD'),('momentum','SGD with momentum 0.90')]:
         assert epochs['bars_'+arm].gt(0).all()

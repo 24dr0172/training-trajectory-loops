@@ -347,15 +347,15 @@
   "paired": [
     [
       "Loop in both planes",
-      "All qualifying",
+      "At least one",
       "166",
       "157",
       "66",
       "65"
     ],
     [
-      "At least two marks possible in both",
-      "All qualifying",
+      "Two or more possible in both",
+      "At least one",
       "142",
       "134",
       "55",
@@ -363,7 +363,7 @@
     ],
     [
       "Same epochs",
-      "At least two marks",
+      "At least two",
       "142",
       "47",
       "51",
@@ -371,7 +371,7 @@
     ],
     [
       "\\quad Epochs 55--75",
-      "At least two marks",
+      "At least two",
       "70",
       "29",
       "45",
@@ -379,7 +379,7 @@
     ],
     [
       "\\quad Epochs 91--110",
-      "At least two marks",
+      "At least two",
       "72",
       "18",
       "6",

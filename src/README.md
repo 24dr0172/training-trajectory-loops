@@ -1,8 +1,10 @@
 # Persistent Homology Bounds on Returns in Projected Neural Network Training Trajectories
 
-**Research package v1.4.0.** Extract `trajectory_returns.zip` into an empty directory and open `trajectory_returns/`. The CPU analysis uses saved checkpoint distances, inner products, game paths and training measurements. It requires no model training, GPU, image datasets or LaTeX.
+**Research package v1.5.0.** Extract `trajectory_returns.zip` into an empty directory and open `trajectory_returns/`. The CPU analysis uses saved checkpoint distances, inner products, game paths and training measurements. It requires no model training, GPU, image datasets or LaTeX.
 
-The ZIP includes all [comparison scripts](comparisons/README.md). Both paper workflows reproduce the residual test in Theorem 2, the endpoint and peak tests in Remark 2, and the cycle guarantee in Proposition 1. They check the paired comparison across planes and training periods, the results by seed, and the two-update baseline. No separate analysis download is needed.
+The ZIP includes all [comparison scripts](comparisons/README.md). Both paper workflows reproduce the residual test in Theorem 2, the endpoint and peak tests in Remark 2, and the cycle bound in Proposition 1. They check the paired comparison across planes and training periods, the results by seed, and the two-update baseline. The [original questions and outcomes](#original-questions-and-outcomes) and [sensitivity checks](#sensitivity-of-the-original-comparison) below document the planned comparisons alongside the article’s exploratory analyses.
+
+Given the ordered PCA plot, the residual and endpoint tests each need one weight distance per qualifying segment, between its two ends. Passing either test certifies a weight return relative to every marked checkpoint on that segment. If a test is inconclusive, the weights may still have returned.
 
 ## Set up on Linux x86-64
 
@@ -32,30 +34,23 @@ The default numerical replay runs the supporting studies in sequence. Use `--par
 
 ## Figures and table rows
 
-Both paper workflows write the following files under `work/paper/`. Each figure comes in PDF and PNG. Run `python -B window_checks/check_outputs.py` after a paper run to check the table rows and figure files again.
+Both paper workflows write the generated files below under `work/paper/`. The authors typeset Table C.1 directly from the training and simulation records in the package root. Each figure comes in PDF and PNG. Run `python -B window_checks/check_outputs.py` after a paper run to check the table rows and figure files again.
 
-| Paper item | Generated file | Content |
+| Paper item | Generated file or source | Content |
 |---|---|---|
 | Figure 1 | `figures/projections.pdf` | Helix and ResNet-20 seed 19001 |
-| Figure 2 | `figures/matched.pdf` | Seed 221401 at epoch 100, with and without momentum, with marks and peak locations |
+| Figure 2 | `figures/matched.pdf` | Seed 221401 at epoch 100, with and without momentum, showing marked checkpoints and peak locations |
 | Figure A.1 | `figures/octagon.pdf` | Eight-point construction |
-| Table 1 | `tables/returns.tex` | Residual and endpoint tests alongside measured returns relative to every mark |
-| Table 2 | `tables/paired.tex` | Matched plain epochs compared across planes with one or several marks, including both training periods |
-| Table 3 | `tables/projection.tex` | Tests in training order and guarantees for every order at 95% explained variance |
-| Table C.2 | `measurements/time_scale_rows.txt` | Weight returns after subsampling each matched epoch |
-| Table D.1 | `tables/by_seed.tex` | Endpoint certificates and measured returns by seed, with and without the two-mark minimum |
+| Table 1 | `tables/returns.tex` | Residual and endpoint tests alongside measured returns relative to every marked checkpoint |
+| Table 2 | `tables/paired.tex` | Matched plain epochs compared across planes and periods, requiring at least one or at least two marked checkpoints |
+| Table 3 | `tables/projection.tex` | Tests in training order, the cycle bound and persistence on weight distances at 95% explained variance |
+| Table C.1 | [Run recipes](data/cohort/recipes.csv), [study protocols](GUIDE.md#six-design-records), [game code](code/minmax.py) and [training details](TRAINING.md) | Training and simulation settings, with no generated table file |
+| Table C.2 | `measurements/time_scale_rows.txt` | Weight returns anywhere in each subsampled epoch and median largest weight drawdowns |
+| Table D.1 | `tables/by_seed.tex` | Certified and measured returns by seed, first on all qualifying segments and then on those with at least two marked checkpoints |
 | Table D.2 | `tables/selections.tex` | Peak test on qualifying, ranked, two-update and all segments |
-| Table E.1 | `tables/games.tex` | Adversarial game guarantees, drawdowns and fit |
+| Table E.1 | `tables/games.tex` | Adversarial game bounds, drawdowns and fit error |
 
-Tables C.1, F.1 and F.2 are typeset directly in the article. The records below are relative to the package root. The [study guide](GUIDE.md) explains the six protocols, the timing of the analyses and the meaning of the original field names.
-
-| Comparison | Supporting records |
-|---|---|
-| Training settings in Table C.1 | [Training details](TRAINING.md), [run recipes](data/cohort/recipes.csv) and [protocols](GUIDE.md#six-design-records) |
-| Matched CNN and control outcomes in Table F.1 | `followup/window_outcomes.csv`, `momentum/expected/per_seed.csv`, `step_size/expected/plain_0.10.csv` |
-| Whole runs and controls in Table F.1 | `tables/resnet20.csv`, `followup/epoch_ends.csv`, `tables/seed_outcomes.csv`, `tables/noise_summary.csv` |
-| Checkpoint selection in Table F.2 | `window_checks/expected/boundary_summary.csv`, `followup/window_sensitivity.csv` |
-| Segment restrictions and predictions in Appendix F.2 | `momentum/expected/per_seed.csv`, `window_checks/panel_rows.npz`, `followup/records/plain_*/input-*.npz` |
+Appendix A contains the eight-point example in Figure A.1 and the numerical checks in `analysis/theorem_checks.py`. Appendix B contains the proofs for qualifying edges and distinct qualifying segments. The [study guide](GUIDE.md) identifies each cohort and the six design records behind Table C.1. For the five rows of Table C.2, `analysis/time_scale.py` uses the same 205 epochs per condition at every sampling interval. The first checkpoint of each epoch is retained in all five rows. To regenerate only this sampling analysis, run `python -B analysis/time_scale.py work/paper/measurements` from the package root.
 
 ### Additional outputs
 
@@ -66,7 +61,7 @@ The verifier checks 142 rows across 22 files in `work/paper/tables/`, including 
 | `paths.tex`, `paths_summary.tex` | Records and summaries for the 45 classifiers sampled at epoch ends |
 | `rates.tex`, `cnn.tex`, `rates_summary.tex` | Twelve ResNet-20 and five CNN sampling records and their summaries |
 | `followup.tex`, `pairs.tex` | Constant-rate runs and matched CNN pairs |
-| `matched_returns.tex`, `matched.tex`, `cycles.tex` | Additional counts of ordinary returns, marked comparisons and cycle checks |
+| `matched_returns.tex`, `matched.tex`, `cycles.tex` | Additional counts of weight returns, comparisons with marked checkpoints and cycle bounds |
 | `planes.tex`, `seeds.tex`, `periods.tex`, `settings.tex` | Attainment of the plotted bound, grouped by plane, seed, period or experimental setting |
 | `dense.tex`, `gauss.tex` | Sampling rates and Gaussian controls |
 
@@ -74,17 +69,17 @@ The two extra PDF and PNG pairs in `work/paper/figures/` are diagnostics. `inter
 
 ## How to read the measurements
 
-A plot retains bars with relative drawdown bound above 0.000001. We select the largest bound, breaking ties by smaller birth distance. A segment qualifies when its final distance from the start is at most the birth distance after a peak at least as large as the death distance. We count returns and guarantees above 0.000001 in fractional units and count a bound as reached within that tolerance. For the control and the new comparisons, we also require death minus birth above 0.000000001 (Appendix C.2).
+A plot retains bars with a plotted drawdown bound above 0.000001. We select the largest bound, breaking ties by smaller birth distance. A segment qualifies when its final distance from the start is at most the birth distance after a peak at least as large as the death distance. We count returns and guarantees above 0.000001 in fractional units and count a bound as reached within that tolerance. For the control and the checkpoint and cycle comparisons, we also require death minus birth above 0.000000001 (Appendix C.2).
 
 The following output paths start in `work/paper/`. The files cover overlapping sets of plots. Match records by their keys before counting them.
 
 - `observations.csv` and `plot_results.csv` each cover the same 820 CNN epochs in three projections plus five game plots, giving 2,465 records per file. The [field guide](comparisons/README.md) distinguishes the binary indicators in the first file from the fractional guarantees and measured falls in the second. It also explains the weight distances counted in Table 3.
-- `residual_threshold.csv` covers 1,399 plots, including whole runs and the game. The [reference file](analysis/residual_threshold.csv) has the same keys and 17 numerical fields. For a plot without a retained loop, the residual and qualifying drawdowns are blank.
-- `ratio` is the smallest endpoint residual in Q divided by √(d² − b²), where b and d are the birth and death distances. A ratio below one guarantees a return. Here `below` and `peak_test` count qualifying segments passing the residual and peak tests. The endpoint test is in `observations.csv`.
+- `residual_threshold.csv` covers 1,399 plots, including whole runs and the game. The [reference file](analysis/residual_threshold.csv) has the same keys and 17 numerical fields. For a plot without a retained loop, the residual and the weight drawdowns on qualifying segments are blank.
+- `ratio` is the smallest endpoint residual in Q divided by √(d² − b²), where b and d are the birth and death distances. A ratio below one certifies a weight return relative to every marked checkpoint on at least one qualifying segment. Here `below` and `peak_test` count qualifying segments passing the residual and peak tests. The endpoint test is in `observations.csv`.
 - `q_max` is the largest weight drawdown among qualifying segments. The field `weight_max` covers all segments. A plot reaches the plotted bound on a qualifying segment if `q_max >= bound - 0.000001`.
 - `measurements/qualifying_segments.csv.gz` lists 45,176 qualifying segments. `measurements/matched_epochs.csv` pairs each seed and epoch across the two training conditions. `measurements/illustration.csv` contains the coordinates and distances for Figure 2.
 - `measurements/reference_by_length.csv.gz` gives possible starts, draws, returns and attainments by length. Appendix D.2 computes the probability of at least one fall from the weights’ own peak when sampling starts without replacement within each length. Sum the epoch probabilities to obtain the expected counts.
-- `measurements/both_planes.csv` pairs planes by group, seed and epoch for the diagnostic comparison of drawdowns with the plotted bound. For the comparison with every mark in Table 2, use `observations.csv`.
+- `measurements/both_planes.csv` pairs planes by group, seed and epoch for the diagnostic comparison of drawdowns with the plotted bound. For the comparison with every marked checkpoint in Table 2, use `observations.csv`.
 - `measurements/plots.csv` includes `any_certified` and `any_peak` for the residual and peak tests over all retained loops. For Section 5.4, exclude the five game plots and add the two planar views of the 205 higher-rate control epochs from `../step_size/epochs.csv`. Of 1,804 classifier plots, 1,283 contained 5,824 retained loops. Each loop was tested on its own qualifying segments.
 - `measurements/settings.csv` gives counts and ranges behind the threshold diagnostic.
 - `measurements/update_directions.csv` has one row for each matched epoch and condition. `mean_cosine` averages 97 cosines between consecutive updates. `bound` is the observed PC2–PC3 bound, and `perpendicular_bound` is the bound when the updates keep their lengths but are mutually perpendicular. `perpendicular_leading_bound` is zero when that path has no PC1–PC2 loop. The two length fields count the updates spanned by the largest weight drawdown, over all segments and over qualifying segments. A length of zero means no return. The [reference rows](analysis/update_directions.csv) use the same fields.
@@ -93,11 +88,67 @@ The following output paths start in `work/paper/`. The files cover overlapping s
 
 In the extracted package, `step_size/expected/` has one file of measurements for each matched condition and `exploratory.csv`. In the condition files, the suffixes `12`, `23`, `95` and `all` name PC1–PC2, PC2–PC3, the components explaining 95% of the variance and the weight space. `residual` and `peak` are the guarantees under Theorem 2 and Remark 2, `pairs` is the number of qualifying segments and `death_share` is the death scale divided by the diameter. In `exploratory.csv`, the `averaging` fields describe the path after averaging the plain updates or undoing the average with momentum. `loss_return` belongs to the segment with the largest weight drawdown, and `loss_return_mean` is the mean over segments of that length. `leading_reference` is the chance that random segments with the lengths of the PC1–PC2 qualifying segments include a weight return, and `leading_length` is the median length of those segments. `later_reference` and `later_length` give the same for PC2–PC3. `any_peak_12` and `any_peak_23` record whether any retained loop passes the peak test.
 
-The planned matched comparison uses PC1–PC2. The comparison in PC2–PC3 and the split into epochs 55–75 and 91–110 are retrospective. The control at learning rate 0.10 was planned after those two conditions had been analysed and before its own training. The five seeds are the replication units. Pooling the ten plain runs in PC1–PC2 is exploratory. The [study guide](GUIDE.md) identifies the cohorts and design records.
+## Original questions and outcomes
+
+We recorded plans locally before each planned study, without public registration. We retained all study runs. The preflight with seed 919101 was reserved for checking the training code. Earlier cohorts informed later studies. The five seeds are the replication units for the matched comparison. The 41 epochs per seed are repeated observations.
+
+The matched plan specified PC1–PC2. The two training periods were fixed in advance. Comparing results between periods and pooling the two plain cohorts were exploratory. After finding no loops in that plane with momentum, we examined PC2–PC3. The subsequent higher-rate control plan covered both planes, with PC2–PC3 as a secondary analysis. Only the control plan included the residual and peak tests. The comparisons with marked checkpoints, the endpoint test, the restriction to at least two marked checkpoints and the cycle bound were exploratory in all conditions. For Gaussian paths, the comparison in the original space was planned and the analysis of projections was exploratory.
+
+### Reading the original comparisons
+
+Unless a row specifies otherwise, use the strongest retained PC1–PC2 loop. Its lower bound on plotted drawdown is B = 1 − b/d. Set B = 0 for an empty diagram. Let Q contain its qualifying segments. For these tables only, let W and P denote the largest weight and plotted drawdowns over the whole record, and M the largest weight drawdown on Q. The original comparison asks whether a weight drawdown reaches B on any qualifying segment. The current article also asks whether the weights end closer to the start than at every marked checkpoint.
+
+For a plot with a retained loop, a **shortfall** means B − M > 0.000001. The comparison of unrestricted maxima **misses** that shortfall if P − W ≤ 0.000001. Since P ≥ B, this also implies B − W ≤ 0.000001. We apply the tolerance in fractional units. In the table, B > W means B − W > 0.000001. The two control criteria below concern a weight return anywhere in the epoch. The first five plain runs and the matched plain runs use different seeds. The four sampling rates for whole runs are 1, 2, 5 and 10 checkpoints per epoch.
+
+| Study and comparison | Recorded outcome |
+|---|---|
+| Matched CNNs at rate 0.01, 205 epochs per condition. Plain SGD shortfalls missed by comparing unrestricted maxima | 1 of 166 epochs with a loop, in one of five runs |
+| Plain SGD shortfalls on qualifying segments | 10 of 166, with shortfalls of 0.10–17.17 percentage points. Eight were at least one percentage point |
+| Same comparison with momentum 0.90 | No PC1–PC2 loops, hence no eligible epoch |
+| Median variance explained in PC1–PC2 | 58.82% without momentum and 79.11% with momentum |
+| Control at rate 0.10, 205 epochs. Weight return in at least 37 of 41 epochs per seed | 41 of 41 for every seed, all by more than 1% |
+| Control epochs with a PC1–PC2 loop but no weight return | 0 of 34 epochs with a loop |
+| ResNet-20 with AdamW. B > W at all four sampling rates over 200 epochs | 0 of 3 runs in PC1–PC2 (no loops) and 3 of 3 in PC2–PC3 |
+| Ten CNN pairs at constant rate 0.03. B > W at epoch ends | 7 pairs met the criterion at momentum 0.99 only. The other 3 met it at neither 0.99 nor 0.90 |
+| Same pairs with the additional requirements W ≤ 0.000001 and P ≥ 0.64 | 6 of 10 at 0.99 and 0 of 10 at 0.90. The 0.64 cutoff came from a pilot and was fixed before training the pairs |
+| ResNet-20 with SGD. B > W at epoch ends | 0 of 3 runs, with no loops |
+| First five plain CNNs. Change in the original-space bound from one to ten checkpoints per epoch | Median increase of 11.03 percentage points, range 6.32–16.39. All five had loops at ten checkpoints per epoch |
+| Gaussian paths at ten checkpoints per epoch | Loops in the original space in 0 of 20 walks and 20 of 20 noisy descents |
+
+### Sensitivity of the original comparison
+
+These checks concern the earlier PC1–PC2 shortfall criterion. Appendix D.1 reports how many of the original shortfalls persisted. The endpoint test in PC2–PC3 uses a different criterion. For each row we refitted PCA and selected the strongest loop again. State 0 is the preceding epoch’s final checkpoint. Counts give epochs reaching B on at least one qualifying segment, out of epochs with a retained loop.
+
+| States retained | First five plain runs | Matched plain runs |
+|---|---:|---:|
+| 0–98 | 161 of 175 | 156 of 166 |
+| 1–98 | 161 of 175 | 156 of 171 |
+| 0–97 | 164 of 175 | 155 of 168 |
+| 1–97 | 163 of 181 | 155 of 167 |
+| State 0 and ten scheduled checkpoints | 1 of 1 | 1 of 4 |
+
+Dropping the first, last or both checkpoints left 3, 4 and 4 of the original ten shortfalls, respectively. The corresponding total numbers of shortfalls were 15, 13 and 12. The matched comparison was planned. The first five runs offer an exploratory comparison.
+
+For the matched plain runs, requiring a death scale of at least 1% of the plotted diameter before selecting the strongest loop left 161 epochs, with the same ten shortfalls and the same missed case. Applying the cutoff after selecting the loop left 159 epochs. Requiring both endpoints to belong to the birth edge’s connected component at birth reduced the number reaching B from 156 to 123 of 166. Restricting the search to edges on one representative cycle gave 93 or 91, depending on the order used for third vertices of triangles sharing the same last edge.
+
+### Study records
+
+The [study guide](GUIDE.md) explains which comparisons were planned and how the field names correspond to the quantities above. The following paths start in the extracted package root.
+
+| Comparison | Source records |
+|---|---|
+| Matched plain CNNs and constant-rate studies | [Protocol](followup/protocol.md), `followup/outcomes.csv`, `followup/window_outcomes.csv`, `followup/epoch_ends.csv`, `followup/contrasts.csv`, `followup/aggregate.json` |
+| Matched momentum runs | [Protocol](momentum/protocol.md), `momentum/expected/per_seed.csv` |
+| Higher-rate control | [Protocol](step_size/protocol.md), `step_size/expected/plain_0.10.csv` |
+| ResNet-20 with AdamW | [Protocol](provenance/docs/resnet20_protocol.md), `tables/resnet20.csv` |
+| First five plain CNNs | [Design](provenance/supervised/design.md), `tables/seed_outcomes.csv` |
+| Gaussian paths | [Protocol](provenance/noise/protocol.md), `tables/noise_summary.csv` |
+| Checkpoint selection | `window_checks/expected/boundary_summary.csv`, `followup/window_sensitivity.csv` |
+| Segment restrictions and predictions | `momentum/expected/per_seed.csv`, `window_checks/panel_rows.npz`, `followup/records/plain_*/input-*.npz` |
 
 ## Interpreting sharpness
 
-Theorem 2 permits any orthogonal projection. On some qualifying segment it bounds the return relative to every intervening checkpoint at least the death distance from the start in the plot. Equality can occur even in the unique leading PCA plane of a finite path in three dimensions when sample size may vary. The numerical check constructs a circle with the specified bar, lifts the points, appends two points that select the plane, and recomputes the principal components. Theorem 1 concerns the diagram alone and allows both dimension and sample size to vary.
+Theorem 2 permits any orthogonal projection. On some qualifying segment it bounds the fall in weight distance relative to every marked checkpoint. Equality can occur even in the unique leading PCA plane of a finite path in three dimensions when sample size may vary. The numerical check constructs a circle with the specified bar, lifts the points, appends two points that select the plane, and recomputes the principal components. Theorem 1 concerns the diagram alone and allows both dimension and sample size to vary.
 
 ## ResNet-18 records
 

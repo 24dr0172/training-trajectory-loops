@@ -58,11 +58,11 @@ def paired(plots):
 
     def comparison(label, keys, field):
         a, b = [{k for k in keys if int(p[k][field])} for p in planes]
-        rule = "All qualifying" if field == "every" else "At least two marks"
+        rule = "At least one" if field == "every" else "At least two"
         return tex(label, rule, len(keys), len(a), len(b), len(a & b))
 
     yield comparison("Loop in both planes", common, "every")
-    yield comparison("At least two marks possible in both", eligible, "every")
+    yield comparison("Two or more possible in both", eligible, "every")
     yield comparison("Same epochs", eligible, "every_multiple")
     for lo, hi in ((55, 75), (91, 110)):
         sample = {k for k in eligible if lo <= int(k[1]) <= hi}

@@ -10,7 +10,7 @@ Use these instructions only for model evaluation or retraining. For the numerica
 
 ## Evaluate saved models
 
-Set `CIFAR_ROOT` to the directory containing `cifar-10-batches-py`. The paper uses logged accuracies for the 28-run study, the five matched momentum runs and the five higher-rate controls. Table C.1 lists the training settings. Appendix C.2 reports differences from CPU evaluation.
+Set `CIFAR_ROOT` to the directory containing `cifar-10-batches-py`. The paper uses logged accuracies for the 28-run study, the five matched momentum runs and the five higher-rate controls. Table C.1 lists the training settings from the [run recipes](data/cohort/recipes.csv) and [study protocols](GUIDE.md#six-design-records). Appendix C.2 reports differences from CPU evaluation. Table C.2 uses the stored weight distances to count returns after subsampling and requires no evaluation of saved models.
 
 The first Python command evaluates the 28 final models on the CPU. The `diff` command compares its counts with the [recorded counts](validation/accuracy.csv). The next command checks the five matched momentum models. The last evaluates seven checkpoint subsets used to check prediction distances.
 
@@ -31,7 +31,7 @@ For plain-SGD cohort 1, weights were saved ten times per epoch. The 41 selected 
 
 ### ResNet-18 metrics
 
-The package includes step Gram matrices and 200-epoch logs. The diagnostic export `work/paper/tables/paths_summary.tex` summarises the loops and drawdowns at epoch ends in Section 5.2. The underlying file `work/paper/tables/paths.tex` also includes the final epoch’s mean batch loss and logged test accuracy. The saved vectors omit the batch-normalisation running statistics needed to reproduce the predictions exactly. See the [metric checks](README.md#resnet-18-records).
+The package includes step Gram matrices and 200-epoch logs. The diagnostic export `work/paper/tables/paths_summary.tex` summarises the loops and drawdowns at epoch ends in Section 5.2 and Appendix C.2. The underlying file `work/paper/tables/paths.tex` also includes the final epoch’s mean batch loss and logged test accuracy. The saved vectors omit the batch-normalisation running statistics needed to reproduce the predictions exactly. See the [metric checks](README.md#resnet-18-records).
 
 ### Prediction distances
 
@@ -135,7 +135,7 @@ python code/check_training_plan.py training/data training/dense/out
 * **Check distances against the reference.** The raw check compares all 2,001,000 distances per run with the supplied reference. It also checks losses, panel accuracy and the 41 windows.
 * **Verify initialisation and minibatch order.** The last command regenerates initial weights and all 1,000 minibatch and augmentation plans on the GPU and checks the recorded hashes. Hardware differences may change the training path even with deterministic settings.
 
-To compute outcomes on your own new weights, run `python training/dense/seed_outcome.py training/dense/out/smallcnn_cifar10__sgd__seed17130{1,2,3,4,5}` in Bash. This reads the stored weights on first use and caches the matrices as weight_distances.npy. Keep separate directories for distinct training attempts so caches never refer to another set of weights. The sampling comparison in Table F.1 and Appendix F.3 uses these five runs. The [six-row reference file](tables/seed_outcomes.csv) also includes the plain-SGD pilot, which is excluded from the reported five-run median.
+To compute outcomes on your own new weights, run `python training/dense/seed_outcome.py training/dense/out/smallcnn_cifar10__sgd__seed17130{1,2,3,4,5}` in Bash. This reads the stored weights on first use and caches the matrices as weight_distances.npy. Keep separate directories for distinct training attempts so caches never refer to another set of weights. The [whole-run sampling comparison](README.md#reading-the-original-comparisons) uses these five runs. Table C.2 covers sampling within individual epochs of the matched conditions. The [six-row reference file](tables/seed_outcomes.csv) also includes the plain-SGD pilot, which is excluded from the reported five-run median.
 
 ## Check separately held raw records
 

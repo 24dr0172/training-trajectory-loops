@@ -1,4 +1,4 @@
-"""Post hoc within-epoch PCA, tests on all qualifying pairs and endpoint bounds."""
+"""Post hoc within-epoch PCA, tests on all qualifying segments and endpoint bounds."""
 import numpy as np
 from scipy.linalg import eigh
 from metrics import OUT, bars, gram, dist, write
@@ -98,7 +98,7 @@ def analyse():
 
 
 def epoch_end():
-    """Recompute the bound in Theorem 2 using exact endpoint residuals for each qualifying pair."""
+    """Recompute the bound in Theorem 2 using exact endpoint residuals for each qualifying segment."""
     items = []
     for name, d in cohort():
         for plane, view in transforms(d):

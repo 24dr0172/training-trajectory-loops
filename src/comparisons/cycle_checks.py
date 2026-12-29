@@ -1,4 +1,4 @@
-"""Recompute the exploratory comparisons for Theorem 2 and Proposition 1.
+"""Recompute the residual test, measured weight returns and the cycle bound.
 
     python -B comparisons/cycle_checks.py path/to/trajectory_returns [--csv results.csv] [--tables DIR]
 
@@ -178,8 +178,8 @@ def measure(group, seed, epoch, D, plane, Y, control_pairs=None):
     j = np.argmax(np.where(J, P[i], 0), axis=1)
     assert np.array_equal(P[i, j], A[i, k])
 
-    # Compare the same endpoint to the full peak, some j in J, the first
-    # plotted maximizer, and every j in J. Each group reports the best pair in Q.
+    # Compare the final weight distance with the weight peak and with weight distances at
+    # one or more marked checkpoints, the plotted peak and every marked checkpoint.
     end = D[i, k]
     ordinary = 1 - end/peaks(D)[i, k]
     if group == CONTROL and plane in ("23", "95") and control_pairs is not None:
@@ -271,7 +271,7 @@ def verify(rows):
             valid[row["group"], row["plane"]].append(row)
     assert len(rows) == 4*205*3 + 5
 
-    print("Group, plane, eligible, ordinary, some, plotted peak, every, cycle")
+    print("Group, plane, eligible, weight return in Q, at least one marked checkpoint, plotted peak, every marked checkpoint, positive cycle bound")
     expected = {
         (PLAIN, "23"): (205, 205, 123, 76, 73, 0),
         (INITIAL, "23"): (205, 205, 130, 87, 86, 0),
@@ -295,7 +295,7 @@ def verify(rows):
                               ("worst_ordinary","ordinary",(69.53,96.25))):
         limits = (round(100*min(r[low] for r in games), 2),
                   round(100*max(r[high] for r in games), 2))
-        print("Game, percent", high, *limits)
+        print("Game, percent", {"every": "fall relative to every marked checkpoint", "ordinary": "weight drawdown"}[high], *limits)
         assert limits == target
     assert round(100*min(r["uniform_residual"] for r in games), 2) == 61.77
 
@@ -303,12 +303,12 @@ def verify(rows):
     gap = 100*min(r["min_excess"] for r in control)
     assert sum(r["pairs"] for r in control) == 1267 and round(gap, 2) == 5.53
     assert sum(r["last_step"] for r in control) == 119
-    print(f"Control minimum endpoint excess over any j in J, percent {gap:.6f}")
+    print(f"Control minimum excess of final weight distance over weight distance at any marked checkpoint, percent {gap:.6f}")
     assert counts(plain, "every_three", "every_ten", "every_multiple") == (73, 35, 69)
     assert sum(r["every_three"] > .01 for r in plain) == 73
     assert sum(r["every_ten"] > .01 for r in plain) == 30
     assert per_seed(plain, "every") == [9, 10, 15, 19, 20]
-    print("Matched plain, every j in J, by seed", per_seed(plain, "every"))
+    print("Matched plain SGD, weight return relative to every marked checkpoint, by seed", per_seed(plain, "every"))
 
     print("Range of mean update cosines")
     for name, bounds in ((PLAIN, (-.677, -.360)), (CONTROL, (-.423, -.216)),
@@ -318,8 +318,8 @@ def verify(rows):
         print(name, f"{actual[0]:.3f}", f"{actual[1]:.3f}")
         assert actual == bounds
 
-    print("95% projection. Counts for residual, peak, observed in Q, cycle, subset PH.")
-    print("Medians for cycle (%), Q size, cycle vertices, cycle queries, subset pairs.")
+    print("95% explained variance. Counts for the residual test, peak test, weight return in Q, positive cycle bound and persistence on weight distances.")
+    print("Medians for cycle bound (%), Q size, cycle vertices, weight distances checked for the cycle bound and all pairs of cycle vertices.")
     assert not valid["momentum", "95"]
     table = []
     for name, target, medians, seeds in (
@@ -366,7 +366,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("extracted_package", type=Path)
     parser.add_argument("--csv", type=Path, help="optional per-plot results")
-    parser.add_argument("--tables", type=Path, metavar="DIR", help="export the intermediate cycle and subset comparisons for Table 3")
+    parser.add_argument("--tables", type=Path, metavar="DIR", help="export the cycle bound and persistence on weight distances for Table 3")
     args = parser.parse_args()
     if not __debug__:
         raise SystemExit("Run without Python optimization so the checks stay enabled.")

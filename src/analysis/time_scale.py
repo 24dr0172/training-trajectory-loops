@@ -40,7 +40,7 @@ def thin(d,spacing,start=0):
     return max(float(scan(d[start::spacing,start::spacing])[1].max()),0.)
 
 def returns():
-    """One row per epoch and spacing. The last field marks each possible first state by 0 or 1."""
+    """One row per epoch and spacing. The last field encodes each possible first state by 0 or 1."""
     rows = []
     for condition,seed,epoch,d in paths():
         for k in SPACINGS:

@@ -1,4 +1,4 @@
-"""Format the classifier, game and control rows for Appendices D through F.
+"""Format the classifier, game and control rows for Appendix E and the supporting analyses.
 
 usage: python -B tables.py ARCHIVE residual_threshold.csv OUTDIR
 """

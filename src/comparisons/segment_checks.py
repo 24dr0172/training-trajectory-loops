@@ -1,4 +1,4 @@
-"""Exploratory checks on segment selection (Section 5 and Appendices D and F).
+"""Exploratory checks on segment selection (Section 5, Appendix D and the original comparison in README.md).
 
 Uses only the stored distances in the extracted research package. Covers the 205 epochs of each
 matched condition and the 205 epochs of the first five plain runs, and stops if a number quoted in
@@ -80,7 +80,7 @@ def peak_selections(p, d, q):
     return [(len(s), np.count_nonzero(g[s]), g[s].max(initial=0)) for s in selected]
 
 def selection_data(results, condition):
-    """Epoch by selection by statistic (tests, positive tests, largest guarantee)."""
+    """Epoch by selection by statistic (tests, positive tests, largest weight drawdown bound from the peak test)."""
     data = np.array([record for group, _, _, _, record in results if group == condition])
     assert data.shape == (205, 4, 3)
     assert np.array_equal(data[:, 0, 0], data[:, 1, 0])
@@ -106,7 +106,7 @@ def check_selections(results):
     assert np.array_equal(data[:,:,:2].sum(axis=0), [[19148,1016],[19148,1170],[19885,1267],[994455,6291]])
     assert list((data[:,:,2]>0).sum(axis=0)) == [67,66,67,67]
     assert (data[:,:,2].mean(axis=0)*100).round(2).tolist() == [14.27,14.84,15.36,15.36]
-    print('Peak-test comparison for 205 matched plain epochs verified.', *rows, sep='\n')
+    print('Peak test verified for 205 matched plain epochs.', *rows, sep='\n')
     print('Two-update and exhaustive maxima agree in all 205 matched plain epochs.')
 
     initial = selection_data(results, 'first five')
@@ -243,7 +243,7 @@ def main():
     guarantee = np.array(tests['plain 0.01'])[:,0]
     median = f'{100*np.median(guarantee[guarantee>TOL]):.2f}'
     assert median=='45.04',median
-    print(f'median peak guarantee, percent      {median}')
+    print(f'Median bound from the peak test in certified epochs, percent {median}')
     for group,expected in (('plain 0.01','1.32--6.22'),('momentum','2.71--3.28')):
         ratio = np.array(tests[group])[:,1]
         text = f'{ratio.min():.2f}--{ratio.max():.2f}'

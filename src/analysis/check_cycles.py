@@ -1,4 +1,4 @@
-"""Independent F2 reduction for the two representative choices in Table F.2."""
+"""Independent F2 reduction for the two representative cycles in the README sensitivity analysis."""
 from recalculate import np,pd,OUT,ROOT,E,P12,FIRST,PLAIN,data,coord,pdist,squareform
 q=pd.read_csv(OUT/'qualifying_segments.csv.gz',float_precision='round_trip',dtype={'run':str})
 q=q[(q.plane==P12)&q.epoch.notna()]
