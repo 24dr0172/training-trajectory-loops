@@ -140,6 +140,7 @@ def main():
                 result = subprocess.run([sys.executable, '-B', str(script), str(ROOT), option, str(target)],
                                         env=env, check=True, cwd=ROOT, stdout=subprocess.PIPE)
                 (folder / (name + '_summary.txt')).write_bytes(result.stdout)
+            comparison('short_scans', ROOT, '--output', folder / 'short_checks')
             comparison('paper_rows', folder)
             comparison('summaries', tables)
             comparison('plot_matched', ROOT, figures / 'matched.pdf', '--png', figures / 'matched.png')

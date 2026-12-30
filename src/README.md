@@ -1,6 +1,6 @@
 # Persistent Homology Bounds on Returns in Projected Neural Network Training Trajectories
 
-**Research package v1.6.0.** Extract `trajectory_returns.zip` into an empty directory and open `trajectory_returns/`. The CPU analysis uses saved checkpoint distances, inner products, game paths and training measurements. It requires no model training, GPU, image datasets or LaTeX.
+**Research package v1.7.0.** Extract `trajectory_returns.zip` into an empty directory and open `trajectory_returns/`. The CPU analysis uses saved checkpoint distances, inner products, game paths and training measurements. It requires no model training, GPU, image datasets or LaTeX.
 
 The ZIP includes all [comparison scripts](comparisons/README.md). Both paper workflows reproduce the residual test in Theorem 2, the endpoint and peak tests in Remark 2, and the cycle bound in Proposition 1. They check the paired comparison across planes and training periods, the results by seed, the two-update baseline, the fixed training steps in Table 4 and the segment choices in Table 5. The [original questions and outcomes](#original-questions-and-outcomes) and [sensitivity checks](#sensitivity-of-the-original-comparison) below document the planned comparisons alongside the article’s exploratory analyses.
 
@@ -15,7 +15,7 @@ python -m pip install --only-binary=:all: -r requirements.txt
 python -B reproduce.py --paper-only
 ```
 
-Run Python without optimisation to enable the numerical assertions. The `reproduce.py` commands check the input manifest first and write results under `work/`. Start with [the expected endpoint summary](comparisons/expected.txt) to see which comparisons are checked. After a paper run, read `work/paper/endpoint_summary.txt` and `work/paper/additional_summary.txt`. The latter reproduces the comparisons on page 21 of the 32-page article.
+Run Python without optimisation to enable the numerical assertions. The `reproduce.py` commands check the input manifest first and write results under `work/`. Start with [the expected endpoint summary](comparisons/expected.txt) to see which comparisons are checked. After a paper run, read `work/paper/endpoint_summary.txt` and `work/paper/additional_summary.txt`. The latter reproduces the comparisons on page 21 of the 32-page article. See the [game scans and update directions](comparisons/README.md#game-scans-and-update-directions) for the four checked CSV files in `work/paper/short_checks/`.
 
 | Command | What it computes |
 |---|---|
@@ -26,6 +26,7 @@ Run Python without optimisation to enable the numerical assertions. The `reprodu
 | `python -B analysis/update_directions.py` | Average the cosine between consecutive updates in each matched epoch, and compute the bounds for paths with perpendicular updates of the same lengths (Section 5.2 and Appendix C.2). This takes a few seconds and is also part of `--paper-only`. |
 | `python -B analysis/time_scale.py` | Keep every 2nd, 5th, 10th or 20th state of each matched epoch and count the weight returns that remain (Table C.2). Average the cosine between consecutive epochs in the 18 SGD classifiers at learning rate 0.01 as a diagnostic. This takes a few seconds and is also part of `--paper-only`. |
 | `python -B step_size/verify.py` | Recompute the control at learning rate 0.10 and compare weight returns, loops, guarantees in larger projections, averaged updates and panel loss across the three conditions (Sections 5.2, 5.3 and 5.5). It checks the residual and peak tests for every retained loop in the two PCA planes of the three matched conditions. This takes well under a minute and is also part of `--paper-only`. |
+| `python -B comparisons/short_scans.py . --output work/comparisons/short_checks` | Check the two planes, update cosines and segment lengths for the matched CNNs and compare short and long segments in all five games. |
 | `python -B comparisons/additional_checks.py . --output work/comparisons` | Recompute the comparisons on page 21. Write Tables 4 and 5 and the per-epoch counts to a separate directory. Omit the output option for a printed summary only. |
 | `python -B analysis/theorem_checks.py equality` | Check the construction in Appendix A.3, including the leading PCA plane, the unique bar, the minimum residual and equality in Theorem 2. |
 
@@ -42,7 +43,9 @@ Both paper workflows write the generated files below under `work/paper/`. The au
 | Figure 1 | `figures/projections.pdf` | Helix and ResNet-20 seed 19001 |
 | Figure 2 | `figures/matched.pdf` | Seed 221401 at epoch 100, with and without momentum, showing marked checkpoints and peak locations |
 | Figure A.1 | `figures/octagon.pdf` | Eight-point construction |
-| Table 1 | `tables/returns.tex` | Residual and endpoint tests alongside measured returns relative to every marked checkpoint |
+| Table 1 | `tables/returns.tex` | Both PCA planes for each matched CNN condition and the adversarial game. Dashes indicate no retained loop. |
+| Sections 5.2, 5.6 and Appendix C.1 | `short_checks/both_planes.csv`, `short_checks/cnn_angles.csv`, `short_checks/cnn_epochs.csv` | Six CNN rows, consecutive update cosines, marked comparisons and segment lengths in 615 matched epochs |
+| Sections 5.4–5.5 and Appendix D.2 | `short_checks/game_scans.csv` | Two-update and longer segments, ranking by plotted drawdown, residual test and cycle bound for the five game runs |
 | Table 2 | `tables/paired.tex` | Matched plain epochs compared across planes and periods, requiring at least one or at least two marked checkpoints |
 | Table 3 | `tables/projection.tex` | Tests in training order, the cycle bound and persistence on weight distances at 95% explained variance |
 | Table 4 | `tables/fixed_times.tex`, `fixed_times.csv` | Weight returns at the same update indices across three matched runs, with each PC2–PC3 plot in turn supplying the times |
@@ -58,7 +61,7 @@ Appendix A contains the eight-point example in Figure A.1 and the numerical chec
 
 ### Additional outputs
 
-The verifier checks 150 rows across 24 files in `work/paper/tables/`, including intermediate and diagnostic exports. Eight files correspond to the article tables above. The remaining files retain the underlying data and additional comparisons.
+The verifier checks 152 rows across 24 files in `work/paper/tables/`, including intermediate and diagnostic exports. Eight files correspond to the article tables above. The remaining files retain the underlying data and additional comparisons.
 
 | Files in `work/paper/tables/` | Purpose |
 |---|---|

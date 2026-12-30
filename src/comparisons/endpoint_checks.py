@@ -90,7 +90,7 @@ def measure(key, D, scores, release, ref):
     assert np.all(peak <= ordinary + 1e-11)
     assert not np.any((endpoint > TOL) & (every <= TOL))
 
-    # Compare shared outcomes with v1.6.0 only after computing them from distances.
+    # Compare shared outcomes with v1.7.0 only after computing them from distances.
     for name, values in (("residual", residual), ("peak_test", peak),
                          ("ordinary", ordinary), ("some", some), ("every", every),
                          ("every_multiple", every[multiple]), ("every_three", every[k-i >= 3])):
@@ -148,12 +148,12 @@ def total(rows, *fields):
 
 
 def classifier_census(package):
-    """Count bars in the two planar views using the stored v1.6.0 summaries."""
+    """Count bars in the two planar views using the stored v1.7.0 summaries."""
     with (package / "analysis/residual_threshold.csv").open(newline="") as f:
         original = [int(r["bars"]) for r in csv.DictReader(f) if r["setting"] != "game"]
     with (package / "step_size/expected/plain_0.10.csv").open(newline="") as f:
         control = [int(r[field]) for r in csv.DictReader(f) for field in ("bars_12", "bars_23")]
-    lines = ["Classifier census from stored v1.6.0 planar counts",
+    lines = ["Classifier census from stored v1.7.0 planar counts",
              "Group | Plots | Plots with a loop | Retained loops"]
     for group, bars in (("Excluding control", original), ("Control", control),
                         ("All classifiers", original + control)):
@@ -167,7 +167,7 @@ def report(rows, package):
 
     lines = ["Training | Projection | With loop | B (%) | Residual | Death | Endpoint | Peak | Weight return in Q | At least one marked checkpoint | Every marked checkpoint"]
     conditions = [("momentum", "23"), (CONTROL, "23"), (PLAIN, "23"),
-                  (PLAIN, "12"), ("GAN", "12"), ("momentum", "12"), (CONTROL, "12"),
+                  ("momentum", "12"), (CONTROL, "12"), (PLAIN, "12"), ("GAN", "12"),
                   (INITIAL, "12"), (INITIAL, "23"), ("momentum", "95"),
                   (CONTROL, "95"), (PLAIN, "95"), (INITIAL, "95")]
     for group, plane in conditions:
@@ -267,7 +267,7 @@ def report(rows, package):
         ratios = [r["residual_ratio"] for r in select(group, plane)]
         lines.append(f"{group} | {plane} | {len(ratios)} | {min(ratios):.2f} | {max(ratios):.2f}")
 
-    lines += ["", "Cycle bounds at 95% explained variance from v1.6.0 plot_results.csv, verified from distances",
+    lines += ["", "Cycle bounds at 95% explained variance from v1.7.0 plot_results.csv, verified from distances",
               "Group | All epochs | Positive | Median over all epochs"]
     for group in (CONTROL, PLAIN):
         gamma = np.array([r["cycle_from_release"] for r in select(group, "95")])
@@ -279,7 +279,7 @@ def report(rows, package):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("release", type=Path, help="extracted trajectory_returns directory from v1.6.0")
+    parser.add_argument("release", type=Path, help="extracted trajectory_returns directory from v1.7.0")
     parser.add_argument("--csv", type=Path, help="optional output CSV with one row per plot")
     args = parser.parse_args()
     if not __debug__:
@@ -287,7 +287,7 @@ def main():
     package = args.release.resolve()
     comparisons = package / "comparisons"
     if not all((comparisons / p).is_file() for p in ("cycle_checks.py", "segment_checks.py", "plot_results.csv")):
-        parser.error("Expected the extracted trajectory_returns directory from v1.6.0.")
+        parser.error("Expected the extracted trajectory_returns directory from v1.7.0.")
     sys.path.insert(0, str(comparisons))
     import cycle_checks as release
 

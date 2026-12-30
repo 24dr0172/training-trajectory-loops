@@ -1,4 +1,4 @@
-# Endpoint test, segment comparisons and cycle bound in v1.6.0
+# Endpoint test, segment comparisons and cycle bound in v1.7.0
 
 Both `python -B reproduce.py --paper-only` and `python -B reproduce.py` run these checks. They use recorded classifier distances and game parameters. The release includes the scripts and reference values. No separate analysis download, training, GPU, image datasets or manuscript files are required.
 
@@ -22,6 +22,7 @@ mkdir -p work/comparisons/tables
 python -B comparisons/endpoint_checks.py . --csv work/comparisons/observations.csv | tee work/comparisons/endpoint_summary.txt
 python -B comparisons/cycle_checks.py . --tables work/comparisons/tables --csv work/comparisons/plot_results.csv
 python -B comparisons/segment_checks.py . --tables work/comparisons/tables
+python -B comparisons/short_scans.py . --output work/comparisons/short_checks
 python -B comparisons/paper_rows.py work/comparisons
 python -B comparisons/additional_checks.py . --output work/comparisons | tee work/comparisons/additional_summary.txt
 python -B comparisons/plot_matched.py . work/comparisons/matched.pdf --png work/comparisons/matched.png
@@ -36,6 +37,23 @@ python -B comparisons/paper_rows.py work/paper
 python -B comparisons/summaries.py work/paper/tables
 python -B window_checks/check_outputs.py
 ```
+
+## Game scans and update directions
+
+The [short scans script](short_scans.py) writes four files under `work/paper/short_checks/`. The paper workflow checks all 629 records against the reference files below. The calculations are exploratory. No training is required.
+
+| File | What to check |
+|---|---|
+| both_planes.csv | Six CNN rows in Table 1. The generated Table 1 in `tables/returns.tex` also includes the game row. Blank results mean no loop was retained. |
+| cnn_angles.csv | Sections 5.2 and 5.6 and Appendix C.1. The median of the 19,885 pairwise cosines differs from the median of the 205 epoch means. Both are included. Each comparison with a marked checkpoint counts one triple of start, marked and end indices in PC2–PC3. Segments can overlap. |
+| cnn_epochs.csv | The 615 underlying records across three conditions. Each condition has five seeds, with 41 epochs per seed. The seeds are the replication units. |
+| game_scans.csv | Sections 5.4 and 5.5 and Appendix D.2. Each game has 401 ordered states. The ranking uses all 80,200 segments and breaks ties by start and end. The peak test checks the selected segment at its plotted peak. The residual test covers every marked checkpoint on qualifying segments. The cycle bound holds in every order and covers marked vertices on the cycle. |
+
+The threshold for a measured or certified relative fall is strictly greater than 0.000001. A negative inner product describes a turn. A return requires the stronger inequality in Section 5.2. Update angles describe the observed paths and do not identify a causal effect of momentum.
+
+[Game checks](short_checks/game_scans.csv) · [CNN summaries](short_checks/cnn_angles.csv) · [Per-epoch records](short_checks/cnn_epochs.csv) · [Both planes](short_checks/both_planes.csv)
+
+None of the 1,995 two-update game segments showed a weight return. All 187 qualifying segments passed the residual test and lasted 214–331 updates. In each run the peak test also succeeded on the segment ranked first by plotted drawdown. Ranking uses the training order. The cycle bound holds for every order.
 
 ## Matched update times and segment choices
 
@@ -69,7 +87,7 @@ The `loop` field identifies plots with a retained loop. Blank fields mean an out
 | `some` | Final weight distance below its value at one or more marked checkpoints |
 | `every` | Final weight distance below its value at every marked checkpoint |
 
-Every distance is measured from i. The first five data rows in [expected.txt](expected.txt) give the groups in Table 1. The control in PC2–PC3 has 130 epochs with a fall from the weight peak and none with a fall relative to any marked checkpoint.
+Every distance is measured from i. The first seven data rows in [expected.txt](expected.txt) give the groups in Table 1. The control in PC2–PC3 has 130 epochs with a fall from the weight peak and none with a fall relative to any marked checkpoint.
 
 The fields `qualifying_segments`, `peak_segments`, `endpoint_segments`, `every_segments` and `peak_without_every` count segments. Overlapping segments can describe the same movement. In matched plain PC2–PC3 plots the endpoint and peak tests both certify 67 epochs. Of 3,219 segments that meet the measured comparison with every marked checkpoint, 678 pass the endpoint test. The peak test certifies a return relative to the plotted peak on 1,016 segments. On 132 of those the comparison fails at another marked checkpoint.
 

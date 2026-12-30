@@ -95,17 +95,30 @@ def matched_outputs(out, expected):
     print('Verified the additional summary and both sets of 1,230 per-epoch records for Tables 4 and 5.')
 
 
+def short_outputs(out):
+    """Check all records independently of the assertions in short_scans.py."""
+    import sys
+    sys.path.insert(0, str(ROOT))
+    try:
+        from reproduce import compare
+    finally:
+        sys.path.pop(0)
+    for name in ('both_planes.csv', 'cnn_angles.csv', 'cnn_epochs.csv', 'game_scans.csv'):
+        compare(ROOT / 'comparisons' / 'short_checks' / name, out / 'short_checks' / name)
+
+
 def paper():
     out=ROOT/'work/paper'
     expected=json.loads((ROOT/'analysis/table_rows.json').read_text())
     required={'matched_returns':2,'planes':2,'settings':9,'periods':3,'seeds':5,'paths':45,'rates':12,'followup':3,'cnn':5,'pairs':5,'games':5,'dense':5,'gauss':3}
     required.update(matched=3, selections=4, cycles=3, paths_summary=4, rates_summary=5)
-    required.update(returns=5, paired=5, projection=3, by_seed=6, fixed_times=4, segment_choices=4)
+    required.update(returns=7, paired=5, projection=3, by_seed=6, fixed_times=4, segment_choices=4)
     if (out/'endpoint_summary.txt').read_text() != (ROOT/'comparisons/expected.txt').read_text():
         raise ValueError('Endpoint summary differs from the reference')
     if (out/'additional_summary.txt').read_text() != (ROOT/'comparisons/additional_expected.txt').read_text():
         raise ValueError('Additional comparison summary differs from the reference')
     matched_outputs(out, expected)
+    short_outputs(out)
     def plot_keys(name):
         with (out/name).open(newline='') as f:
             keys = [tuple(r[k] for k in ('group', 'seed', 'epoch', 'plane')) for r in csv.DictReader(f)]

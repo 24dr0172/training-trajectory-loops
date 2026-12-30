@@ -36,6 +36,8 @@ def returns(plots):
         ("momentum", "23", "Momentum 0.90, rate 0.01"),
         (CONTROL, "23", "Plain SGD, rate 0.10"),
         (PLAIN, "23", "Plain SGD, rate 0.01"),
+        ("momentum", "12", "Momentum 0.90, rate 0.01"),
+        (CONTROL, "12", "Plain SGD, rate 0.10"),
         (PLAIN, "12", "Plain SGD, rate 0.01"),
         ("GAN", "12", "Adversarial game"),
     ):
@@ -43,6 +45,11 @@ def returns(plots):
         if len(subset) != (5 if group == "GAN" else 205):
             raise ValueError(f"Incomplete sample for {group}, {plane}")
         valid = [r for r in subset if int(r["loop"])]
+        if not valid:
+            # No retained loop means there are no qualifying segments to test.
+            yield tex(label, f"PC{plane[0]}--PC{plane[1]}", f"0/{len(subset)}",
+                      "---", "---", "---", "---")
+            continue
         bounds = [float(r["B_pct"]) for r in valid]
         yield tex(label, f"PC{plane[0]}--PC{plane[1]}", f"{len(valid)}/{len(subset)}",
                   f"{min(bounds):.2f}--{max(bounds):.2f}",

@@ -2,10 +2,10 @@ Training | Projection | With loop | B (%) | Residual | Death | Endpoint | Peak |
 momentum | 23 | 205/205 | 90.03-92.21 | 0 | 0 | 0 | 0 | 0 | 0 | 0
 plain 0.10 | 23 | 205/205 | 84.90-91.20 | 0 | 0 | 0 | 0 | 130 | 0 | 0
 plain 0.01 | 23 | 205/205 | 23.49-85.67 | 0 | 0 | 67 | 67 | 205 | 123 | 73
-plain 0.01 | 12 | 166/205 | 0.02-48.06 | 0 | 0 | 0 | 0 | 164 | 161 | 157
-GAN | 12 | 5/5 | 79.52-98.82 | 5 | 5 | 5 | 5 | 5 | 5 | 5
 momentum | 12 | 0/205 | - | - | - | - | - | - | - | -
 plain 0.10 | 12 | 34/205 | 0.14-17.50 | 0 | 0 | 0 | 0 | 3 | 3 | 2
+plain 0.01 | 12 | 166/205 | 0.02-48.06 | 0 | 0 | 0 | 0 | 164 | 161 | 157
+GAN | 12 | 5/5 | 79.52-98.82 | 5 | 5 | 5 | 5 | 5 | 5 | 5
 first five | 12 | 175/205 | 0.09-34.41 | 0 | 0 | 0 | 0 | 173 | 171 | 164
 first five | 23 | 205/205 | 23.74-84.67 | 0 | 0 | 68 | 68 | 205 | 130 | 86
 momentum | 95 | 0/205 | - | - | - | - | - | - | - | -
@@ -59,12 +59,12 @@ plain 0.01 | 23 | 205 | 1.32 | 6.22
 momentum | 23 | 205 | 2.71 | 3.28
 GAN | 12 | 5 | 0.04 | 0.33
 
-Cycle bounds at 95% explained variance from v1.6.0 plot_results.csv, verified from distances
+Cycle bounds at 95% explained variance from v1.7.0 plot_results.csv, verified from distances
 Group | All epochs | Positive | Median over all epochs
 plain 0.10 | 205 | 168 | 6.38%
 plain 0.01 | 205 | 204 | 17.21%
 
-Classifier census from stored v1.6.0 planar counts
+Classifier census from stored v1.7.0 planar counts
 Group | Plots | Plots with a loop | Retained loops
 Excluding control | 1394 | 1044 | 5536
 Control | 410 | 239 | 288
