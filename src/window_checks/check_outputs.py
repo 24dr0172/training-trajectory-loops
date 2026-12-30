@@ -30,14 +30,82 @@ def diagnostics():
                 raise ValueError(name)
             im.verify()
     print('Verified',sum(map(len,expected.values())),'rows in',len(expected),'diagnostic exports and checked five diagnostic plot pairs.')
+def matched_outputs(out, expected):
+    """Check the new exports by epoch and compare the aggregate cells to the paper."""
+    def read(name):
+        with (out / name).open(newline='', encoding='utf-8') as stream:
+            yield from csv.DictReader(stream)
+
+    def key(row):
+        return row['seed'], row['epoch']
+
+    obs = {key(r): r for r in read('observations.csv')
+           if r['group'] == 'plain 0.01' and r['plane'] == '23'}
+    if len(obs) != 205:
+        raise ValueError('Expected 205 lower-rate matched epochs')
+
+    def collect(name, group_fields, groups, fields):
+        found = {g: {} for g in groups}
+        for r in read(name):
+            group = tuple(r[f] for f in group_fields)
+            values = tuple(int(r[f]) for f in fields)
+            if group not in found or key(r) in found[group] or min(values) < 0:
+                raise ValueError(f'Invalid record in {name}: {r}')
+            found[group][key(r)] = values
+        if any(rows.keys() != obs.keys() for rows in found.values()):
+            raise ValueError(f'Incomplete matched epochs in {name}')
+        return found
+
+    refs = [('plain 0.01', '1'), ('plain 0.01', '2'),
+            ('plain 0.10', '1'), ('momentum', '1')]
+    fixed = collect('fixed_times.csv', ['reference', 'min_marked'],
+                    [(g, m) for g in ('plain 0.01', 'plain 0.10', 'momentum') for m in ('1', '2')],
+                    ['plain_001', 'plain_010', 'momentum'])
+    rules = ['all', 'birth component', 'selected cycle', 'largest drawdown', 'multiple', '61-67 updates']
+    choices = collect('segment_choices.csv', ['rule'], [(rule,) for rule in rules],
+                      ['eligible', 'measured', 'certified'])
+
+    def positive(rows):
+        return [str(sum(x > 0 for x in col)) for col in zip(*rows.values())]
+
+    for group, reference in zip(refs, expected['fixed_times'], strict=True):
+        if positive(fixed[group]) != reference[2:]:
+            raise ValueError(f'Incorrect fixed-time totals for {group}')
+    for rule, reference in zip(rules[:4], expected['segment_choices'], strict=True):
+        rows = choices[rule,]
+        total = sum(row[0] for row in rows.values())
+        if [f'{total:,}', *positive(rows)[1:]] != reference[1:]:
+            raise ValueError(f'Incorrect segment totals for {rule}')
+    for k, row in obs.items():
+        all_counts = tuple(int(row[f]) for f in ('qualifying_segments', 'every_segments', 'endpoint_segments'))
+        if choices['all',][k] != all_counts or choices['largest drawdown',][k][0] != 1:
+            raise ValueError(f'Inconsistent counts for {k}')
+        for rule in rules:
+            n, measured, certified = choices[rule,][k]
+            if not certified <= measured <= n <= all_counts[0]:
+                raise ValueError(f'Invalid segment counts for {k} and {rule}')
+        for rule, minimum in (('all', '1'), ('multiple', '2')):
+            if fixed['plain 0.01', minimum][k][0] != choices[rule,][k][1]:
+                raise ValueError(f'Inconsistent measured returns for {k} and {rule}')
+        for label in ('plain 0.10', 'momentum'):
+            if any(fixed[label, n][k] != (0, 0, 0) for n in ('1', '2')):
+                raise ValueError(f'Unexpected return for {label} reference at {k}')
+        if any(fixed['plain 0.01', '2'][k][1:]) or fixed['plain 0.01', '1'][k][2]:
+            raise ValueError(f'Unexpected fixed-time return for {k}')
+    print('Verified the additional summary and both sets of 1,230 per-epoch records for Tables 4 and 5.')
+
+
 def paper():
     out=ROOT/'work/paper'
     expected=json.loads((ROOT/'analysis/table_rows.json').read_text())
     required={'matched_returns':2,'planes':2,'settings':9,'periods':3,'seeds':5,'paths':45,'rates':12,'followup':3,'cnn':5,'pairs':5,'games':5,'dense':5,'gauss':3}
     required.update(matched=3, selections=4, cycles=3, paths_summary=4, rates_summary=5)
-    required.update(returns=5, paired=5, projection=3, by_seed=6)
+    required.update(returns=5, paired=5, projection=3, by_seed=6, fixed_times=4, segment_choices=4)
     if (out/'endpoint_summary.txt').read_text() != (ROOT/'comparisons/expected.txt').read_text():
         raise ValueError('Endpoint summary differs from the reference')
+    if (out/'additional_summary.txt').read_text() != (ROOT/'comparisons/additional_expected.txt').read_text():
+        raise ValueError('Additional comparison summary differs from the reference')
+    matched_outputs(out, expected)
     def plot_keys(name):
         with (out/name).open(newline='') as f:
             keys = [tuple(r[k] for k in ('group', 'seed', 'epoch', 'plane')) for r in csv.DictReader(f)]

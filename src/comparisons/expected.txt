@@ -59,12 +59,12 @@ plain 0.01 | 23 | 205 | 1.32 | 6.22
 momentum | 23 | 205 | 2.71 | 3.28
 GAN | 12 | 5 | 0.04 | 0.33
 
-Cycle bounds at 95% explained variance from v1.5.0 plot_results.csv, verified from distances
+Cycle bounds at 95% explained variance from v1.6.0 plot_results.csv, verified from distances
 Group | All epochs | Positive | Median over all epochs
 plain 0.10 | 205 | 168 | 6.38%
 plain 0.01 | 205 | 204 | 17.21%
 
-Classifier census from stored v1.5.0 planar counts
+Classifier census from stored v1.6.0 planar counts
 Group | Plots | Plots with a loop | Retained loops
 Excluding control | 1394 | 1044 | 5536
 Control | 410 | 239 | 288

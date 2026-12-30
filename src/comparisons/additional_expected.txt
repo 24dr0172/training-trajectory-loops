@@ -1,0 +1,25 @@
+Seed 221404, epoch 69. Cycle, weight diagram, minimum over 40,320 orders (%) (20.59, 15.96, 25.79) pairs 17 28
+Segments, min and max span, min and max marked checkpoints
+plain 0.01 19148 2 98 1 94
+plain 0.10 1267 61 67 31 42
+momentum 761 62 67 32 42
+measured 3219 2 19 1 6
+certified 678 2 6 1 3
+Reference, minimum marked checkpoints. Measured epochs then segments in order ('plain 0.01', 'plain 0.10', 'momentum')
+momentum 1 0 0 0 0 0 0
+momentum 2 0 0 0 0 0 0
+plain 0.01 1 73 64 0 3219 327 0
+plain 0.01 2 69 0 0 975 0 0
+plain 0.10 1 0 0 0 0 0 0
+plain 0.10 2 0 0 0 0 0 0
+Eligible, measured and certified epochs, then segments in the same order
+all 205 73 67 19148 3219 678
+birth component 205 72 62 17789 2774 502
+selected cycle 205 60 19 800 153 31
+largest drawdown 205 7 4 205 7 4
+multiple 205 69 33 15651 975 80
+61-67 updates 202 0 0 3283 0 0
+Cycle stronger, tie, weight diagram stronger
+plain 0.01 33 77 95
+plain 0.10 1 170 34
+first five 57 65 83

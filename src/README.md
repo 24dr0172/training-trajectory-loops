@@ -1,8 +1,8 @@
 # Persistent Homology Bounds on Returns in Projected Neural Network Training Trajectories
 
-**Research package v1.5.0.** Extract `trajectory_returns.zip` into an empty directory and open `trajectory_returns/`. The CPU analysis uses saved checkpoint distances, inner products, game paths and training measurements. It requires no model training, GPU, image datasets or LaTeX.
+**Research package v1.6.0.** Extract `trajectory_returns.zip` into an empty directory and open `trajectory_returns/`. The CPU analysis uses saved checkpoint distances, inner products, game paths and training measurements. It requires no model training, GPU, image datasets or LaTeX.
 
-The ZIP includes all [comparison scripts](comparisons/README.md). Both paper workflows reproduce the residual test in Theorem 2, the endpoint and peak tests in Remark 2, and the cycle bound in Proposition 1. They check the paired comparison across planes and training periods, the results by seed, and the two-update baseline. The [original questions and outcomes](#original-questions-and-outcomes) and [sensitivity checks](#sensitivity-of-the-original-comparison) below document the planned comparisons alongside the article’s exploratory analyses.
+The ZIP includes all [comparison scripts](comparisons/README.md). Both paper workflows reproduce the residual test in Theorem 2, the endpoint and peak tests in Remark 2, and the cycle bound in Proposition 1. They check the paired comparison across planes and training periods, the results by seed, the two-update baseline, the fixed training steps in Table 4 and the segment choices in Table 5. The [original questions and outcomes](#original-questions-and-outcomes) and [sensitivity checks](#sensitivity-of-the-original-comparison) below document the planned comparisons alongside the article’s exploratory analyses.
 
 Given the ordered PCA plot, the residual and endpoint tests each need one weight distance per qualifying segment, between its two ends. Passing either test certifies a weight return relative to every marked checkpoint on that segment. If a test is inconclusive, the weights may still have returned.
 
@@ -15,7 +15,7 @@ python -m pip install --only-binary=:all: -r requirements.txt
 python -B reproduce.py --paper-only
 ```
 
-Run Python without optimisation to enable the numerical assertions. The `reproduce.py` commands check the input manifest first and write results under `work/`. Start with [the expected endpoint summary](comparisons/expected.txt) to see which comparisons are checked. After a paper run, read `work/paper/endpoint_summary.txt` and the per-plot outcomes in `work/paper/observations.csv`.
+Run Python without optimisation to enable the numerical assertions. The `reproduce.py` commands check the input manifest first and write results under `work/`. Start with [the expected endpoint summary](comparisons/expected.txt) to see which comparisons are checked. After a paper run, read `work/paper/endpoint_summary.txt` and `work/paper/additional_summary.txt`. The latter reproduces the comparisons on page 21 of the 32-page article.
 
 | Command | What it computes |
 |---|---|
@@ -26,6 +26,7 @@ Run Python without optimisation to enable the numerical assertions. The `reprodu
 | `python -B analysis/update_directions.py` | Average the cosine between consecutive updates in each matched epoch, and compute the bounds for paths with perpendicular updates of the same lengths (Section 5.2 and Appendix C.2). This takes a few seconds and is also part of `--paper-only`. |
 | `python -B analysis/time_scale.py` | Keep every 2nd, 5th, 10th or 20th state of each matched epoch and count the weight returns that remain (Table C.2). Average the cosine between consecutive epochs in the 18 SGD classifiers at learning rate 0.01 as a diagnostic. This takes a few seconds and is also part of `--paper-only`. |
 | `python -B step_size/verify.py` | Recompute the control at learning rate 0.10 and compare weight returns, loops, guarantees in larger projections, averaged updates and panel loss across the three conditions (Sections 5.2, 5.3 and 5.5). It checks the residual and peak tests for every retained loop in the two PCA planes of the three matched conditions. This takes well under a minute and is also part of `--paper-only`. |
+| `python -B comparisons/additional_checks.py . --output work/comparisons` | Recompute the comparisons on page 21. Write Tables 4 and 5 and the per-epoch counts to a separate directory. Omit the output option for a printed summary only. |
 | `python -B analysis/theorem_checks.py equality` | Check the construction in Appendix A.3, including the leading PCA plane, the unique bar, the minimum residual and equality in Theorem 2. |
 
 For a quick check of the endpoint test, run `python -B comparisons/endpoint_checks.py .` from the package root. The [comparison guide](comparisons/README.md) explains the optional CSV output and the checks that use stored reference summaries.
@@ -44,6 +45,9 @@ Both paper workflows write the generated files below under `work/paper/`. The au
 | Table 1 | `tables/returns.tex` | Residual and endpoint tests alongside measured returns relative to every marked checkpoint |
 | Table 2 | `tables/paired.tex` | Matched plain epochs compared across planes and periods, requiring at least one or at least two marked checkpoints |
 | Table 3 | `tables/projection.tex` | Tests in training order, the cycle bound and persistence on weight distances at 95% explained variance |
+| Table 4 | `tables/fixed_times.tex`, `fixed_times.csv` | Weight returns at the same update indices across three matched runs, with each PC2–PC3 plot in turn supplying the times |
+| Table 5 | `tables/segment_choices.tex`, `segment_choices.csv` | Measured and certified epochs for four choices of qualifying segments in matched plain SGD at rate 0.01 |
+| Sections 5.5–5.6 | `additional_summary.txt` | Segment spans, counts, the two bounds on the same vertices and the minimum over all 40,320 orders of eight vertices |
 | Table C.1 | [Run recipes](data/cohort/recipes.csv), [study protocols](GUIDE.md#six-design-records), [game code](code/minmax.py) and [training details](TRAINING.md) | Training and simulation settings, with no generated table file |
 | Table C.2 | `measurements/time_scale_rows.txt` | Weight returns anywhere in each subsampled epoch and median largest weight drawdowns |
 | Table D.1 | `tables/by_seed.tex` | Certified and measured returns by seed, first on all qualifying segments and then on those with at least two marked checkpoints |
@@ -54,7 +58,7 @@ Appendix A contains the eight-point example in Figure A.1 and the numerical chec
 
 ### Additional outputs
 
-The verifier checks 142 rows across 22 files in `work/paper/tables/`, including intermediate and diagnostic exports. Six files correspond to the article tables above. The remaining files retain the underlying data and additional comparisons.
+The verifier checks 150 rows across 24 files in `work/paper/tables/`, including intermediate and diagnostic exports. Eight files correspond to the article tables above. The remaining files retain the underlying data and additional comparisons.
 
 | Files in `work/paper/tables/` | Purpose |
 |---|---|
@@ -68,6 +72,8 @@ The verifier checks 142 rows across 22 files in `work/paper/tables/`, including 
 The two extra PDF and PNG pairs in `work/paper/figures/` are diagnostics. `intervals` follows CNN seed 171301 from checkpoint 170 to 2,000. `threshold` compares the smallest residual relative to the threshold with the largest weight drawdown in Q. The two quantities can come from different segments. The full replay also writes diagnostics under `work/plots/` and `work/tex/`. Additional control results appear in `work/step_size/control_rows.txt` and `work/step_size/projection_rows.txt`. The game subsampling records are in `minmax/gan_sampling.csv`.
 
 ## How to read the measurements
+
+For Table 4, a reference plot selects the same update numbers across matched runs. A reference checkpoint need not be marked in the other two plots. For Table 5, the selection rule changes which endpoints are tested. Each comparison still includes all marked checkpoints on its segment. The [comparison guide](comparisons/README.md#matched-update-times-and-segment-choices) explains how to reconstruct both tables from the per-epoch counts.
 
 A plot retains bars with a plotted drawdown bound above 0.000001. We select the largest bound, breaking ties by smaller birth distance. A segment qualifies when its final distance from the start is at most the birth distance after a peak at least as large as the death distance. We count returns and guarantees above 0.000001 in fractional units and count a bound as reached within that tolerance. For the control and the checkpoint and cycle comparisons, we also require death minus birth above 0.000000001 (Appendix C.2).
 

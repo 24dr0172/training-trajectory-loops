@@ -70,7 +70,7 @@ The planned comparison uses the leading PCA plane. We examined PC2–PC3 after s
 
 Table 1 compares the residual and endpoint tests with measured returns relative to every marked checkpoint. Table 2 pairs the matched plain epochs across planes by seed and epoch. Both planes have loops in 166 epochs and both allow a qualifying segment with at least two marked checkpoints in 142. The period split in Table 2 uses these same 142 epochs. Table D.1 uses all 205 matched plain epochs in PC2–PC3 and reports results by seed.
 
-Table 3 compares tests in training order with the cycle bound and persistence on weight distances for every order at 95% explained variance. Table D.2 compares four ways to select segments for the peak test. The comparisons with marked checkpoints, the endpoint test, the restriction to at least two marked checkpoints, the cycle bound and the segment selection checks are exploratory. The [comparison guide](comparisons/README.md) gives the calculation for each outcome.
+Table 3 compares tests in training order with the cycle bound and persistence on weight distances for every order at 95% explained variance. Table 4 holds update indices fixed across runs. Table 5 compares four choices of qualifying segments using the endpoint test. Table D.2 compares four ways to select segments for the peak test. The comparisons with marked checkpoints, the endpoint test, the restriction to at least two marked checkpoints, the cycle bound, the fixed-time comparisons and the segment selection checks are exploratory. The [comparison guide](comparisons/README.md) gives the calculation for each outcome.
 
 ### Plain SGD at the matched step size
 

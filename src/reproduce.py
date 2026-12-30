@@ -133,12 +133,13 @@ def main():
             comparison('segment_checks', ROOT, '--tables', tables)
             comparison('cycle_checks', ROOT, '--tables', tables, '--csv', folder / 'plot_results.csv')
             compare(ROOT / 'comparisons/plot_results.csv', folder / 'plot_results.csv')
-            print('Computing endpoint checks and paired comparisons', flush=True)
-            endpoint = subprocess.run(
-                [sys.executable, '-B', str(ROOT / 'comparisons/endpoint_checks.py'),
-                 str(ROOT), '--csv', str(folder / 'observations.csv')],
-                env=env, check=True, cwd=ROOT, stdout=subprocess.PIPE)
-            (folder / 'endpoint_summary.txt').write_bytes(endpoint.stdout)
+            for name, option, target in (('endpoint', '--csv', folder / 'observations.csv'),
+                                         ('additional', '--output', folder)):
+                print('Computing', name + '_checks', flush=True)
+                script = ROOT / 'comparisons' / (name + '_checks.py')
+                result = subprocess.run([sys.executable, '-B', str(script), str(ROOT), option, str(target)],
+                                        env=env, check=True, cwd=ROOT, stdout=subprocess.PIPE)
+                (folder / (name + '_summary.txt')).write_bytes(result.stdout)
             comparison('paper_rows', folder)
             comparison('summaries', tables)
             comparison('plot_matched', ROOT, figures / 'matched.pdf', '--png', figures / 'matched.png')

@@ -1,4 +1,4 @@
-# Endpoint test, segment comparisons and cycle bound in v1.5.0
+# Endpoint test, segment comparisons and cycle bound in v1.6.0
 
 Both `python -B reproduce.py --paper-only` and `python -B reproduce.py` run these checks. They use recorded classifier distances and game parameters. The release includes the scripts and reference values. No separate analysis download, training, GPU, image datasets or manuscript files are required.
 
@@ -23,10 +23,11 @@ python -B comparisons/endpoint_checks.py . --csv work/comparisons/observations.c
 python -B comparisons/cycle_checks.py . --tables work/comparisons/tables --csv work/comparisons/plot_results.csv
 python -B comparisons/segment_checks.py . --tables work/comparisons/tables
 python -B comparisons/paper_rows.py work/comparisons
+python -B comparisons/additional_checks.py . --output work/comparisons | tee work/comparisons/additional_summary.txt
 python -B comparisons/plot_matched.py . work/comparisons/matched.pdf --png work/comparisons/matched.png
 ```
 
-The two CSVs supply the rows for Tables 1, 2, 3 and D.1 in `tables/returns.tex`, `tables/paired.tex`, `tables/projection.tex` and `tables/by_seed.tex`. The segment checks generate Table D.2 in `tables/selections.tex`. The files `tables/matched.tex` and `tables/cycles.tex` give additional comparisons. Figure 2 shows the two peaks and shaded marked checkpoints in the matched pair. PDF bytes and floating-point values can vary slightly across systems.
+The files `observations.csv` and `plot_results.csv` supply the rows for Tables 1, 2, 3 and D.1 in `tables/returns.tex`, `tables/paired.tex`, `tables/projection.tex` and `tables/by_seed.tex`. The additional checks generate Tables 4 and 5 directly from the saved distances. The segment checks generate Table D.2 in `tables/selections.tex`. The files `tables/matched.tex` and `tables/cycles.tex` give additional comparisons. Figure 2 shows the two peaks and shaded marked checkpoints in the matched pair. PDF bytes and floating-point values can vary slightly across systems.
 
 After a paper workflow, these commands regenerate the four tables from the CSVs in `work/paper/` and the diagnostic summaries of the 45 whole runs and 17 sampling records. The final command checks all generated table and figure files in the [output guide](../README.md#figures-and-table-rows).
 
@@ -35,6 +36,16 @@ python -B comparisons/paper_rows.py work/paper
 python -B comparisons/summaries.py work/paper/tables
 python -B window_checks/check_outputs.py
 ```
+
+## Matched update times and segment choices
+
+Run `python -B comparisons/additional_checks.py .` for the page 21 summary alone. Both paper workflows run this check and save the summary as `work/paper/additional_summary.txt`. They compare it with [additional_expected.txt](additional_expected.txt). The script recomputes all comparisons from the stored distances. The new analyses are exploratory. Each matched condition contributes 205 epochs from five seeds, with 41 epochs per seed.
+
+**Table 4.** In `fixed_times.csv` each row identifies a seed, epoch, reference PC2–PC3 plot and minimum number of marked checkpoints. Three reference plots and two minima give 1,230 rows. The reference supplies both endpoints and all marked update numbers. Each run supplies its own weight distances at those times. The fields `plain_001`, `plain_010` and `momentum` count segments with a measured return relative to every reference checkpoint in the three runs. For a given reference and minimum, count rows with a positive value in each column to recover the epoch totals. The higher-rate control gives 64 epochs using the lower-rate reference and zero using its own. With two or more marked checkpoints the lower-rate reference gives 69, 0 and 0. The CSV includes the two other zero rows for the stricter comparison. The four displayed rows are in `tables/fixed_times.tex`.
+
+**Table 5.** The file `segment_choices.csv` has one row per matched lower-rate seed, epoch and rule. The four displayed rules are `all`, `birth component`, `selected cycle` and `largest drawdown`. Two further rules, `multiple` and `61-67 updates`, check the text. Each row gives counts of segments in `eligible`, `measured` and `certified`. For each rule sum `eligible` to count segments and count positive rows in the other two fields to count epochs. Searching all qualifying segments gives 67 certified epochs, searching the selected cycle edges gives 19 and checking only the largest plotted drawdown gives four. The endpoint test still covers every marked checkpoint on each segment, including those off the selected cycle. The output is `tables/segment_choices.tex`. Table D.2 uses the peak test and different selection rules.
+
+**Section 5.5.** For each of the three plain SGD groups the program compares Proposition 1 with persistence on weight distances on the same vertices at 95% explained variance. Differences of at most 0.000001 count as ties. In matched plain SGD the cycle bound is larger in 33 epochs, equal within tolerance in 77 and smaller in 95. Its largest gain occurs for seed 221404 in epoch 69. The bounds are 20.59% and 15.96%, using 17 and 28 distances respectively, excluding PCA. The minimum of the largest weight drawdown over all 40,320 orders of the eight vertices is 25.79%.
 
 ## How the plots are matched
 

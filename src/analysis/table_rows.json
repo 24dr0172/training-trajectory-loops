@@ -170,6 +170,36 @@
       "0.713"
     ]
   ],
+  "fixed_times": [
+    [
+      "Plain SGD, rate \\(0.01\\)",
+      "At least one",
+      "73",
+      "64",
+      "0"
+    ],
+    [
+      "Plain SGD, rate \\(0.01\\)",
+      "At least two",
+      "69",
+      "0",
+      "0"
+    ],
+    [
+      "Plain SGD, rate \\(0.10\\)",
+      "At least one",
+      "0",
+      "0",
+      "0"
+    ],
+    [
+      "SGD with momentum",
+      "At least one",
+      "0",
+      "0",
+      "0"
+    ]
+  ],
   "followup": [
     [
       "CNN",
@@ -1364,6 +1394,32 @@
       "3.59",
       "60.93",
       "91.53"
+    ]
+  ],
+  "segment_choices": [
+    [
+      "All of \\(Q\\)",
+      "19,148",
+      "73",
+      "67"
+    ],
+    [
+      "Both ends in the birth edge's connected component at \\(b\\)",
+      "17,789",
+      "72",
+      "62"
+    ],
+    [
+      "Edges of the chosen cycle",
+      "800",
+      "60",
+      "19"
+    ],
+    [
+      "Largest plotted drawdown in \\(Q\\) per epoch",
+      "205",
+      "7",
+      "4"
     ]
   ],
   "selections": [
