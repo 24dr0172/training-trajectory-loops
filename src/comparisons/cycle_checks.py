@@ -1,10 +1,10 @@
-"""Recompute the residual test, measured weight returns and the cycle bound.
+"""Recompute the residual condition, measured weight returns and the cycle bound.
 
     python -B comparisons/cycle_checks.py path/to/trajectory_returns [--csv results.csv] [--tables DIR]
 
 Requires the extracted research release and the adjacent segment_checks.py.
 No precomputed PCA, persistence or return summaries are used. One CSV row per plot.
-Distances and drawdowns in the CSV are in original units and fractions, respectively.
+Distances and drawdowns in the CSV are in the units of the weights and fractions, respectively.
 An empty bar field means that the projection had no retained loop. Counts of
 distance queries exclude PCA and independent checks against the stored matrices.
 """
@@ -23,7 +23,7 @@ from scipy.sparse.csgraph import shortest_path
 from scipy.spatial.distance import pdist, squareform
 from segment_checks import jobs, TOL
 
-PLAIN, CONTROL, INITIAL = "plain 0.01", "plain 0.10", "first five"
+PLAIN, CONTROL, INITIAL = "plain 0.01", "plain 0.10", "unmatched 0.01"
 
 
 def projections(D):
@@ -191,10 +191,10 @@ def measure(group, seed, epoch, D, plane, Y, control_pairs=None):
     some = 1 - end/np.where(J, D[i], 0).max(axis=1)
     at_peak = 1 - end/D[i, j]
     every = 1 - end/np.where(J, D[i], np.inf).min(axis=1)
-    peak_test = 1 - end/P[i, j]
+    peak_bound = 1 - end/P[i, j]
     residual = 1 - np.sqrt(b*b + (end**2 - P[i, k]**2).clip(0))/d
     assert np.all(residual <= every + 1e-10)
-    assert np.all(peak_test <= at_peak + 1e-10)
+    assert np.all(peak_bound <= at_peak + 1e-10)
     assert np.all(every <= at_peak) and np.all(at_peak <= some) and np.all(some <= ordinary)
 
     best = ordinary.argmax()
@@ -206,7 +206,7 @@ def measure(group, seed, epoch, D, plane, Y, control_pairs=None):
                every_three=every[k-i >= 3].max(initial=0.),
                every_ten=every[k-i >= 10].max(initial=0.),
                every_multiple=every[J.sum(axis=1) >= 2].max(initial=0.),
-               residual=max(0., residual.max()), peak_test=max(0., peak_test.max()))
+               residual=max(0., residual.max()), peak_bound=max(0., peak_bound.max()))
 
     if group == "GAN":
         # The guarantee using the largest residual covers every qualifying segment.
@@ -318,7 +318,7 @@ def verify(rows):
         print(name, f"{actual[0]:.3f}", f"{actual[1]:.3f}")
         assert actual == bounds
 
-    print("95% explained variance. Counts for the residual test, peak test, weight return in Q, positive cycle bound and persistence on weight distances.")
+    print("95% explained variance. Counts for the residual condition, peak condition, weight return in Q, positive cycle bound and persistence on weight distances.")
     print("Medians for cycle bound (%), Q size, cycle vertices, weight distances checked for the cycle bound and all pairs of cycle vertices.")
     assert not valid["momentum", "95"]
     table = []
@@ -328,13 +328,13 @@ def verify(rows):
         (INITIAL, (204, 205, 205, 205, 205), (18.18, 26, 8, 16, 28), [41]*5)):
         group = valid[name, "95"]
         assert len(group) == 205
-        outcome = counts(group, "residual", "peak_test", "ordinary", "gamma", "subset_PH")
+        outcome = counts(group, "residual", "peak_bound", "ordinary", "gamma", "subset_PH")
         typical = [np.median([r[k] for r in group])
                    for k in ("gamma", "pairs", "vertices", "queries", "subset_pairs")]
         summary = (round(float(100*typical[0]), 2), *map(int, typical[1:]))
         print(name, outcome, summary, "by seed", per_seed(group, "gamma"))
         assert outcome == target and summary == medians and per_seed(group, "gamma") == seeds
-        label = {PLAIN:"Matched, rate 0.01", CONTROL:"Control, rate 0.10", INITIAL:"First five, rate 0.01"}[name]
+        label = {PLAIN:"Matched, rate 0.01", CONTROL:"Control, rate 0.10", INITIAL:"Unmatched, rate 0.01"}[name]
         cells = [f"{outcome[a]} ({summary[b]})" for a,b in [(0,1),(1,1),(3,3),(4,4)]]
         table.append(" & ".join([label, *cells]) + r"\\")
         assert counts(group, "full_PH") == ((179,) if name == CONTROL else (205,))
@@ -343,8 +343,8 @@ def verify(rows):
     assert sum(r["gamma"] > TOL and r["subset_PH"] > TOL for r in control95) == 168
     assert counts(control, "subset_PH") == (138,)
     assert sum(r["subset_PH"] > TOL >= r["ordinary"] for r in control) == 50
-    assert sum(r["gamma"] > TOL >= r["peak_test"] for r in control95) == 80
-    assert sum(r["peak_test"] > TOL >= r["gamma"] for r in control95) == 1
+    assert sum(r["gamma"] > TOL >= r["peak_bound"] for r in control95) == 80
+    assert sum(r["peak_bound"] > TOL >= r["gamma"] for r in control95) == 1
 
     print("Reusing endpoint distances. Queries, positive segments, epochs, mean best (%)")
     assert counts(control, "Q_reuse") == (97,)

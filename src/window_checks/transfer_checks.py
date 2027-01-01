@@ -35,18 +35,18 @@ if __name__ == '__main__':
     rows = [r for r in csv.DictReader(open(ROOT/'followup/window_outcomes.csv')) if r['arm'] == 'plain' and r['variant'] == 'full']
     short = [r for r in rows if r['shortfall'] == '1']
     gap = sorted(100*(float(r['B']) - float(r['M'])) for r in short)
-    emit('second cohort windows', len(rows), 'shortfalls', len(short), 'deficits pp', np.round(gap, 3), '>=1 pp', sum(x >= 1 for x in gap))
+    emit('matched plain windows', len(rows), 'shortfalls', len(short), 'deficits pp', np.round(gap, 3), '>=1 pp', sum(x >= 1 for x in gap))
     emit('component-restricted', sum(r['component_shortfall'] == '1' for r in rows))
     emit('projected maximiser: overstated on shortfalls', sum(float(r['view_best']) - float(r['w_at_view']) > 1e-6 for r in short), 'of', len(short))
     old = {(r['seed'], r['epoch']): r for r in csv.DictReader(open(ROOT/'window_checks/expected/direct_scans.csv'))}
     miss = {(r['seed'], r['epoch']) for r in csv.DictReader(open(ROOT/'window_checks/expected/panel_pairs.csv')) if r['shortfall'] == '1'}
-    emit('first cohort: overstated at projected maximiser', sum(old[k]['p_greater'] == '1' for k in miss), 'of', len(miss))
+    emit('unmatched plain: overstated at projected maximiser', sum(old[k]['p_greater'] == '1' for k in miss), 'of', len(miss))
     Z = np.load(ROOT/'minmax/checkpoints.npz')
     for i in range(5):
         D = dist(Z[f'gan{i}']); E = pc(D, [0, 1]); b, d = leading(E); I = np.triu_indices(len(D), 1)
         AE, AD = peaks(E)[I], peaks(D)[I]; e, w = E[I], D[I]; m = w > 0; c = e[m]/w[m]
         Q = (e <= b) & (AE >= d); exact = 1 - w[Q]/d
-        emit(f'game {i}: Prop5 {100*max(0, 1-c.max()*b/(c.min()*d)):.2f}  Prop6 exact residual min/max over pairs {100*(1-np.sqrt(b*b+w[Q]**2-e[Q]**2)/d).min():.2f} {100*(1-np.sqrt(b*b+w[Q]**2-e[Q]**2)/d).max():.2f}  measured min {100*(1-w[Q]/AD[Q]).min():.2f}')
+        emit(f'game {i}: ratio bound {100*max(0, 1-c.max()*b/(c.min()*d)):.2f}  residual bound min/max over pairs {100*(1-np.sqrt(b*b+w[Q]**2-e[Q]**2)/d).min():.2f} {100*(1-np.sqrt(b*b+w[Q]**2-e[Q]**2)/d).max():.2f}  measured min {100*(1-w[Q]/AD[Q]).min():.2f}')
     for s, (i, k) in ((19001, (142, 2000)), (19002, (144, 2000)), (19003, (141, 2000))):
         v = np.load(ROOT/f'data/resnet20/{s}/distances.npy'); D = np.zeros((2000, 2000)); D[np.triu_indices(2000, 1)] = v; D += D.T
         emit(s, 'weight drawdown on qualifying segment', f'{100*(1 - D[i-1, k-1]/D[i-1, i-1:k].max()):.3f}%', 'maximum', f'{100*max(0, (1 - D[np.triu_indices(2000,1)]/peaks(D)[np.triu_indices(2000,1)]).max()):.3f}%')
@@ -56,9 +56,9 @@ if __name__ == '__main__':
             D = np.zeros((99, 99)); D[np.triu_indices(99, 1)] = v; old.append(D + D.T)
     for f in sorted((ROOT/'followup/records').glob('plain_*/input-*.npz')): new.append(np.load(f)['D'])
     with Pool(int(os.environ.get('PH_WORKERS', 2))) as pool:
-        for name, Ds, axes in (('first cohort PC1-PC2', old, [0, 1]), ('second cohort PC1-PC2', new, [0, 1]), ('first cohort PC2-PC3', old, [1, 2])):
+        for name, Ds, axes in (('unmatched plain PC1-PC2', old, [0, 1]), ('matched plain PC1-PC2', new, [0, 1]), ('unmatched plain PC2-PC3', old, [1, 2])):
             r = np.array([x for x in pool.map(transfer, [(D, axes) for D in Ds], chunksize=4) if x])
-            emit(name, 'bars', len(r), 'positive: Prop5', (r[:, 0] > 0).sum(), 'Prop6 exact residual', (r[:, 1] > 0).sum(), 'observed endpoint over projected peak', (r[:, 2] > 1e-6).sum())
+            emit(name, 'bars', len(r), 'positive: ratio bound', (r[:, 0] > 0).sum(), 'residual bound', (r[:, 1] > 0).sum(), 'observed endpoint over projected peak', (r[:, 2] > 1e-6).sum())
     if '--check' in sys.argv:
         import re
         num = r'-?\d+(?:\.\d+)?'

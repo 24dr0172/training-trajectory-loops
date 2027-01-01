@@ -31,7 +31,7 @@ def diagnostics():
             im.verify()
     print('Verified',sum(map(len,expected.values())),'rows in',len(expected),'diagnostic exports and checked five diagnostic plot pairs.')
 def matched_outputs(out, expected):
-    """Check the new exports by epoch and compare the aggregate cells to the paper."""
+    """Check the exports for Tables 4 and 5 by epoch and compare the aggregate cells to the paper."""
     def read(name):
         with (out / name).open(newline='', encoding='utf-8') as stream:
             yield from csv.DictReader(stream)
@@ -112,11 +112,13 @@ def paper():
     expected=json.loads((ROOT/'analysis/table_rows.json').read_text())
     required={'matched_returns':2,'planes':2,'settings':9,'periods':3,'seeds':5,'paths':45,'rates':12,'followup':3,'cnn':5,'pairs':5,'games':5,'dense':5,'gauss':3}
     required.update(matched=3, selections=4, cycles=3, paths_summary=4, rates_summary=5)
-    required.update(returns=7, paired=5, projection=3, by_seed=6, fixed_times=4, segment_choices=4)
+    required.update(returns=7, paired=5, projection=3, by_seed=6, fixed_times=4, segment_choices=4, momentum_periods=6)
     if (out/'endpoint_summary.txt').read_text() != (ROOT/'comparisons/expected.txt').read_text():
         raise ValueError('Endpoint summary differs from the reference')
     if (out/'additional_summary.txt').read_text() != (ROOT/'comparisons/additional_expected.txt').read_text():
         raise ValueError('Additional comparison summary differs from the reference')
+    if (out/'momentum_summary.txt').read_text() != (ROOT/'comparisons/momentum_expected.txt').read_text():
+        raise ValueError('Momentum summary differs from the reference')
     matched_outputs(out, expected)
     short_outputs(out)
     def plot_keys(name):

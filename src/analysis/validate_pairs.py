@@ -10,7 +10,7 @@ from pathlib import Path
 allq=pd.read_csv(OUT/'qualifying_segments.csv.gz',dtype={'run':str,'epoch':str,'rate':str},keep_default_na=False)
 p=pd.read_csv(OUT/'plots.csv',dtype={'run':str,'epoch':str,'rate':str},keep_default_na=False)
 outrows=[];adaptive=[];seen=0
-# Pre-index by the original analysis keys
+# Pre-index by the analysis keys
 keys=['setting','run','epoch','plane','rate']
 segments={k:z for k,z in allq.groupby(keys)}
 ref=p.set_index(keys)
@@ -27,7 +27,7 @@ for group,run,e,rate,D in data():
         R=z.R.to_numpy();C=z.C.to_numpy()
         if plane==P23: Xuse=X[:,[1,2,0,*range(3,len(D))]]
         else: Xuse=X
-        # Test nested levels on the original candidates only. Add PC1 first for PC2-PC3.
+        # Check nested levels on the same candidates only. Add PC1 first for PC2-PC3.
         r=int((w>w[0]*1e-12).sum())
         ranks=sorted({m for m in [2,3,5,10,20,40,80,r] if m<=r})
         prev=C; gap=0.;checks=0
@@ -41,7 +41,7 @@ for group,run,e,rate,D in data():
             prev=bound
         err=np.max(abs(prev-R))
         assert gap<1e-8 and err<1e-7,(key,gap,err)
-        outrows.append(dict(zip(keys,key),pairs=len(I),nested_tests=checks,rank=r,violation_max=gap,full_rank_error=err))
+        outrows.append(dict(zip(keys,key),pairs=len(I),nested_checks=checks,rank=r,violation_max=gap,full_rank_error=err))
         # Additional diagnostic for PC1-PC2 with variance fitted within EACH window.
         if e!='' and plane==P12 and group in [FIRST,PLAIN]:
             m=int(np.searchsorted(np.cumsum(w),.95))+1
@@ -60,7 +60,7 @@ for group,run,e,rate,D in data():
                 assert abs(1-p0-float(current[column]))<1e-10
 v=pd.DataFrame(outrows); v.to_csv(OUT/'pair_validation.csv',index=False)
 a=pd.DataFrame(adaptive);a.to_csv(OUT/'first_95_variance.csv',index=False)
-print('Archive subset plots, loop plots, pairs, nested tests:',seen,len(v),v.pairs.sum(),v.nested_tests.sum())
+print('Archive subset plots, loop plots, pairs, nested checks:',seen,len(v),v.pairs.sum(),v.nested_checks.sum())
 print('Worst positive order discrepancy and full reconstruction error:',v.violation_max.max(),v.full_rank_error.max())
 print('First 95% variance: windows, min/median/max PCs, actual, hits',len(a),a.components.min(),a.components.median(),a.components.max(),a.positive.sum(),a.recovered.sum())
 print('Length reference independently verified for',len(a),'epochs.')

@@ -7,7 +7,7 @@ One row per plot. For the strongest loop [b, d) the script lists all qualifying
 segments (plotted end distance <= b, plotted peak >= d), then records
   ratio      smallest residual distance over them, divided by sqrt(d^2 - b^2)
   below      number of them with a positive Theorem 2 bound above tolerance
-  peak_test  number of them whose weight distance is below their own plotted peak
+  peak_condition  number of them whose weight distance is below their own plotted peak
              (Remark 2, positive lower bound above tolerance)
   q_min/max  smallest and largest drawdown in weight space on these segments
   weight_max largest drawdown in weight space over all segments
@@ -43,7 +43,7 @@ def measure(job):
     row = dict(setting=setting, run=run, epoch=epoch, plane=plane, rate=rate, states=len(D),
                variance=var[AXES[plane]].sum(), weight_max=W.max(), plot_max=drawdown(P, A).max(),
                bars=0, birth='', death='', bound=0., death_share='', pairs=0, ratio='', residual='',
-               below=0, peak_test=0, peak_bound='', q_min='', q_max='')
+               below=0, peak_condition=0, peak_bound='', q_min='', q_max='')
     z = collapsed_h1(P)
     z = z[1 - z[:, 0]/z[:, 1] > TOL] if len(z) else z
     if len(z):
@@ -56,7 +56,7 @@ def measure(job):
         assert np.all(W[Q] + 1e-9 >= sure) and np.all(W[Q] + 1e-9 >= 1 - D[Q]/A[Q])
         row.update(bars=len(z), birth=b, death=d, bound=1 - b/d, death_share=d/P.max(), pairs=int(Q.sum()),
                    ratio=res.min()/thr, residual=res.min(), below=int((sure > TOL).sum()),
-                   peak_test=int((1 - D[Q]/A[Q] > TOL).sum()), peak_bound=(1 - D[Q]/A[Q]).max(),
+                   peak_condition=int((1 - D[Q]/A[Q] > TOL).sum()), peak_bound=(1 - D[Q]/A[Q]).max(),
                    q_min=W[Q].min(), q_max=W[Q].max())
     return row
 
@@ -90,10 +90,10 @@ def jobs():
     for s in range(171301, 171306):
         for v in both: yield 'CNN dense', str(s), '', v, 10, every, (ROOT/f'data/dense/smallcnn_cifar10__sgd__seed{s}.npy', 10, 1)
         for j, e in enumerate(EPOCHS):
-            for v in both: yield 'single epoch, first five', str(s), e, v, 'all', packed, (ROOT/f'data/windows/{s}.npz', j)
+            for v in both: yield 'single epoch, unmatched plain', str(s), e, v, 'all', packed, (ROOT/f'data/windows/{s}.npz', j)
     for s in range(221401, 221406):
         for e in EPOCHS:
-            for v in both: yield 'single epoch, second five', str(s), e, v, 'all', single, ROOT/f'followup/records/plain_{s}/input-{e}.npz'
+            for v in both: yield 'single epoch, matched plain', str(s), e, v, 'all', single, ROOT/f'followup/records/plain_{s}/input-{e}.npz'
         for j, e in enumerate(EPOCHS):
             for v in both: yield 'single epoch, momentum 0.90', str(s), e, v, 'all', packed, (ROOT/f'momentum/records/{s}/windows.npz', j)
     for i in range(5): yield 'game', str(i), '', 'PC1-PC2', 'all', game, (ROOT/'minmax/checkpoints.npz', f'gan{i}')
@@ -110,6 +110,6 @@ if __name__ == '__main__':
     for k, g in groups.items():
         L = [r for r in g if r['bars']]
         f = lambda v: f'{min(v):9.2f} {max(v):9.2f}' if v else ' '*19
-        print(f'{k[0]:32}{k[1]:9}{k[2]!s:5}{len(g):6}{len(L):6}{sum(r["below"] > 0 for r in L):6}{sum(r["peak_test"] > 0 for r in L):5}',
+        print(f'{k[0]:32}{k[1]:9}{k[2]!s:5}{len(g):6}{len(L):6}{sum(r["below"] > 0 for r in L):6}{sum(r["peak_condition"] > 0 for r in L):5}',
               f([r['ratio'] for r in L]), f'{sum(r["q_max"] >= r["bound"] - TOL for r in L):6}',
               f([100*r['q_max'] for r in L]), f([100*r['weight_max'] for r in g]))

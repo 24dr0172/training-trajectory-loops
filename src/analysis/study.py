@@ -14,9 +14,9 @@ def check_text(results):
         assert f'{100*group.ref_B_plain.mean():.2f}'==rate
         print(f'Epochs {lo}-{hi}: {actual}/{n} reached B, {expect} expected ({rate}%).')
     p=pd.read_csv(results/'plots.csv',dtype={'run':str})
-    leading=p[(p.plane=='PC1-PC2') & p.setting.isin(['single epoch, first five','single epoch, second five'])]
+    leading=p[(p.plane=='PC1-PC2') & p.setting.isin(['single epoch, unmatched plain','single epoch, matched plain'])]
     for label,group in leading.groupby('setting'):
-        expected = (175,161,14) if label.endswith('first five') else (166,156,10)
+        expected = (175,161,14) if label.endswith('unmatched plain') else (166,156,10)
         n = int((group.bars>0).sum())
         reached = int(group.reached.sum())
         assert (n,reached,n-reached)==expected

@@ -6,12 +6,12 @@ momentum | 12 | 0/205 | - | - | - | - | - | - | - | -
 plain 0.10 | 12 | 34/205 | 0.14-17.50 | 0 | 0 | 0 | 0 | 3 | 3 | 2
 plain 0.01 | 12 | 166/205 | 0.02-48.06 | 0 | 0 | 0 | 0 | 164 | 161 | 157
 GAN | 12 | 5/5 | 79.52-98.82 | 5 | 5 | 5 | 5 | 5 | 5 | 5
-first five | 12 | 175/205 | 0.09-34.41 | 0 | 0 | 0 | 0 | 173 | 171 | 164
-first five | 23 | 205/205 | 23.74-84.67 | 0 | 0 | 68 | 68 | 205 | 130 | 86
+unmatched 0.01 | 12 | 175/205 | 0.09-34.41 | 0 | 0 | 0 | 0 | 173 | 171 | 164
+unmatched 0.01 | 23 | 205/205 | 23.74-84.67 | 0 | 0 | 68 | 68 | 205 | 130 | 86
 momentum | 95 | 0/205 | - | - | - | - | - | - | - | -
 plain 0.10 | 95 | 205/205 | 0.52-31.50 | 31 | 61 | 89 | 89 | 181 | 181 | 181
 plain 0.01 | 95 | 205/205 | 11.06-38.15 | 204 | 205 | 205 | 205 | 205 | 205 | 205
-first five | 95 | 205/205 | 12.34-47.68 | 204 | 205 | 205 | 205 | 205 | 205 | 205
+unmatched 0.01 | 95 | 205/205 | 12.34-47.68 | 204 | 205 | 205 | 205 | 205 | 205 | 205
 
 Matched plain SGD, PC2-PC3
 Seed | Epochs | Endpoint | Measured | Endpoint, >=2 marked checkpoints | Measured, >=2 marked checkpoints
@@ -21,18 +21,18 @@ Seed | Epochs | Endpoint | Measured | Endpoint, >=2 marked checkpoints | Measure
 221404 | 41 | 18 | 19 | 10 | 19
 221405 | 41 | 16 | 20 | 9 | 16
 Qualifying segments = 19148
-Segments certified by the peak test = 1016
-Segments certified by the endpoint test = 678
+Segments certified by the peak condition = 1016
+Segments certified by the endpoint condition = 678
 Segments with a measured weight return relative to every marked checkpoint = 3219
-Segments certified by the peak test that failed the measured criterion = 132
-Epochs passing the endpoint test on a qualifying two-update segment = 67
-Epochs passing the endpoint test on a segment with >=2 marked checkpoints = 33
+Segments certified by the peak condition that did not meet the measured criterion = 132
+Epochs meeting the endpoint condition on a qualifying two-update segment = 67
+Epochs meeting the endpoint condition on a segment with >=2 marked checkpoints = 33
 Epochs with a measured weight return relative to every marked checkpoint on a segment with >=2 marked checkpoints = 69
 
-Peak test on 97 two-update and 4,851 total segments per epoch
+Peak condition on 97 two-update and 4,851 total segments per epoch
 Group | Positive segments, two / all | Positive epochs, two / all | Equal maxima
 plain 0.01 | 1267 / 6291 | 67 / 67 | 205
-first five | 1390 / 7544 | 70 / 70 | 204
+unmatched 0.01 | 1390 / 7544 | 70 / 70 | 204
 
 Matched plain SGD, same epochs across planes
 Epochs | Marked checkpoints required | Total | PC1-PC2 | PC2-PC3 | Both
@@ -51,7 +51,7 @@ Pooled | 142 | 47 | 51 | 22 | 205 | 73 | 67
 
 Matched plain SGD, PC2-PC3
 Measured fall in weight distance >1% relative to every marked checkpoint on a segment of >=3 updates = 73 epochs
-Median best bound from the endpoint test among 67 certified epochs = 45.04%
+Median best bound from the endpoint condition among 67 certified epochs = 45.04%
 
 Minimum residual divided by threshold for each plot's strongest loop
 Group | Projection | Plots | Minimum | Maximum
@@ -59,12 +59,12 @@ plain 0.01 | 23 | 205 | 1.32 | 6.22
 momentum | 23 | 205 | 2.71 | 3.28
 GAN | 12 | 5 | 0.04 | 0.33
 
-Cycle bounds at 95% explained variance from v1.7.0 plot_results.csv, verified from distances
+Cycle bounds at 95% explained variance from plot_results.csv, verified from distances
 Group | All epochs | Positive | Median over all epochs
 plain 0.10 | 205 | 168 | 6.38%
 plain 0.01 | 205 | 204 | 17.21%
 
-Classifier census from stored v1.7.0 planar counts
+Classifier census from the stored planar counts
 Group | Plots | Plots with a loop | Retained loops
 Excluding control | 1394 | 1044 | 5536
 Control | 410 | 239 | 288

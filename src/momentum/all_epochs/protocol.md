@@ -1,0 +1,7 @@
+# Exploratory momentum replay, 31 December 2026
+
+Following the window-selection question, the original ten scheduled observations per epoch together with its starting state gave a return in epoch 198 of seed 221404. The originally dense 41 epochs in each of five runs showed none. This replay follows that inspection. It is an exploratory extension, with no new seeds.
+
+Replay all five matched momentum runs, starting with 221404 as a positive check, then 221401, 221402, 221403 and 221405. Use the original generators, augmentation, optimizer, FP32 and schedule. Validate against all available stored weight states, losses, data order and augmentation records. If they disagree, stop and report rather than treat divergent training as the original path. Keep double-precision pairwise distances from every update in every epoch, with the preceding endpoint. No restart with fresh optimizer state. Keep original files unchanged.
+
+The requested period is epochs 180 through 200 inclusive. Count positive epochs by seed and in total out of 105. Use the paper's definition of any within-epoch weight drawdown greater than 1e-6 over all eligible segments on the 99 states. Check the middle 41 epochs, all other epochs and the entire schedule separately for context. If a return is found, distinguish it from a return on a qualifying segment for the strongest loop in the specified plane. These epoch counts are descriptive repeated observations. No claim of stationarity.

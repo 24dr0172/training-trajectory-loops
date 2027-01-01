@@ -1,4 +1,4 @@
-"""Exploratory checks for the five plain-SGD runs in cohort 1. Checkpoint indices start at 1."""
+"""Exploratory checks for the five unmatched plain SGD runs. Checkpoint indices start at 1."""
 import os
 from concurrent.futures import ProcessPoolExecutor
 

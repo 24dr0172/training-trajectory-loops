@@ -1,4 +1,4 @@
-"""Reproduce the added checks in Sections 5–7 and Appendices C–D.
+"""Reproduce the short-segment checks in Sections 5–7 and Appendices C–D.
 
 Run from the extracted package with Python 3.12, without -O.
 python -B comparisons/short_scans.py . --output work/paper/short_checks
@@ -57,10 +57,10 @@ def game(cc, seed, x):
     plotted_peak = cc.peaks(P)[i, k]
     weight_return = 1 - D[i, k] / cc.peaks(D)[i, k]
     plotted_return = 1 - P[i, k] / plotted_peak
-    peak_test = 1 - D[i, k] / plotted_peak
+    peak_bound = 1 - D[i, k] / plotted_peak
     # Rank without looking at weight distances. Break ties by start and end.
     top = np.lexsort((k, i, -plotted_return))[0]
-    assert (peak_test <= weight_return + 1e-10).all()
+    assert (peak_bound <= weight_return + 1e-10).all()
     for points, values in ((x, weight_return), (scores, plotted_return)):
         after_one = np.linalg.norm(points[1:-1] - points[:-2], axis=1)
         after_two = np.linalg.norm(points[2:] - points[:-2], axis=1)
@@ -74,15 +74,15 @@ def game(cc, seed, x):
     return dict(seed=seed, two_segments=int(two.sum()),
                 two_plot=int((plotted_return[two] > TOL).sum()),
                 two_weight=int((weight_return[two] > TOL).sum()),
-                two_peak=int((peak_test[two] > TOL).sum()),
+                two_peak=int((peak_bound[two] > TOL).sum()),
                 shortest_weight=int(span[weight_return > TOL].min()),
-                shortest_peak=int(span[peak_test > TOL].min()),
+                shortest_peak=int(span[peak_bound > TOL].min()),
                 qualifying=len(lengths), min_span=int(lengths.min()), max_span=int(lengths.max()),
-                residual_pass=int((q["residual"] > TOL).sum()),
+                residual_segments=int((q["residual"] > TOL).sum()),
                 min_residual_bound=float(q["residual"].min()), cycle_bound=float(gamma),
                 cycle_queries=calls, cycle_vertices=len(vertices),
                 ranked_start=int(i[top]), ranked_end=int(k[top]),
-                ranked_peak_bound=float(peak_test[top]))
+                ranked_peak_bound=float(peak_bound[top]))
 
 
 def direction_row(D, q, group, seed, epoch):
@@ -122,7 +122,7 @@ def cnn(cc, root):
                 assert plane == "12"
                 continue
             selections[group, plane].append([q["B_pct"]] + [
-                int((q[test] > TOL).any()) for test in ("residual", "endpoint", "measured")])
+                int((q[rule] > TOL).any()) for rule in ("residual", "endpoint", "measured")])
             if plane == "23":
                 record = direction_row(D, q, group, seed, epoch)
                 epoch_rows.append(record[0])
@@ -176,7 +176,7 @@ def main():
     epoch_rows, summary, planes = cnn(cc, root)
     assert all(r["two_plot"] == r["two_weight"] == r["two_peak"] == 0 for r in games)
     assert all(r["ranked_peak_bound"] > TOL for r in games)
-    assert sum(r["residual_pass"] for r in games) == 187
+    assert sum(r["residual_segments"] for r in games) == 187
     assert (min(r["min_span"] for r in games), max(r["max_span"] for r in games)) == (214,331)
     assert [r["shortest_weight"] for r in games] == [103,133,116,158,173]
     assert [r["shortest_peak"] for r in games] == [107,138,118,160,176]
@@ -194,7 +194,7 @@ def main():
     for name, records in (("game_scans.csv", games), ("cnn_epochs.csv", epoch_rows),
                           ("cnn_angles.csv", summary), ("both_planes.csv", planes)):
         write_csv(args.output, name, records)
-    print("Verified five games, 615 CNN epochs, all six classifier rows and the new short-segment checks.")
+    print("Verified five games, 615 CNN epochs, all six classifier rows and the short-segment checks.")
 
 
 if __name__ == "__main__":

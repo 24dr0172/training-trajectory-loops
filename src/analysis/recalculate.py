@@ -21,7 +21,7 @@ OUT=Path(sys.argv[2] if len(sys.argv)>2 else 'results').resolve()
 OUT.mkdir(exist_ok=True,parents=True)
 E=1.e-6
 EPOCHS=list(range(55,76))+list(range(91,111))
-FIRST,PLAIN,MOM='single epoch, first five','single epoch, second five','single epoch, momentum 0.90'
+FIRST,PLAIN,MOM='single epoch, unmatched plain','single epoch, matched plain','single epoch, momentum 0.90'
 P12,P23='PC1-PC2','PC2-PC3'
 MS=[2,3,5,10,20,40,80,98]
 def filehash(path):
@@ -168,26 +168,26 @@ def run():
             h=barcode(P)
             rows=[(l,u) for l,u in h if 1-l/u>E]
             p=dict(**key,states=n,variance=v[ix].sum(),weight_max=W.max(),plot_max=pr.max(),
-                bars=len(rows),discarded=len(h)-len(rows),bound=0.,pairs=0,below=0,peak_test=0,
+                bars=len(rows),discarded=len(h)-len(rows),bound=0.,pairs=0,below=0,peak_condition=0,
                 max_step=P.diagonal(1).max(),diameter=P.max(),all_return=int(W.max()>E))
             if win:
                 p.update(total_intervals=(n-1)*(n-2)//2,ordinary_returns=int((np.triu(W,2)>E).sum()))
             plots.append(p)
             if not rows: continue
-            # Both tests for every retained bar, not only the strongest.
-            tests=[]
+            # Both conditions for every retained bar, not only the strongest.
+            met=[]
             for l,u in rows:
                 q=np.triu((P<=l)&(A>=u),1); assert q.any()
                 eps2=(D[q]**2-P[q]**2).clip(0).min()
-                tests.append((1-np.sqrt(l*l+eps2)/u>E,(1-D[q]/A[q]).max()>E))
-            p.update(any_certified=int(any(t[0] for t in tests)),any_peak=int(any(t[1] for t in tests)))
+                met.append((1-np.sqrt(l*l+eps2)/u>E,(1-D[q]/A[q]).max()>E))
+            p.update(any_certified=int(any(t[0] for t in met)),any_peak=int(any(t[1] for t in met)))
             b,d=max(rows,key=lambda lu:(lu[1]/lu[0],-lu[0]))
             B=1-b/d
             I,J=np.nonzero(np.triu((P<=b)&(A>=d),1)); assert len(I)>0
             S=segment_values(D,W,A,P,pr,I,J,b,d)
             R=S['R']; C=S['C']; L=S['length']; ratio=S['rho']; eps=S['residual']
             p.update(birth=b,death=d,bound=B,death_share=d/P.max(),pairs=len(I),ratio=ratio.min(),
-               residual=eps.min(),below=int((C>E).sum()),peak_test=int((S['P']>E).sum()),
+               residual=eps.min(),below=int((C>E).sum()),peak_condition=int((S['P']>E).sum()),
                peak_bound=(1-D[I,J]/A[I,J]).max(),q_min=R.min(),q_max=R.max(),
                shortest=L.min(),longest=L.max(),median_length=np.median(L),max_rho=ratio.max(),
                Cmax=C.max(),Cmin=C.min(),Pmax=S['P'].max(),R_minrho=R[ratio.argmin()],
@@ -253,7 +253,7 @@ def validate(df):
     # Preserve the enumeration order shared with the figure and table exporters.
     order=pd.read_csv(ROOT/'analysis/residual_threshold.csv',keep_default_na=False,dtype=str).set_index(idx).index
     ordered=comp.reindex(order)[ref.columns].reset_index()
-    for col in ('states','bars','pairs','below','peak_test'):
+    for col in ('states','bars','pairs','below','peak_condition'):
         ordered[col]=ordered[col].astype(int)
     ordered.to_csv(OUT/'residual_threshold.csv',index=False)
     print('Verified 1399 plots across all 17 numerical fields.',flush=True)

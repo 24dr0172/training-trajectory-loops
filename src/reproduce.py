@@ -56,7 +56,7 @@ def main():
     mode.add_argument("--diagnostics-only",action="store_true",
                       help="recompute classifier metrics, endpoint ratios and five GAN fit checks")
     mode.add_argument("--windows-only", action="store_true",
-                      help="recompute both planes of the 205 windows in plain-SGD cohort 1, segment plots and endpoint checks")
+                      help="recompute both planes of the 205 windows of the unmatched plain SGD runs, segment plots and endpoint checks")
     mode.add_argument("--followup-only",action="store_true",
                       help="verify the 28 runs and matched contrasts")
     mode.add_argument("--window-checks", action="store_true",
@@ -141,6 +141,8 @@ def main():
                                         env=env, check=True, cwd=ROOT, stdout=subprocess.PIPE)
                 (folder / (name + '_summary.txt')).write_bytes(result.stdout)
             comparison('short_scans', ROOT, '--output', folder / 'short_checks')
+            comparison('momentum_checks', ROOT, '--output', folder)
+            compare(ROOT / 'comparisons/momentum_epochs.csv', folder / 'momentum_epochs.csv')
             comparison('paper_rows', folder)
             comparison('summaries', tables)
             comparison('plot_matched', ROOT, figures / 'matched.pdf', '--png', figures / 'matched.png')

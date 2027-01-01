@@ -86,7 +86,7 @@ def compare(rows):
 
 def check_bounds(rows):
     """The observed bounds must equal those of the main analysis."""
-    names = {'plain':'single epoch, second five','momentum':'single epoch, momentum 0.90'}
+    names = {'plain':'single epoch, matched plain','momentum':'single epoch, momentum 0.90'}
     with (ROOT/'analysis/residual_threshold.csv').open(newline='') as f:
         known = {(r['setting'],r['run'],int(float(r['epoch']))):(float(r['bound']),float(r['weight_max']),float(r['q_max']))
                  for r in csv.DictReader(f) if r['setting'] in names.values() and r['plane']=='PC2-PC3'}

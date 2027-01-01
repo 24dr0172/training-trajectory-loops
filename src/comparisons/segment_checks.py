@@ -1,7 +1,7 @@
-"""Exploratory checks on segment selection (Section 5, Appendix D and the original comparison in README.md).
+"""Exploratory checks on segment selection (Section 5, Appendix D and the planned comparison in README.md).
 
 Uses only the stored distances in the extracted research package. Covers the 205 epochs of each
-matched condition and the 205 epochs of the first five plain runs, and stops if a number quoted in
+matched group and the 205 epochs of the unmatched plain runs, and stops if a number quoted in
 the paper differs. Takes a few seconds.
 
     python -B comparisons/segment_checks.py path/to/trajectory_returns [--tables DIR]
@@ -79,9 +79,9 @@ def peak_selections(p, d, q):
     assert np.all(g <= drawdown(d) + 1e-8)
     return [(len(s), np.count_nonzero(g[s]), g[s].max(initial=0)) for s in selected]
 
-def selection_data(results, condition):
-    """Epoch by selection by statistic (tests, positive tests, largest weight drawdown bound from the peak test)."""
-    data = np.array([record for group, _, _, _, record in results if group == condition])
+def selection_data(results, name):
+    """Epoch by selection by statistic (segments, certified segments, largest peak bound)."""
+    data = np.array([record for group, _, _, _, record in results if group == name])
     assert data.shape == (205, 4, 3)
     assert np.array_equal(data[:, 0, 0], data[:, 1, 0])
     assert np.all(data[:, 2, 0] == 97)
@@ -92,7 +92,7 @@ def check_selections(results):
     data = selection_data(results, 'plain 0.01')
     qualifying_best, _, two_best, all_best = data[:, :, 2].T
     assert np.array_equal(qualifying_best > 0, all_best > 0)
-    # Compare unrounded maxima within each epoch, including inconclusive zeros.
+    # Compare unrounded maxima within each epoch, including zeros where the condition fails.
     assert np.array_equal(two_best, all_best)
     # pool.map preserves jobs() order, with 41 consecutive plain records per seed.
     extra = (data[:, 1, 1] - data[:, 0, 1]).reshape(5, len(EPOCHS)).sum(axis=1)
@@ -106,10 +106,10 @@ def check_selections(results):
     assert np.array_equal(data[:,:,:2].sum(axis=0), [[19148,1016],[19148,1170],[19885,1267],[994455,6291]])
     assert list((data[:,:,2]>0).sum(axis=0)) == [67,66,67,67]
     assert (data[:,:,2].mean(axis=0)*100).round(2).tolist() == [14.27,14.84,15.36,15.36]
-    print('Peak test verified for 205 matched plain epochs.', *rows, sep='\n')
+    print('Peak condition verified for 205 matched plain epochs.', *rows, sep='\n')
     print('Two-update and exhaustive maxima agree in all 205 matched plain epochs.')
 
-    initial = selection_data(results, 'first five')
+    initial = selection_data(results, 'unmatched 0.01')
     qualifying_best, _, two_best, all_best = initial[:, :, 2].T
     assert np.count_nonzero(qualifying_best) == 68
     assert np.count_nonzero(all_best) == 70
@@ -123,7 +123,7 @@ def check_selections(results):
 def measure(job):
     group,seed,epoch,d,package = job
     comparison = None
-    r, out, planes, tests = drawdown(d), Counter(), {}, None
+    r, out, planes, margins = drawdown(d), Counter(), {}, None
     out['anywhere'] = r.max()>TOL
     for name,columns in (('12',[0,1]),('23',[1,2])):
         p = plot(d,columns)
@@ -145,13 +145,13 @@ def measure(job):
             minimum = np.where(J,d[ii],np.inf).min(axis=1)
             out['every j'] = (1-d[ii,kk]/minimum>TOL).any()
             residual = np.sqrt((d[I,K]**2-p[I,K]**2).clip(0))
-            out['residual test'] = (q&(1-np.sqrt(bars[0][0]**2+residual**2)/bars[0][1]>TOL)).any()
+            out['residual condition'] = (q&(1-np.sqrt(bars[0][0]**2+residual**2)/bars[0][1]>TOL)).any()
             guarantee = np.where(a>0,1-d[I,K]/np.where(a>0,a,1),-np.inf)[q].max()
-            out['peak test'] = guarantee>TOL
-            out['peak test and reached'] = guarantee>TOL and reach.any()
-            out['peak test guarantees the bound'] = guarantee>=bound and reach.any()
-            tests = guarantee,residual[q].min()/np.sqrt(bars[0][1]**2-bars[0][0]**2)
-        if name=='23' and group in ('plain 0.01','first five'):
+            out['peak condition'] = guarantee>TOL
+            out['peak condition and reached'] = guarantee>TOL and reach.any()
+            out['peak condition guarantees the bound'] = guarantee>=bound and reach.any()
+            margins = guarantee,residual[q].min()/np.sqrt(bars[0][1]**2-bars[0][0]**2)
+        if name=='23' and group in ('plain 0.01','unmatched 0.01'):
             comparison = peak_selections(p,d,q)
         if name=='23' and group=='plain 0.01':
             for least in (3,10):
@@ -175,7 +175,7 @@ def measure(job):
             out['both bounds within reach'] = 1
             for name in planes:
                 out['then reached '+name] = out['reached '+name]
-    return group,{k:int(v) for k,v in out.items()},planes.get('23'),tests,comparison
+    return group,{k:int(v) for k,v in out.items()},planes.get('23'),margins,comparison
 
 def jobs(package):
     for seed in range(221401,221406):
@@ -192,7 +192,7 @@ def jobs(package):
         with np.load(package/f'data/windows/{seed}.npz',allow_pickle=False) as f:
             assert f['epochs'].tolist()==EPOCHS
             for epoch,row in zip(EPOCHS,f['distances'],strict=True):
-                yield 'first five',seed,epoch,squareform(row),package
+                yield 'unmatched 0.01',seed,epoch,squareform(row),package
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__,formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -204,19 +204,19 @@ def main():
         raise SystemExit('Use Python without optimisation.')
     with ProcessPoolExecutor(min(6,os.cpu_count() or 1)) as pool:
         results = list(pool.map(measure,jobs(package),chunksize=8))
-    total, bounds, tests, epochs = {}, {}, {}, Counter()
-    for group,row,bound,test,_ in results:
-        tests.setdefault(group,[]).append(test)
+    total, bounds, margins, epochs = {}, {}, {}, Counter()
+    for group,row,bound,margin,_ in results:
+        margins.setdefault(group,[]).append(margin)
         epochs[group] += 1
         total.setdefault(group,Counter()).update(row)
         bounds.setdefault(group,[]).append(bound)
-    assert dict(epochs)==dict.fromkeys(('plain 0.01','momentum','plain 0.10','first five'),205)
+    assert dict(epochs)==dict.fromkeys(('plain 0.01','momentum','plain 0.10','unmatched 0.01'),205)
     names = {'plain 0.01':'Plain SGD, rate 0.01','momentum':'Momentum 0.90, rate 0.01','plain 0.10':'Plain SGD, rate 0.10'}
     rows = []
     for group,label in names.items():
         t, b = total[group], bounds[group]
         assert t['loop 23']==205
-        counts = [t[k] for k in ('residual test','peak test','anywhere','returned 23','reached 23','some j','every j')]
+        counts = [t[k] for k in ('residual condition','peak condition','anywhere','returned 23','reached 23','some j','every j')]
         rows.append(' & '.join([label,f'{100*min(b):.2f}--{100*max(b):.2f}',*map(str,counts)])+' \\\\')
     print(*rows,sep='\n')
     assert [row.split(' & ')[1:] for row in map(lambda x: x.rstrip(' \\'), rows)] == [
@@ -225,27 +225,27 @@ def main():
         ['84.90--91.20','0','0','205','130','0','0','0']]
     selections = check_selections(results)
     plain = total['plain 0.01']
-    pooled = plain+total['first five']
+    pooled = plain+total['unmatched 0.01']
     quoted = [(plain,{'loop 12':166,'returned 12':164,'reached 12':156,'reached 23':66,
                       'reached, 3 updates or more':41,'reached, 10 updates or more':5,
                       'returned, 3 updates or more':205,'returned, 10 updates or more':205,
                       'reached, largest on two updates':64,
-                      'peak test and reached':64,'peak test guarantees the bound':43,
+                      'peak condition and reached':64,'peak condition guarantees the bound':43,
                       'reached on one cycle, first order':21,'reached on one cycle, second order':22,
                       'strongest first, epochs':159,'strongest first, fail':10,'strongest first, missed':1,
                       'cutoff first, epochs':161,'cutoff first, fail':10,'cutoff first, missed':1}),
-              (total['first five'],{'reached 23':68,'peak test guarantees the bound':49}),
+              (total['unmatched 0.01'],{'reached 23':68,'peak condition guarantees the bound':49}),
               (pooled,{'both planes':341,'both bounds within reach':131,'then reached 12':125,'then reached 23':122})]
     for counts,expected in quoted:
         for name,value in expected.items():
             assert counts[name]==value,(name,counts[name],value)
             print(f'{name:36s}{value:4d}')
-    guarantee = np.array(tests['plain 0.01'])[:,0]
+    guarantee = np.array(margins['plain 0.01'])[:,0]
     median = f'{100*np.median(guarantee[guarantee>TOL]):.2f}'
     assert median=='45.04',median
-    print(f'Median bound from the peak test in certified epochs, percent {median}')
+    print(f'Median bound from the peak condition in certified epochs, percent {median}')
     for group,expected in (('plain 0.01','1.32--6.22'),('momentum','2.71--3.28')):
-        ratio = np.array(tests[group])[:,1]
+        ratio = np.array(margins[group])[:,1]
         text = f'{ratio.min():.2f}--{ratio.max():.2f}'
         assert text==expected,(group,text)
         print(f'residual over threshold, {group:11s}{text}')

@@ -1,4 +1,4 @@
-"""Post hoc geometric comparisons. Write only to work/window_checks/."""
+"""Exploratory geometric comparisons. Write only to work/window_checks/."""
 import csv
 import sys
 from pathlib import Path

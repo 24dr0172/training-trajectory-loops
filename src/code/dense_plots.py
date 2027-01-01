@@ -1,4 +1,4 @@
-"""Plot distance and sampling diagnostics for the first five plain SGD runs. Omit initialisation."""
+"""Plot distance and sampling diagnostics for the unmatched plain SGD runs. Omit initialisation."""
 from metrics import DATA,OUT,rows
 from resnet20 import pca
 import numpy as np

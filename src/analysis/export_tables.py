@@ -17,13 +17,13 @@ assert read('pair_validation').pairs.sum()==25058
 assert len(p)==1399 and p.pairs.sum()==45176 and p.discarded.sum()==0
 assert read('first_95_variance').recovered.sum()==799
 assert read('component_recovery').hit.tolist()==[0,44,131,340,803,1696,2743,3035]
-a,b,c=[p.setting==('single epoch, '+t) for t in ['first five','second five','momentum 0.90']]
+a,b,c=[p.setting==('single epoch, '+t) for t in ['unmatched plain','matched plain','momentum 0.90']]
 u,v=p.plane=='PC1-PC2',p.plane=='PC2-PC3'
 g=p.setting=='game'; e=p.setting=='epoch ends'; h=p.setting=='constant 0.99'
 sets=[
 ('Game',g&u,(5,5,5,5,5,0)),
 ('Plain SGD, all ten', (a|b)&u,(410,341,0,0,337,317)),
-('Plain SGD, first five',a&v,(205,205,0,68,205,68)),
+('Plain SGD, unmatched',a&v,(205,205,0,68,205,68)),
 ('Epoch ends',e&v,(45,41,0,0,1,0)),
 ('Epoch ends',e&u,(45,3,0,0,0,0)),
 ('Epoch ends, constant 0.99',h&u,(10,7,0,0,0,0)),

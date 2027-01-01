@@ -1,7 +1,7 @@
 """Recompute the control at learning rate 0.10 and its comparisons from the stored distances.
 
 Checks the plan, the analysis code, the matched seeds, every reference row in expected/ and the
-results in Section 5, Tables 1 and 3, Appendix D and the original comparisons in README.md.
+results in Section 5, Tables 1 and 3, Appendix D and the planned comparisons in README.md.
 usage: python -B step_size/verify.py [output directory]     (default: work/step_size)
        python -B step_size/verify.py --write-reference      (rewrites the exploratory rows in expected/)
 """
@@ -14,7 +14,7 @@ from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 import numpy as np
 from scipy.spatial.distance import squareform
-from analyse import SEEDS,EPOCHS,TOL,UP,bars,dist,drawdown,measure,pca,peaks,test
+from analyse import SEEDS,EPOCHS,TOL,UP,bars,dist,drawdown,measure,pca,peaks,test as guarantees
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
@@ -84,7 +84,7 @@ def averaging(condition,D):
                 averaging_cosine=(np.diag(H,1)/(lengths[1:]*lengths[:-1])).mean(),averaging_bound=bound(changed))
 
 def projections(D):
-    """The residual test for the strongest loop in the components explaining 95% and 99% of the variance."""
+    """The residual condition for the strongest loop in the components explaining 95% and 99% of the variance."""
     D = (D+D.T)/2
     S,w = pca(D)
     out = {}
@@ -92,7 +92,7 @@ def projections(D):
         m = int(np.searchsorted(np.cumsum(w),share/100))+1
         P = dist(S[:,:m])
         B = bars(P)
-        out |= {f'components_{share}':m,f'loop_{share}':int(bool(B)),f'guarantee_{share}':test(D,P,B[0])[0] if B else 0.}
+        out |= {f'components_{share}':m,f'loop_{share}':int(bool(B)),f'guarantee_{share}':guarantees(D,P,B[0])[0] if B else 0.}
     return out
 
 def reference(D):
@@ -118,13 +118,13 @@ def by_length(P,returned):
     return 1-fail,float(np.median(J-I))
 
 def any_peak(D):
-    """Peak test for every retained loop in each plane."""
+    """Peak condition for every retained loop in each plane."""
     D = (D+D.T)/2
     S = pca(D)[0]
     out = {}
     for name,cols in (('12',slice(0,2)),('23',slice(1,3))):
         P = dist(S[:,cols])
-        out[f'any_peak_{name}'] = int(any(test(D,P,x)[1]>TOL for x in bars(P)))
+        out[f'any_peak_{name}'] = int(any(guarantees(D,P,x)[1]>TOL for x in bars(P)))
     return out
 
 def loss_return(D,L):
@@ -147,7 +147,7 @@ def perpendicular(D):
 def one_run(job):
     condition,seed = job
     planned,explored = [],[]
-    if condition=='first five':
+    if condition=='unmatched_0.01':
         with np.load(ROOT/f'data/windows/{seed}.npz') as f:
             assert f['epochs'].tolist()==EPOCHS
             return [],[dict(condition=condition,seed=seed,epoch=e,**projections(squareform(d))) for e,d in zip(EPOCHS,f['distances'],strict=True)]
@@ -199,7 +199,7 @@ def write(where,rows):
 def quoted(planned,explored,out):
     """Compare the counts and rounded values printed in the paper."""
     P = {c:[r for r in planned if r['condition']==c] for c in CONDITIONS}
-    X = {c:[r for r in explored if r['condition']==c] for c in (*CONDITIONS,'first five')}
+    X = {c:[r for r in explored if r['condition']==c] for c in (*CONDITIONS,'unmatched_0.01')}
     assert all(len(v)==205 for v in (*P.values(),*X.values()))
     col = lambda rows,key:np.array([float(r[key]) if r[key]!='' else 0. for r in rows])
     count = lambda rows,key,above=TOL:int((col(rows,key)>above).sum())
@@ -280,13 +280,13 @@ def quoted(planned,explored,out):
         ['221405','82.56','41','16.11','10','1','41','89.21','28','5']])
     check('guarantees per seed at 99% of the variance, rate 0.10',by_seed('plain_0.10',lambda r:r['guarantee_99']>TOL),[28,29,27,31,30])
     larger = []
-    for name in ('first five',*CONDITIONS):
+    for name in ('unmatched_0.01',*CONDITIONS):
         for share in (95,99):
             m = col(X[name],f'components_{share}').astype(int)
             larger.append([name,str(share),f'{m.min()}--{m.max()}',str(count(X[name],f'loop_{share}',0)),str(count(X[name],f'guarantee_{share}')),
                            pct(np.median(col(X[name],f'guarantee_{share}')))])
     check('Leading components at 95% and 99% explained variance',larger,[
-        ['first five','95','18--22','205','204','14.24'],['first five','99','42--51','205','205','18.00'],
+        ['unmatched_0.01','95','18--22','205','204','14.24'],['unmatched_0.01','99','42--51','205','205','18.00'],
         ['plain_0.01','95','18--23','205','204','12.50'],['plain_0.01','99','41--52','205','205','17.59'],
         ['plain_0.10','95','25--29','205','31','0.00'],['plain_0.10','99','62--65','173','145','5.77'],
         ['momentum_0.01','95','5--6','0','0','0.00'],['momentum_0.01','99','11--14','0','0','0.00']])
@@ -300,7 +300,7 @@ def main():
     out = Path(sys.argv[1]).resolve() if len(sys.argv)>1 and not write_reference else ROOT/'work/step_size'
     out.mkdir(parents=True,exist_ok=True)
     frozen()
-    jobs = [(c,s) for c in CONDITIONS for s in SEEDS]+[('first five',s) for s in range(171301,171306)]
+    jobs = [(c,s) for c in CONDITIONS for s in SEEDS]+[('unmatched_0.01',s) for s in range(171301,171306)]
     with ProcessPoolExecutor(max_workers=min(4,os.cpu_count() or 1)) as pool:
         results = list(pool.map(one_run,jobs))
     planned = [r for a,_ in results for r in a]

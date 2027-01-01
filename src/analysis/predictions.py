@@ -9,7 +9,7 @@ def check(release, results):
     keys = ['run','epoch']
     p = pd.read_csv(results/'plots.csv', dtype={'run':str})
     q = pd.read_csv(results/'qualifying_segments.csv.gz', dtype={'run':str})
-    settings = ['single epoch, first five', 'single epoch, second five']
+    settings = ['single epoch, unmatched plain', 'single epoch, matched plain']
     plane = 'PC1-PC2'
     a = p[(p.plane==plane) & p.setting.isin(settings) & (p.bars>0)]
     assert len(a)==341

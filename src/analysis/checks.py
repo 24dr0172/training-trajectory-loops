@@ -53,21 +53,21 @@ def check(path):
     loop = [r for r in records if int(r['bars'])]
     for r in loop:
         assert float(r['ratio']) < 1 if int(r['below']) else float(r['ratio']) >= 1
-        assert int(r['peak_test']) >= int(r['below'])
+        assert int(r['peak_condition']) >= int(r['below'])
         assert (int(r['below'])==int(r['pairs'])) if r['setting']=='game' else not int(r['below'])
     for desc, group, expected in [
         ('Epoch ends PC2-PC3', [r for r in loop if r['setting']=='epoch ends' and r['plane']=='PC2-PC3'],(41,0,1,0,0,0)),
         ('Plain SGD PC1-PC2', list(selected.values()), (341,0,337,317,0,0)),
-        ('Plain SGD PC2-PC3', [r for r in loop if r['setting']=='single epoch, first five' and r['plane']=='PC2-PC3'],(205,0,205,68,68,65)),
-        ('Plain matched PC2-PC3', [r for r in loop if r['setting']=='single epoch, second five' and r['plane']=='PC2-PC3'],(205,0,205,66,67,64)),
+        ('Plain SGD PC2-PC3', [r for r in loop if r['setting']=='single epoch, unmatched plain' and r['plane']=='PC2-PC3'],(205,0,205,68,68,65)),
+        ('Plain matched PC2-PC3', [r for r in loop if r['setting']=='single epoch, matched plain' and r['plane']=='PC2-PC3'],(205,0,205,66,67,64)),
         ('Momentum PC2-PC3', [r for r in loop if r['setting']=='single epoch, momentum 0.90' and r['plane']=='PC2-PC3'],(205,0,0,0,0,0)),
         ('Game PC1-PC2', [r for r in loop if r['setting']=='game'],(5,5,5,0,5,0))]:
         hit = lambda r: float(r['q_max']) >= float(r['bound'])-TOL
-        peak = lambda r: int(r['peak_test'])>0
+        peak = lambda r: int(r['peak_condition'])>0
         result = (len(group), sum(int(r['below'])>0 for r in group), sum(float(r['q_max'])>TOL for r in group),
                   sum(map(hit,group)),sum(map(peak,group)),sum(hit(r) and peak(r) for r in group))
         assert result == expected, (desc,result)
-        print(desc,'(loops, guaranteed, observed, met plot bound, peak test, last two together)', result)
+        print(desc,'(loops, guaranteed, observed, met plot bound, peak condition, last two together)', result)
     assert sum(float(r['q_min'])<float(r['bound'])-TOL and hit(r) for r in selected.values())==309
     sample = [r for r in read('minmax/gan_sampling.csv') if int(r['stride'])==10]
     assert len(sample)==5 and all(int(r['checkpoints'])==41 and float(r['H_pp'])>100*TOL for r in sample)

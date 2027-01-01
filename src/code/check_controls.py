@@ -1,4 +1,4 @@
-"""Cross-table tests for the exploratory comparisons. Percentages use unrounded inputs."""
+"""Cross-table checks for the exploratory comparisons. Percentages use unrounded inputs."""
 from statistics import median
 from metrics import OUT, rows
 

@@ -1,4 +1,4 @@
-"""Post hoc within-epoch PCA, tests on all qualifying segments and endpoint bounds."""
+"""Exploratory within-epoch PCA, checks on all qualifying segments and endpoint bounds."""
 import numpy as np
 from scipy.linalg import eigh
 from metrics import OUT, bars, gram, dist, write

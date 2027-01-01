@@ -7,7 +7,7 @@ import csv
 from pathlib import Path
 from statistics import median
 
-PLAIN, CONTROL, FIRST = "plain 0.01", "plain 0.10", "first five"
+PLAIN, CONTROL, UNMATCHED = "plain 0.01", "plain 0.10", "unmatched 0.01"
 TOL = 1e-6
 
 
@@ -46,7 +46,7 @@ def returns(plots):
             raise ValueError(f"Incomplete sample for {group}, {plane}")
         valid = [r for r in subset if int(r["loop"])]
         if not valid:
-            # No retained loop means there are no qualifying segments to test.
+            # No retained loop means there are no qualifying segments to check.
             yield tex(label, f"PC{plane[0]}--PC{plane[1]}", f"0/{len(subset)}",
                       "---", "---", "---", "---")
             continue
@@ -79,11 +79,11 @@ def paired(plots):
 def projection(plots, cycles):
     """Table 3 gives positive epoch counts and median weight-distance queries."""
     for group, label in ((PLAIN, "Matched, rate 0.01"), (CONTROL, "Control, rate 0.10"),
-                         (FIRST, "First five, rate 0.01")):
+                         (UNMATCHED, "Unmatched, rate 0.01")):
         keys = [k for k in plots if k[0] == group and k[3] == "95"]
         if len(keys) != 205 or any(not int(plots[k]["loop"]) for k in keys):
             raise ValueError(f"Missing 95% projection results for {group}")
-        # All three tests in training order check one weight pair per segment.
+        # All three conditions in training order use one weight pair per segment.
         costs = median(int(cycles[k]["pairs"]) for k in keys)
         counts = count([plots[k] for k in keys], "residual", "endpoint", "peak")
         cells = [f"{n} ({costs})" for n in counts]

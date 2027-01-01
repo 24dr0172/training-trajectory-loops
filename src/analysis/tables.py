@@ -19,7 +19,7 @@ def span(v, k=2):
     return a if a == b else a + '--' + b
 def mid(v): return f'{median(v):.2f} [{min(v):.2f}, {max(v):.2f}]'
 
-one, two = 'single epoch, first five', 'single epoch, second five'
+one, two = 'single epoch, unmatched plain', 'single epoch, matched plain'
 lines = []
 for s in ('19001', '19002', '19003'):
     if lines: lines.append(r'\midrule')
@@ -77,7 +77,7 @@ S = {r['process']: r for r in rows(ROOT/'tables/noise_summary.csv') if r['seed']
 def rng(r, key, k):
     if not r[key + '_median']: return '--'
     m, a, b = (f"{F(r[key+'_'+t]):.{k}f}" for t in ('median', 'min', 'max')); return f'{m} [{a}, {b}]'
-for p, label in (('cnn', 'CNNs, first five'), ('walk', 'Random walks'), ('quadratic', 'Noisy descents')):
+for p, label in (('cnn', 'CNNs, unmatched'), ('walk', 'Random walks'), ('quadratic', 'Noisy descents')):
     r = S[p]
     lines.append(' & '.join([label, f"{r['nonempty']} of {r['n']}", rng(r, 'bars', 0), rng(r, 'bound_pct', 2), rng(r, 'direct_pct', 2), rng(r, 'largest_death_over_step', 2), rng(r, 'peak_pct_diameter', 2)]))
 write('gauss.tex', lines)

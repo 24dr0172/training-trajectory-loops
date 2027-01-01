@@ -1,4 +1,4 @@
-"""Read recalculate.py output and tabulate all archive checks. Use raw values for tests."""
+"""Read recalculate.py output and tabulate all archive checks. Use unrounded values for comparisons."""
 import sys,os
 from pathlib import Path
 import numpy as np
@@ -11,7 +11,7 @@ def save(obj,key):
     df.to_csv(out/f"{key}.csv",index=False)
     return df
 P12,P23='PC1-PC2','PC2-PC3'
-F,A,M='single epoch, first five','single epoch, second five','single epoch, momentum 0.90'
+F,A,M='single epoch, unmatched plain','single epoch, matched plain','single epoch, momentum 0.90'
 p=read('plots.csv'); q=read('qualifying_segments.csv.gz'); w=p[p.epoch.notna()].copy()
 assert len(w)==1230 and w[p.columns[0]].notna().all()
 tol=1e-6

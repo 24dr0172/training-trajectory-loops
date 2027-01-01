@@ -1,4 +1,4 @@
-"""Measure pairwise distance ratios and test how sensitive the selected span is to rounding."""
+"""Measure pairwise distance ratios and check how sensitive the selected span is to rounding."""
 from metrics import rows, OUT
 import numpy as np
 

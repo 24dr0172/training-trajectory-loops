@@ -38,7 +38,7 @@ def parity(d, path, death):
             take = group == label[min(left,right)]
             assert np.all(d[np.ix_(near[take],near[~take])] >= death)
             return u, near[take]
-    raise ValueError("The parity test could not verify that the cycle survives to the chosen scale.")
+    raise ValueError("The parity check could not verify that the cycle survives to the chosen scale.")
 
 
 def filling(d, path, death, cycle):

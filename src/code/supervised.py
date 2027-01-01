@@ -1,4 +1,4 @@
-"""Sampling and drawdown checks for the four pilot runs and five plain-SGD CNNs in cohort 1."""
+"""Sampling and drawdown checks for the four pilot runs and five unmatched plain SGD CNNs."""
 import argparse
 import hashlib
 import json
@@ -134,7 +134,7 @@ def compute(archive_only=False):
         for rate in RATES:
             r,z,peak,draw=grid(name,d,rate)
             grids.append(r)
-        # Exploratory check in cohort 1 using cutoffs chosen after examining the pilot data.
+        # Exploratory check in the unmatched runs using cutoffs chosen after examining the pilot data.
         for share in SCALES:
             cutoff=share*d.max()
             keep=[x for x in z if x[1]>=cutoff]
@@ -154,7 +154,7 @@ def compute(archive_only=False):
         assert len(replication)==6
         write(OUT/'seed_outcomes.csv',replication)
         fresh=replication[1:]
-        print('Cohort 1. Median within-run difference B(10) minus B(1) in percentage points',
+        print('Unmatched plain SGD. Median within-run difference B(10) minus B(1) in percentage points',
               median(x['primary_B10_minus_B1'] for x in fresh))
         print('Runs with a nonempty diagram at ten checkpoints per epoch',sum(x['bars10']>0 for x in fresh),'of 5')
 

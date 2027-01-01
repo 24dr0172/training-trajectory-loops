@@ -1,4 +1,4 @@
-seed,two_segments,two_plot,two_weight,two_peak,shortest_weight,shortest_peak,qualifying,min_span,max_span,residual_pass,min_residual_bound,cycle_bound,cycle_queries,cycle_vertices,ranked_start,ranked_end,ranked_peak_bound
+seed,two_segments,two_plot,two_weight,two_peak,shortest_weight,shortest_peak,qualifying,min_span,max_span,residual_segments,min_residual_bound,cycle_bound,cycle_queries,cycle_vertices,ranked_start,ranked_end,ranked_peak_bound
 0,399,0,0,0,103,107,1,214,214,1,0.9544287967180778,0.9547901307869867,531,215,94,308,0.9611366654209823
 1,399,0,0,0,133,138,160,277,281,160,0.6328788705940714,0.7141020247517529,1053,279,121,399,0.8838131179944727
 2,399,0,0,0,116,118,1,234,234,1,0.8933343095763726,0.8942866284500797,582,235,166,400,0.9120329367762494

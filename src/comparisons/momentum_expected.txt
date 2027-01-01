@@ -1,0 +1,17 @@
+period | epochs | weight return | on a qualifying segment | relative to a marked checkpoint | median and maximum of the largest drawdown (%)
+1-54 | 270 | 27 | 0 | 0 | 2.74 15.63
+matched | 205 | 0 | 0 | 0 | -
+76-90 | 75 | 0 | 0 | 0 | -
+111-179 | 345 | 4 | 0 | 0 | 0.04 0.09
+180-200 | 105 | 31 | 3 | 0 | 0.14 3.05
+all | 1000 | 62 | 3 | 0 | 0.39 15.63
+1-54: spans 3-38, median 4, by seed 5 5 5 4 8
+180-200: spans 41-98, median 84, by seed 4 10 6 6 5
+epochs with a return by seed: 9 15 13 10 15
+visible at the scheduled states: 1
+epochs with a return on a qualifying segment: 221402/196, 221405/190, 221405/193
+expected for random segments: 4.4
+PC2-PC3 bounds (%): 77.13-92.62
+qualifying segments: 3938, smallest excess over the farthest marked checkpoint (%): 0.83
+loops: 1223 in PC2-PC3 and 2 in PC1-PC2
+smallest ratio to the threshold: 2.71

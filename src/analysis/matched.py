@@ -58,7 +58,7 @@ def table():
                     f'{100*frame.bound_plain.median():.2f}',f'{100*frame.bound_momentum.median():.2f}'])
     (tables/'seeds.tex').write_text(body)
     body=''
-    for j,label in [(7,'Matched, plain'),(8,'Matched, 0.90'),(2,'First five, plain'),(1,'All ten, plain'),
+    for j,label in [(7,'Matched, plain'),(8,'Matched, 0.90'),(2,'Unmatched, plain'),(1,'All ten, plain'),
                     (6,'Matched, 0.90'),(3,'Epoch ends'),(4,'Epoch ends'),(5,'Extra runs, 0.99'),(0,'Game')]:
         a=rows.iloc[j]
         if j in (1,3,0): body+=r'\addlinespace[3pt]'+'\n'
@@ -110,7 +110,7 @@ def threshold():
         ax.axvline(1,color=ink,lw=1,ls='--',zorder=1)
         ax.set_title(('A   PC1–PC2' if j==0 else 'B   PC2–PC3'),loc='left',pad=26)
         if not j: ax.set_ylabel('Largest weight drawdown (%)')
-        groups=[('First five','single epoch, first five',navy,'o'),('Matched plain','single epoch, second five',teal,'^')]
+        groups=[('Unmatched plain','single epoch, unmatched plain',navy,'o'),('Matched plain','single epoch, matched plain',teal,'^')]
         if j==0: groups.extend([('Game','game',violet,'D'),('Epoch ends',['epoch ends','constant 0.99'],ink,'x')])
         else: groups.extend([('Momentum','single epoch, momentum 0.90',orange,'s'),('Epoch ends','epoch ends',ink,'x')])
         for lg,g,col,mark in groups:

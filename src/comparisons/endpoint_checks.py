@@ -1,4 +1,4 @@
-"""Check the endpoint test and the measured comparisons with marked checkpoints."""
+"""Check the endpoint condition and the measured comparisons with marked checkpoints."""
 import argparse
 import csv
 import os
@@ -11,7 +11,7 @@ for name in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"):
 import numpy as np
 from scipy.spatial.distance import pdist, squareform
 
-PLAIN, CONTROL, INITIAL = "plain 0.01", "plain 0.10", "first five"
+PLAIN, CONTROL, INITIAL = "plain 0.01", "plain 0.10", "unmatched 0.01"
 TOL = 1e-6
 KEY = ("group", "seed", "epoch", "plane")
 PERIODS = ((55, 75), (91, 110))
@@ -37,7 +37,7 @@ def fall(end, reference):
 
 
 def peak_baseline(D, A):
-    """Weight drawdown bounds from the peak test on all pairs in the recorded order, without filtering by Q."""
+    """Peak bound on weight drawdown for all pairs in the recorded order, without filtering by Q."""
     i, k = np.triu_indices(len(D), 1)
     positive = A[i, k] > 0
     bounds = np.zeros(len(i))
@@ -70,7 +70,7 @@ def measure(key, D, scores, release, ref):
     assert J.any(axis=1).all() and len(i) == int(ref["pairs"]), key
     multiple = J.sum(axis=1) >= 2
 
-    # Each test needs only the plotted segment and the weight distance at its end.
+    # Each condition needs only the plotted segment and the weight distance at its end.
     end = D[i, k]
     residual_squared = (end**2 - P[i, k]**2).clip(0)
     marked_plot = np.where(J, P[i], np.inf).min(axis=1)
@@ -90,8 +90,8 @@ def measure(key, D, scores, release, ref):
     assert np.all(peak <= ordinary + 1e-11)
     assert not np.any((endpoint > TOL) & (every <= TOL))
 
-    # Compare shared outcomes with v1.7.0 only after computing them from distances.
-    for name, values in (("residual", residual), ("peak_test", peak),
+    # Compare shared outcomes with plot_results.csv only after computing them from distances.
+    for name, values in (("residual", residual), ("peak_bound", peak),
                          ("ordinary", ordinary), ("some", some), ("every", every),
                          ("every_multiple", every[multiple]), ("every_three", every[k-i >= 3])):
         assert abs(values.max(initial=0) - float(ref[name])) < 1e-9, (key, name)
@@ -125,13 +125,13 @@ def measure(key, D, scores, release, ref):
     row["best_every_three"] = float(every[k-i >= 3].max(initial=0))
     row["residual_ratio"] = float(np.sqrt(residual_squared.min() / (d*d - b*b)))
     if plane == "95" and group in (PLAIN, CONTROL):
-        # Report the released per-epoch gamma, after verifying it from the distances.
+        # Report the stored cycle bound of each epoch, after verifying it from the distances.
         vertices = release.select_cycle(P, b)
         gamma, _ = release.cycle_bound(P, d, vertices, lambda u, v: D[u, v])
-        row["cycle_from_release"] = float(ref["gamma"])
-        assert abs(gamma - row["cycle_from_release"]) < 1e-10, key
+        row["cycle_reference"] = float(ref["gamma"])
+        assert abs(gamma - row["cycle_reference"]) < 1e-10, key
     if key == (PLAIN, "221402", "58", "12"):
-        # The original comparison in README.md compares the sole qualifying segment with the full epoch.
+        # The planned comparison in README.md compares the sole qualifying segment with the full epoch.
         assert i.tolist() == [1] and k.tolist() == [4]
         a, c = np.triu_indices(len(D), 1)
         plot_max = fall(P[a, c], A[a, c]).max()
@@ -148,15 +148,15 @@ def total(rows, *fields):
 
 
 def classifier_census(package):
-    """Count bars in the two planar views using the stored v1.7.0 summaries."""
+    """Count bars in the two planar views using the stored summaries."""
     with (package / "analysis/residual_threshold.csv").open(newline="") as f:
-        original = [int(r["bars"]) for r in csv.DictReader(f) if r["setting"] != "game"]
+        main = [int(r["bars"]) for r in csv.DictReader(f) if r["setting"] != "game"]
     with (package / "step_size/expected/plain_0.10.csv").open(newline="") as f:
         control = [int(r[field]) for r in csv.DictReader(f) for field in ("bars_12", "bars_23")]
-    lines = ["Classifier census from stored v1.7.0 planar counts",
+    lines = ["Classifier census from the stored planar counts",
              "Group | Plots | Plots with a loop | Retained loops"]
-    for group, bars in (("Excluding control", original), ("Control", control),
-                        ("All classifiers", original + control)):
+    for group, bars in (("Excluding control", main), ("Control", control),
+                        ("All classifiers", main + control)):
         lines.append(f"{group} | {len(bars)} | {sum(n > 0 for n in bars)} | {sum(bars)}")
     return lines
 
@@ -166,11 +166,11 @@ def report(rows, package):
         return [r for r in rows if r["group"] == group and r["plane"] == plane]
 
     lines = ["Training | Projection | With loop | B (%) | Residual | Death | Endpoint | Peak | Weight return in Q | At least one marked checkpoint | Every marked checkpoint"]
-    conditions = [("momentum", "23"), (CONTROL, "23"), (PLAIN, "23"),
+    groups = [("momentum", "23"), (CONTROL, "23"), (PLAIN, "23"),
                   ("momentum", "12"), (CONTROL, "12"), (PLAIN, "12"), ("GAN", "12"),
                   (INITIAL, "12"), (INITIAL, "23"), ("momentum", "95"),
                   (CONTROL, "95"), (PLAIN, "95"), (INITIAL, "95")]
-    for group, plane in conditions:
+    for group, plane in groups:
         plots = select(group, plane)
         assert len(plots) == (5 if group == "GAN" else 205)
         valid = [r for r in plots if r["loop"]]
@@ -192,19 +192,19 @@ def report(rows, package):
 
     for title, field in (
         ("Qualifying segments", "qualifying_segments"),
-        ("Segments certified by the peak test", "peak_segments"),
-        ("Segments certified by the endpoint test", "endpoint_segments"),
+        ("Segments certified by the peak condition", "peak_segments"),
+        ("Segments certified by the endpoint condition", "endpoint_segments"),
         ("Segments with a measured weight return relative to every marked checkpoint", "every_segments"),
-        ("Segments certified by the peak test that failed the measured criterion", "peak_without_every"),
-        ("Epochs passing the endpoint test on a qualifying two-update segment", "endpoint_two"),
-        ("Epochs passing the endpoint test on a segment with >=2 marked checkpoints", "endpoint_multiple"),
+        ("Segments certified by the peak condition that did not meet the measured criterion", "peak_without_every"),
+        ("Epochs meeting the endpoint condition on a qualifying two-update segment", "endpoint_two"),
+        ("Epochs meeting the endpoint condition on a segment with >=2 marked checkpoints", "endpoint_multiple"),
         ("Epochs with a measured weight return relative to every marked checkpoint on a segment with >=2 marked checkpoints", "every_multiple"),
     ):
         lines.append(f"{title} = {sum(r[field] for r in plain)}")
     assert all(r["peak"] == r["endpoint"] == r["endpoint_two"] for r in plain)
 
-    # The unrestricted baseline uses the peak test, which is defined outside Q.
-    lines += ["", "Peak test on 97 two-update and 4,851 total segments per epoch",
+    # The unrestricted baseline uses the peak condition, which is defined outside Q.
+    lines += ["", "Peak condition on 97 two-update and 4,851 total segments per epoch",
               "Group | Positive segments, two / all | Positive epochs, two / all | Equal maxima"]
     for group in (PLAIN, INITIAL):
         sample = select(group, "23")
@@ -260,17 +260,17 @@ def report(rows, package):
     certified = [r["best_endpoint"] for r in plain if r["endpoint"]]
     lines += ["", "Matched plain SGD, PC2-PC3",
               f"Measured fall in weight distance >1% relative to every marked checkpoint on a segment of >=3 updates = {strong} epochs",
-              f"Median best bound from the endpoint test among {len(certified)} certified epochs = {np.median(certified):.2%}",
+              f"Median best bound from the endpoint condition among {len(certified)} certified epochs = {np.median(certified):.2%}",
               "", "Minimum residual divided by threshold for each plot's strongest loop",
               "Group | Projection | Plots | Minimum | Maximum"]
     for group, plane in ((PLAIN, "23"), ("momentum", "23"), ("GAN", "12")):
         ratios = [r["residual_ratio"] for r in select(group, plane)]
         lines.append(f"{group} | {plane} | {len(ratios)} | {min(ratios):.2f} | {max(ratios):.2f}")
 
-    lines += ["", "Cycle bounds at 95% explained variance from v1.7.0 plot_results.csv, verified from distances",
+    lines += ["", "Cycle bounds at 95% explained variance from plot_results.csv, verified from distances",
               "Group | All epochs | Positive | Median over all epochs"]
     for group in (CONTROL, PLAIN):
-        gamma = np.array([r["cycle_from_release"] for r in select(group, "95")])
+        gamma = np.array([r["cycle_reference"] for r in select(group, "95")])
         assert len(gamma) == 205
         lines.append(f"{group} | {len(gamma)} | {sum(gamma > TOL)} | {np.median(gamma):.2%}")
     lines += ["", *classifier_census(package)]
@@ -279,7 +279,7 @@ def report(rows, package):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("release", type=Path, help="extracted trajectory_returns directory from v1.7.0")
+    parser.add_argument("release", type=Path, help="extracted trajectory_returns directory")
     parser.add_argument("--csv", type=Path, help="optional output CSV with one row per plot")
     args = parser.parse_args()
     if not __debug__:
@@ -287,7 +287,7 @@ def main():
     package = args.release.resolve()
     comparisons = package / "comparisons"
     if not all((comparisons / p).is_file() for p in ("cycle_checks.py", "segment_checks.py", "plot_results.csv")):
-        parser.error("Expected the extracted trajectory_returns directory from v1.7.0.")
+        parser.error("Expected the extracted trajectory_returns directory.")
     sys.path.insert(0, str(comparisons))
     import cycle_checks as release
 
