@@ -31,7 +31,7 @@ For the unmatched plain SGD runs, weights were saved ten times per epoch. The 41
 
 ### ResNet-18 metrics
 
-The package includes step Gram matrices and 200-epoch logs. The diagnostic export `work/paper/tables/paths_summary.tex` summarises the loops and drawdowns at epoch ends in Section 5.2 and Appendix C.2. The underlying file `work/paper/tables/paths.tex` also includes the final epoch’s mean batch loss and logged test accuracy. The saved vectors omit the batch-normalisation running statistics needed to reproduce the predictions exactly. See the [metric checks](README.md#resnet-18-records).
+The package includes step Gram matrices and 200-epoch logs. The diagnostic export `work/paper/tables/paths_summary.tex` summarises the loops and drawdowns at epoch ends in Section 5.3 and Appendix C.2. The underlying file `work/paper/tables/paths.tex` also includes the final epoch’s mean batch loss and logged test accuracy. The saved vectors omit the batch-normalisation running statistics needed to reproduce the predictions exactly. See the [metric checks](README.md#resnet-18-records).
 
 ### Prediction distances
 
