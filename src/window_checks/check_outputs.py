@@ -103,6 +103,7 @@ def short_outputs(out):
         from reproduce import compare
     finally:
         sys.path.pop(0)
+    compare(ROOT / 'comparisons' / 'refit_pc23.csv', out / 'refit_pc23.csv')
     for name in ('both_planes.csv', 'cnn_angles.csv', 'cnn_epochs.csv', 'game_scans.csv'):
         compare(ROOT / 'comparisons' / 'short_checks' / name, out / 'short_checks' / name)
 

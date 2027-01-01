@@ -33,6 +33,7 @@ Run Python without optimisation to enable the numerical assertions. The `reprodu
 | `python -B reproduce.py --window-checks` | Check the window, prediction, matched-control and follow-up records, then run the paper analysis. |
 | `python -B reproduce.py --diagnostics-only` | Check training metrics, endpoint ratios and game fit. |
 | `python -B analysis/update_directions.py` | Average the cosine between consecutive updates in each matched epoch, and compute the bounds for paths with perpendicular updates of the same lengths (Section 5.2 and Appendix C.2). This takes a few seconds and is also part of `--paper-only`. |
+| `python -B comparisons/refit_pc23.py . --csv work/comparisons/refit_pc23.csv` | Refit PC2–PC3 to every second state and check the measured returns and endpoint condition in Section 5.3. Both paper workflows include this check. |
 | `python -B analysis/time_scale.py` | Keep every 2nd, 5th, 10th or 20th state of each matched epoch and count the weight returns that remain (Table C.2). Average the cosine between consecutive epochs in the 18 SGD classifiers at learning rate 0.01 as a diagnostic. This takes a few seconds and is also part of `--paper-only`. |
 | `python -B step_size/verify.py` | Recompute the control at learning rate 0.10 and compare weight returns, loops, guarantees in larger projections, averaged updates and panel loss across the three matched groups (Sections 5.2, 5.3 and 5.5). It checks the residual and peak conditions for every retained loop in the two PCA planes of each group. This takes well under a minute and is also part of `--paper-only`. |
 | `python -B comparisons/short_scans.py . --output work/comparisons/short_checks` | Check the two planes, update cosines and segment lengths for the matched CNNs and compare short and long segments in all five games. |
@@ -56,6 +57,7 @@ Both paper workflows write the generated files below under `work/paper/`. The au
 | Table 1 | `tables/returns.tex` | Both PCA planes for each matched CNN group and the adversarial game. Dashes indicate no retained loop. |
 | Sections 5.2, 5.6 and Appendix C.1 | `short_checks/both_planes.csv`, `short_checks/cnn_angles.csv`, `short_checks/cnn_epochs.csv` | Six CNN rows, consecutive update cosines, marked comparisons and segment lengths in 615 matched epochs |
 | Sections 5.4–5.5 and Appendix D.2 | `short_checks/game_scans.csv` | Two-update and longer segments, ranking by plotted drawdown, residual condition and cycle bound for the five game runs |
+| Section 5.3, Duration and sampling | `refit_pc23.csv` | PC2–PC3 fitted again to updates 0, 2, …, 98 in each of the 205 matched plain SGD epochs at rate 0.01 |
 | Table 2 | `tables/paired.tex` | Matched plain epochs compared across planes and periods, requiring at least one or at least two marked checkpoints |
 | Table 3 | `tables/projection.tex` | Residual, endpoint and peak conditions in training order, the cycle bound and persistence on weight distances at 95% explained variance |
 | Table 4 | `tables/fixed_times.tex`, `fixed_times.csv` | Weight returns at the same update indices across three matched runs, with each PC2–PC3 plot in turn supplying the times |

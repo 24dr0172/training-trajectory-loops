@@ -56,6 +56,18 @@ The threshold for a measured or certified relative fall is strictly greater than
 
 None of the 1,995 two-update game segments showed a weight return. All 187 qualifying segments met the residual condition and lasted 214–331 updates. In each run the segment ranked first by plotted drawdown also met the peak condition. Ranking uses the training order. The cycle bound holds for every order.
 
+## Refitting PC2–PC3 after subsampling
+
+The exploratory check in Section 5.3 keeps updates 0, 2, …, 98 in each of the 205 matched plain SGD epochs at rate 0.01. Table C.2 counts a weight return anywhere in the epoch. This check fits PCA again on the 50 retained states, selects the strongest PC2–PC3 loop and recomputes the qualifying segments and marked checkpoints.
+
+Both paper workflows run [refit_pc23.py](refit_pc23.py) and save the per-epoch results to `work/paper/refit_pc23.csv`. To run just this check from the extracted `trajectory_returns/` directory, use
+
+```bash
+python -B comparisons/refit_pc23.py . --csv work/comparisons/refit_pc23.csv
+```
+
+The script checks every row against [refit_pc23.csv](refit_pc23.csv). Each row gives the seed and epoch, whether any weight return or loop was present, and counts of qualifying segments, measured returns relative to every marked checkpoint and returns certified by the endpoint condition. Count epochs with a positive segment count in the respective column. All 205 epochs had a weight return somewhere and a loop. In 62 epochs at least one qualifying segment showed a return relative to every marked checkpoint. The endpoint condition certified none.
+
 ## Momentum over all 200 epochs
 
 Run `python -B comparisons/momentum_checks.py .` for the summary alone, or add `--output work/comparisons` to write the files below. Both paper workflows run this check and save its results in `work/paper/`. The script reads the distances in `momentum/all_epochs/`, compares the 41 matched epochs per seed and the mean losses with `momentum/records/`, and checks the summary against [momentum_expected.txt](momentum_expected.txt). The analysis is exploratory.

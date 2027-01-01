@@ -141,6 +141,7 @@ def main():
                                         env=env, check=True, cwd=ROOT, stdout=subprocess.PIPE)
                 (folder / (name + '_summary.txt')).write_bytes(result.stdout)
             comparison('short_scans', ROOT, '--output', folder / 'short_checks')
+            comparison('refit_pc23', ROOT, '--csv', folder / 'refit_pc23.csv')
             comparison('momentum_checks', ROOT, '--output', folder)
             compare(ROOT / 'comparisons/momentum_epochs.csv', folder / 'momentum_epochs.csv')
             comparison('paper_rows', folder)

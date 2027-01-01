@@ -24,7 +24,7 @@ python -B reproduce.py --paper-only
 
 The command checks the inputs and reproduces the manuscript comparisons on a CPU, including all seven rows of Table 1, the game scans, update directions, all 200 epochs of the runs with momentum, Tables 4 and 5 and the eight-vertex example in Section 5.5. It requires no model training, image datasets, LaTeX or separate supplement. It uses stored summaries for some supporting studies. To recompute those studies as well, run `python -B reproduce.py`.
 
-For an independent archive check, save [verify.py](checks/verify.py) beside the two downloads and run `python3 -B verify.py`. It checks the research ZIP, all 908 files in its manifest and eight study checksum lists. The [repository checksum](checks/trajectory_returns.zip.sha256) is identical to the release attachment.
+For an independent archive check, save [verify.py](checks/verify.py) beside the two downloads and run `python3 -B verify.py`. It checks the research ZIP, all 910 files in its manifest and eight study checksum lists. The [repository checksum](checks/trajectory_returns.zip.sha256) is identical to the release attachment.
 
 ## Find the results
 
@@ -35,6 +35,7 @@ The paths below start in `work/paper/`. See the [complete table map](src/README.
 | Table 1 | `tables/returns.tex` | Both PCA planes for each matched CNN group and the adversarial game. Dashes indicate no retained loop. |
 | Sections 5.2, 5.6 and Appendix C.1 | `short_checks/both_planes.csv`, `short_checks/cnn_angles.csv`, `short_checks/cnn_epochs.csv` | Six CNN rows, consecutive update cosines, marked comparisons and segment lengths in 615 matched epochs |
 | Sections 5.4–5.5 and Appendix D.2 | `short_checks/game_scans.csv` | Two-update and longer segments, ranking by plotted drawdown, residual condition and cycle bound for the five game runs |
+| Section 5.3, Duration and sampling | `refit_pc23.csv` | PC2–PC3 fitted again to updates 0, 2, …, 98 in each of the 205 matched plain SGD epochs at rate 0.01 |
 | Table 2 | `tables/paired.tex` | Both planes in the same epochs, with at least one or two marked checkpoints required, by training period |
 | Table 3 | `tables/projection.tex` | Residual, endpoint and peak conditions in training order, the cycle bound and persistence on weight distances at 95% explained variance |
 | Table 4 | `tables/fixed_times.tex`, `fixed_times.csv` | Weight returns at the same update indices across three matched runs, with each PC2–PC3 plot in turn supplying the times |
