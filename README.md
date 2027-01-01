@@ -24,7 +24,7 @@ python -B reproduce.py --paper-only
 
 The command checks the inputs and reproduces the manuscript comparisons on a CPU, including all seven rows of Table 1, the game scans, update directions, all 200 epochs of the runs with momentum, Tables 4 and 5 and the eight-vertex example in Section 5.5. It requires no model training, image datasets, LaTeX or separate supplement. It uses stored summaries for some supporting studies. To recompute those studies as well, run `python -B reproduce.py`.
 
-For an independent archive check, save [verify.py](checks/verify.py) beside the two downloads and run `python3 -B verify.py`. It checks the research ZIP, all 910 files in its manifest and eight study checksum lists. The [repository checksum](checks/trajectory_returns.zip.sha256) is identical to the release attachment.
+For an independent archive check, save [verify.py](checks/verify.py) beside the two downloads and run `python3 -B verify.py`. It checks the research ZIP, all 912 files in its manifest and eight study checksum lists. The [repository checksum](checks/trajectory_returns.zip.sha256) is identical to the release attachment.
 
 ## Find the results
 
@@ -46,6 +46,7 @@ The paths below start in `work/paper/`. See the [complete table map](src/README.
 | Table C.2 | `measurements/time_scale_rows.txt` | Returns under subsampling |
 | Table C.3, Section 5.2 | `tables/momentum_periods.tex`, `momentum_summary.txt`, `momentum_epochs.csv` | Weight returns in all 1,000 epochs of the runs with momentum |
 | Table D.1 | `tables/by_seed.tex` | Certificates and measured returns by seed |
+| [Appendix D.1](src/comparisons/README.md#loop-selection-in-appendix-d1) | `loop_selection.csv` | Exploratory comparison of the strongest loop with any retained PC2–PC3 loop across 410 matched plain SGD and control epochs |
 | Table D.2 | `tables/selections.tex` | Peak condition on qualifying, ranked, two-update and exhaustive segments |
 | Table E.1 | `tables/games.tex` | Five adversarial game runs |
 | Endpoint analysis | `endpoint_summary.txt`, `observations.csv` | Worked example, duration and checks with several marked checkpoints, thresholds, cycle medians and classifier loop counts |

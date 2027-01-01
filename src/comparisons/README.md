@@ -23,6 +23,7 @@ python -B comparisons/endpoint_checks.py . --csv work/comparisons/observations.c
 python -B comparisons/cycle_checks.py . --tables work/comparisons/tables --csv work/comparisons/plot_results.csv
 python -B comparisons/segment_checks.py . --tables work/comparisons/tables
 python -B comparisons/short_scans.py . --output work/comparisons/short_checks
+python -B comparisons/loop_selection.py . --csv work/comparisons/loop_selection.csv
 python -B comparisons/momentum_checks.py . --output work/comparisons
 python -B comparisons/paper_rows.py work/comparisons
 python -B comparisons/additional_checks.py . --output work/comparisons | tee work/comparisons/additional_summary.txt
@@ -55,6 +56,27 @@ The threshold for a measured or certified relative fall is strictly greater than
 [Game checks](short_checks/game_scans.csv) · [CNN summaries](short_checks/cnn_angles.csv) · [Per-epoch records](short_checks/cnn_epochs.csv) · [Both planes](short_checks/both_planes.csv)
 
 None of the 1,995 two-update game segments showed a weight return. All 187 qualifying segments met the residual condition and lasted 214–331 updates. In each run the segment ranked first by plotted drawdown also met the peak condition. Ranking uses the training order. The cycle bound holds for every order.
+
+## Loop selection in Appendix D.1
+
+The exploratory check compares the strongest retained PC2–PC3 loop with all retained loops. Run it from the extracted `trajectory_returns/` directory.
+
+```bash
+python -B comparisons/loop_selection.py . --csv work/comparisons/loop_selection.csv
+```
+
+Both paper workflows run [loop_selection.py](loop_selection.py) and write `work/paper/loop_selection.csv`. The script fits PC2–PC3 to the 99 states of each matched epoch from the saved weight distances. It retains loops with 1 − b/d > 0.000001 and d − b > 0.000000001. Rank 1 has the largest 1 − b/d, with ties broken by smaller b. Each loop defines its own qualifying segments and marked checkpoints.
+
+The [reference CSV](loop_selection.csv) has one row per loop, keyed by group, seed, epoch and rank. It lists birth, death and the counts of qualifying, measured and endpoint-certified segments. A measured return requires a fall relative to every marked checkpoint on the segment. The endpoint condition compares the endpoint weight distance with the smallest plotted distance to those checkpoints. Both require a fractional fall above 0.000001.
+
+For each group, count distinct seed and epoch pairs with a positive `measured_segments` or `endpoint_segments` count, separately for each outcome. Use rank 1 for Table D.1 and all ranks for the sensitivity check. Each group has five seeds and 41 epochs per seed. A segment can qualify for more than one loop.
+
+| Plain SGD | Retained loops | Measured, strongest | Measured, any | Endpoint, strongest | Endpoint, any |
+|---|---:|---:|---:|---:|---:|
+| Matched, rate 0.01 | 2,072 | 73 | 201 | 67 | 67 |
+| Control, rate 0.10 | 253 | 0 | 1 | 0 | 0 |
+
+The script compares all 2,325 rows with the reference CSV and verifies that the same 67 seed and epoch pairs meet the endpoint condition under both rules.
 
 ## Refitting PC2–PC3 after subsampling
 
